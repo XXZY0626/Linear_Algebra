@@ -1,54 +1,45 @@
 # Linear Algebra · 线性代数知识库
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](requirements.txt)
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](requirements.txt)
 
-以 **MIT 18.06SC** 与 **MIT 18.065** 为主线，用「一篇笔记一个知识点」沉淀线性代数的**理论推导、代码验证与可视化**。可单独学习，也可作为更大知识地图中的一块基础学科。
+以 **MIT 18.06SC** 与 **MIT 18.065** 为主线，用「一篇笔记一个知识点」沉淀线性代数的**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
 
 > 课程怎么学 → [notebooks/README.md](notebooks/README.md)  
-> 知识点清单 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)
+> 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)
 
 ---
 
 ## Why this repo
 
-- **理论与实现不脱节**：同一知识点用 `.md` 讲清定义与推导，用 `.ipynb` 做数值与作图，二者互链。
-- **块内知识可成网**：在 Obsidian 中查看课程夹与知识点；Folders to Graph 补丁（`1.2.0+block.1`）按块内密网布局，关联可以比「大地图」更密。
-- **可复现、可迁移**：相对路径、可复用 `src/`、大文件进 `.local/`（不入库）；clone 后即可跑 Jupyter。
-
----
+- **双文件讲解**：同一知识点用 `.md` 讲清定义与推导，用 `.ipynb` 做实现与作图，二者互跳，理论与代码不脱节。
+- **可复现工程骨架**：`notebooks/` / `src/` / `assets/` / `references/` 分工明确；相对路径引用，clone 即可渲染。
+- **块内密网阅读**：配合 Obsidian + Folders to Graph 补丁（`1.2.0+block.*`），在**本仓库作为 vault 根**打开时，课程与知识点关联可以更密、更清楚。
 
 ## Features
 
 | 能力 | 说明 |
 | --- | --- |
-| 双文件讲解 | `notebooks/<课程>/` 下成对的 md + ipynb |
-| 可复用代码 | `src/` 模块带类型注解与文档字符串 |
-| 块内图谱补丁 | `tool/Obsidian全局图谱插件工具/`（入库源码；`.obsidian/` 不入库） |
-| 素材分层 | 图在 `assets/`，讲义/数据在 `references/`（大文件 `.local/`） |
-
----
+| 课程主线 | 18.06SC 向量与空间等；18.065 数据/信号/ML 中的矩阵方法 |
+| 知识节点 | 课内 md 进图谱；ipynb / 图片 / 讲义作附件不占图 |
+| 可复用代码 | 从 notebook 提炼到 `src/`，带类型与文档字符串 |
+| 补丁可审计 | 图谱补丁源码在 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)，版本线与主项目分治 |
 
 ## Relationship to Probabilistic Machine Learning
 
-本仓库内容会以 **git submodule** 挂入主项目 [Probabilistic_Machine_Learning](https://github.com/XXZY0626/Probabilistic_Machine_Learning) 的 `1_Theoretical_Basics/Linear_Algebra`。
+本仓内容会以 **git submodule** 挂入组织主库 [Probabilistic_Machine_Learning](https://github.com/XXZY0626/Probabilistic_Machine_Learning) 的 `1_Theoretical_Basics/Linear_Algebra`。
 
 | | **本仓库（块项目）** | **Probabilistic_Machine_Learning（主项目）** |
 | --- | --- | --- |
-| 目标 | 线性代数**内部**讲透 | 跨块关联，理解深度学习发展路径 |
-| 正文 / 代码 / 目录 | **同一套**（本仓为上游） | submodule 检出同一 commit |
-| 知识关联 | 课内 / 跨课宜**密** | 跨主题（概率、优化、模型…）宜**疏** |
-| Obsidian 图谱 | 根「线性代数知识库」；补丁 **`block.*`**；显示 `notebooks` 层 | 根「概率机器学习」；补丁 **`layered.*`**；常透明 `notebooks`；排除本仓 `tool/` |
-| 插件配置 | 打开**本目录**为 vault；`.obsidian/` 不入库 | 打开**主仓库根**为 vault；主仓分发自己的 `.obsidian` |
-| 全局构造工具 | 仅本仓 `tool/` | 仅主仓根目录 `tool/Obsidian全局图谱插件工具/` |
+| 目标 | 线性代数**内部**讲透 | 理解深度学习发展路径；**跨块**关联 |
+| 正文 / 代码 / 目录 | **相同**（同一上游，git 同步） | **相同** |
+| 知识关联 | 课内、跨课可**密** | 与概率、优化、模型等跨主题，图宜**疏** |
+| 图谱与插件 | 打开**本目录**为 vault；补丁 `block.*` | 打开**主仓根**为 vault；补丁 `layered.*`；过滤本仓 `tool/` 等工程夹 |
+| 配置 | `.obsidian/` **不入库** | 主仓 `.obsidian/` 可随环境说明分发 |
 
-**一句话**：改笔记和代码只推本仓；改「怎么连、怎么画图、用哪套插件」则各 vault 自管，互不覆盖。
+一句话：**内容一份，呈现两套。** 改笔记推本仓即可两边更新；改图谱观感只影响当前打开的 vault。
 
----
-
-## Quick start
-
-### 1. Clone & Python
+## Quick Start
 
 ```bash
 git clone https://github.com/XXZY0626/Linear_Algebra.git
@@ -61,64 +52,43 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-从仓库根启动 Jupyter；在 notebook 里用相对路径导入 `src`。
+**Obsidian（块内密网）**
 
-### 2. Obsidian（可选）
-
-1. 「打开本地仓库文件夹」选中本仓库根目录。  
-2. 信任作者并启用社区插件。  
-3. 生成 Folders to Graph 补丁（`.obsidian` 默认不在仓库中）：
-
-```bash
-cd tool/Obsidian全局图谱插件工具
-python apply.py
-```
-
-4. `Ctrl + G`：应看到「线性代数知识库」→ `notebooks` → 课夹 → 知识点。
-
-**不要**在社区插件市场点击 Folders to Graph 的「更新」，官方包会覆盖补丁。
-
----
+1. 「打开本地仓库文件夹」选中本仓库根目录，信任作者并启用插件。  
+2. 若尚无补丁产物：`cd tool/Obsidian全局图谱插件工具 && python apply.py`  
+3. `Ctrl + G`：红色「线性代数知识库」→ `notebooks` → 课夹 → 知识点。  
+4. **不要**点 Folders to Graph 的社区「更新」。
 
 ## Repository layout
 
 ```
 Linear_Algebra/
-├── README.md                 # 本文件（GitHub 主页）
+├── README.md                 # 本文件（公众主页）
+├── notebooks/                # 课程笔记：md 理论 + ipynb 实验
+├── src/                      # 可复用 Python 模块
+├── assets/                   # 图示等静态资源
+├── references/               # 讲义、论文、作业（大文件见 .local/）
+├── tool/Obsidian全局图谱插件工具/  # 块内图谱补丁源码（入库）
 ├── requirements.txt
-├── LICENSE
-├── notebooks/                # 课程笔记（md 理论 + ipynb 实验）
-├── src/                      # 可复用 Python
-├── assets/                   # 随仓静态资源
-├── references/               # 讲义 / 论文 / 数据清单（大文件见 .local/）
-└── tool/Obsidian全局图谱插件工具/   # 块内密网补丁源码（block.*）
+└── LICENSE
 ```
 
-| 路径 | 图谱中 |
+| 路径 | 图谱 |
 | --- | --- |
 | `notebooks/**/*.md`（非目录/串联类） | 显示为知识点 |
-| `notebooks/**/*.ipynb`、`src/`、`assets/`、`references/`、`tool/` | 默认不显示 |
+| `notebooks/**/*.ipynb`、`src/`、`assets/`、`references/`、`tool/` | 默认不显示或整夹排除 |
 
-引用一律相对路径，禁止机器相关绝对路径。
-
----
+引用一律相对路径，禁止机器绝对路径。
 
 ## Learning entry
 
 - [notebooks/README.md](notebooks/README.md) — 视频、作业、学习步骤  
 - [notebooks/线性代数目录.md](notebooks/线性代数目录.md) — 知识点清单与跳转  
 
----
-
 ## Related projects
 
-- [Probabilistic_Machine_Learning](https://github.com/XXZY0626/Probabilistic_Machine_Learning) — 跨块知识地图与疏网全局图谱  
-- 环境与 submodule 说明见主仓 `98_环境配置/README.md`
+- [Probabilistic_Machine_Learning](https://github.com/XXZY0626/Probabilistic_Machine_Learning) — 跨块知识地图与全局疏网图谱  
 
----
+## License & Acknowledgements
 
-## License & acknowledgements
-
-MIT License — 见 [LICENSE](LICENSE)。
-
-知识来源：MIT OpenCourseWare [18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/)、[18.065 Matrix Methods…](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/)。本仓库是学习者整理与再组织，不是课程或教材的复制。
+MIT（见 [LICENSE](LICENSE)）。知识来源：MIT OpenCourseWare **18.06SC Linear Algebra**、**18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning**。
