@@ -21,7 +21,7 @@
 
 | 引用位置 | 正确写法 | 错误写法 |
 | --- | --- | --- |
-| 根目录 `README.md` | `![向量空间](assets/diagrams/vector-space.svg)` | `![...](C:\Users\...)` |
+| 根目录 `README.md` | `![向量空间](assets/diagrams/vector-space.svg)` | `![...](<绝对路径勿用>)` |
 | `notebooks/xx.ipynb` | `![SVD](../assets/diagrams/svd.svg)` | `![...](assets/diagrams/svd.svg)` |
 | Notebook Python | `display(Image('../assets/figures/loss.png'))` | `Image('/home/me/...')` |
 
