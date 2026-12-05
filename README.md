@@ -12,7 +12,7 @@
 
 一个可复现、可引用、可迁移的线性代数知识工程骨架，沿用 [XXZY0626/Linear_Algebra](https://github.com/XXZY0626/Linear_Algebra) 的主题并保留其 MIT LICENSE。原始仓库只有 README / LICENSE / .gitignore，现在的目录结构是为知识沉淀重构的。
 
-它同时也是另一个项目的一部分：`Probabilistic_Machine_Learning` 把线性代数作为基础学科之一，与其他机器学习知识点串联；本项目则专注线性代数**内部**的讲解。两者内容来自同一上游仓库、统一更新，详见 `README-阅读配置说明.md`（本地副本）或 PML 的 `98_环境配置/README.md`。
+它同时也挂在主项目 `Probabilistic_Machine_Learning` 中（submodule）：主项目关注**跨知识点关联**与深度学习发展路径上的全局图谱（宜疏）；**本仓库专注线性代数块内部**的讲解与课内关联（图谱可以更密）。笔记内容来自同一上游、统一更新；阅读配置与图谱插件各管各的。维护者本地副本另见 `README-阅读配置说明.md`（不入库）；主项目说明见 PML 的 `98_环境配置/README.md`。
 
 ## 二、目录框架及含义
 
@@ -50,13 +50,13 @@ Linear_Algebra/
 
 ## 三、用 Obsidian 阅读
 
-**配置说明**：本仓库的 `.obsidian/` 不入库（在 `.gitignore` 里），所以 clone 下来需要自己放一份阅读配置。维护者的本地配置在 `F:\Product\Knowledge_Point\Linear_Algebra\.obsidian`，可复制过来使用。
+**配置说明**：本仓库的 `.obsidian/` 不入库（在 `.gitignore` 里），所以 clone 下来需要自己放一份阅读配置，或向维护者索取本地配置副本。
 
 1. 用 Obsidian「打开本地仓库文件夹」选中本目录。
 2. 点「信任仓库作者并启用插件」。
-3. 按 `Ctrl + G` 打开全局图谱：红色中心「线性代数知识库」→ 蓝色 `notebooks` → 绿色课程目录 → 灰色 md 知识点。ipynb、图片、讲义作为附件不显示，图谱保持清爽。
+3. 按 `Ctrl + G` 打开全局图谱：红色中心「线性代数知识库」→ 蓝色 `notebooks` → 橙色/绿色课程夹 → 灰色课内知识点。ipynb、图片、讲义、README/目录/串联默认不显示，块内关联可密。
 
-图谱参数（根节点名、缩放、显示范围）在 `.obsidian/plugins/folders2graph/data.json`，按个人喜好改即可，不会影响上游仓库。
+图谱参数在 `.obsidian/plugins/folders2graph/data.json`（不入库）。补丁源码在 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)（**入库**，版本 `1.2.0+block.1`，与主项目 `layered.*` 分治）。
 
 ### 插件
 
@@ -64,11 +64,11 @@ Linear_Algebra/
 | --- | --- |
 | Dataview | 按属性自动汇总知识点表格 |
 | Breadcrumbs | 沿 `up` 字段显示层级路径 |
-| Folders to Graph（补丁 `1.2.0+layered.16`） | 图谱显示文件夹层级、节点折叠、放射状固定布局、悬停显示关联笔记 |
+| Folders to Graph（`1.2.0+block.1`） | 块内密网：文件夹层级、折叠、放射布局、悬停关联 |
 | Hover Editor | 悬停链接弹出预览小窗 |
 | In-File Navigation History | `Alt + [` / `Alt + ]` 精确后退 / 前进 |
 
-**注意**：不要点 Folders to Graph 的「更新」，官方新版会覆盖补丁导致图谱失效。补丁源码在维护者本地 `tool/` 和 PML 项目的 `tool/folders2graph-补丁/`，校验用 `python apply.py --check`。
+**注意**：不要点 Folders to Graph 的「更新」。clone 后在 `tool/Obsidian全局图谱插件工具/` 执行 `python apply.py` 生成本地 `.obsidian` 插件；或向维护者索取阅读配置副本。
 
 ## 四、用 Jupyter 写代码
 
