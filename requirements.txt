@@ -1,0 +1,16 @@
+# Linear Algebra 知识库依赖锁定
+# 兼容 Python 3.11+
+# 生成方式：python -m pip freeze > requirements.txt（提交前请人工核对）
+
+# 数值计算核心
+numpy==2.1.3
+
+# 可视化：收敛曲线、矩阵热力图、SVD 示意
+matplotlib==3.9.2
+
+# Notebook 运行环境
+jupyterlab==4.4.0
+ipykernel==6.29.5
+
+# 测试与校验
+pytest==8.3.4

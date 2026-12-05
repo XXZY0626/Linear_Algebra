@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Linear_Algebra 项目规则 ----
+# 本地资料库：大图 / 作业 / 作业源 / 讲座 PPT / 数据集 全部只存本地，不入库
+.local/
+
+# 外链资料方案的本地缓存：只登记 manifest.csv，文件本身不入库
+references/.cache/
+references/**/*.part
+
+# Notebook 运行临时数据（推导数据应写进 notebook，不落盘到仓库）
+notebooks/.tmp/
+.tmp/
+*.tmp.png
+
+# IDE 配置
+.idea/
