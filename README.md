@@ -59,14 +59,11 @@ jupyter lab
 3. `Ctrl + G`：红色「线性代数知识库」→ `notebooks` → 课夹 → 知识点。  
 4. **不要**点 Folders to Graph 的社区「更新」。
 
-协作者 / Agent 可勾选清单见 [AGENTS.md](AGENTS.md)（仅相对路径，无本机指纹）。
-
 ## Repository layout
 
 ```
 Linear_Algebra/
-├── README.md                 # 本文件（公众主页）
-├── AGENTS.md                 # 脱敏复现清单（Agent / 协作者）
+├── README.md                 # 本文件（公众主页与复现入口）
 ├── notebooks/                # 课程笔记：md 理论 + ipynb 实验
 ├── src/                      # 可复用 Python 模块
 ├── assets/                   # 图示等静态资源
