@@ -1,64 +1,76 @@
 # Linear Algebra · 线性代数知识库
 
-以 MIT 18.06SC 与 MIT 18.065 为主线，沉淀线性代数的**理论推导、代码实现与可视化解释**。本仓库是一个知识工程骨架，内容按「可复现、可引用、可迁移」三个原则组织。
+以 MIT 18.06SC 与 MIT 18.065 为主线，沉淀线性代数的**理论推导、代码实现与可视化解释**。
 
-> 本仓库沿用 [XXZY0626/Linear_Algebra](https://github.com/XXZY0626/Linear_Algebra) 的主题，并保留原仓库的 MIT LICENSE。原始项目仅含 README / LICENSE / .gitignore，本目录结构为后续知识沉淀而重构。
+> 本文件只讲**项目本身**：这是什么、目录怎么组织、怎么用 Obsidian 和插件阅读。
+> 课程怎么学 → [notebooks/README.md](notebooks/README.md)（课程指南）
+> 有哪些知识点、怎么跳转 → [notebooks/线性代数知识地图.md](notebooks/线性代数知识地图.md)（知识点目录）
 
-## 目录结构
+---
+
+## 一、这是什么
+
+一个可复现、可引用、可迁移的线性代数知识工程骨架，沿用 [XXZY0626/Linear_Algebra](https://github.com/XXZY0626/Linear_Algebra) 的主题并保留其 MIT LICENSE。原始仓库只有 README / LICENSE / .gitignore，现在的目录结构是为知识沉淀重构的。
+
+它同时也是另一个项目的一部分：`Probabilistic_Machine_Learning` 把线性代数作为基础学科之一，与其他机器学习知识点串联；本项目则专注线性代数**内部**的讲解。两者内容来自同一上游仓库、统一更新，详见 `README-阅读配置说明.md`（本地副本）或 PML 的 `98_环境配置/README.md`。
+
+## 二、目录框架及含义
 
 ```
 Linear_Algebra/
-├── README.md               # 项目总览与知识地图（本文件）
-├── requirements.txt        # 依赖环境锁定
-├── .gitignore              # 忽略 .ipynb_checkpoints 等临时文件
-├── notebooks/              # 交互式推导与实验：理论 + 代码混排
-│   └── README.md           # Notebook 命名与结构约定
+├── README.md              本文件：项目介绍
+├── README-阅读配置说明.md  本地副本专属：两处定位、同步、配置说明（不入库）
+├── requirements.txt       Python 依赖
+├── .gitignore             忽略临时文件、.local/、本机 Obsidian 配置
 │
-├── src/                    # 从 Notebook 提炼出的核心 Python 模块
-│	├── README.md
-│   ├── __init__.py
-│   ├── core/               # 核心数学算子（对应课程基础推导）
-│	│   ├── __init__.py
-│	│   ├── elimination.py      # 高斯消元与 LU 分解 (Lecture 2-4)
-│	│   ├── subspaces.py        # 四大基本子空间求解 (Lecture 6-10)
-│	│   └── eigen.py            # 特征值与对角化 (Lecture 21-22)
-│	│	
-│	├── models/                 # 映射至 AI 的算法模型（对应课程应用部分）
-│	│   ├── __init__.py
-│	│   ├── least_squares.py    # 最小二乘法与投影矩阵 (Lecture 15-16)
-│	│   └── svd_recommender.py  # 基于 SVD 的降维与推荐逻辑 (Lecture 30)
-│	│
-│	└── utils/                  # 辅助工具
-│		├── __init__.py
-│		└── visualization.py    # 向量空间与子空间可视化
+├── notebooks/             课程笔记：理论 + 代码混排
+│   ├── README.md          课程指南（视频、作业、学习步骤）
+│   ├── 线性代数知识地图.md  知识点目录（清单 + 跳转）
+│   └── <课程目录>/         每门课的 .ipynb 与 .md 知识点
 │
-├── assets/                 # 非代码静态资源，仅服务于 Markdown / Notebook 渲染
-│   ├── README.md           # 引用规范（必须使用相对路径）
-│   ├── diagrams/           # 架构图、示意图（SVG / PNG）
-│   ├── figures/            # 曲线图、推导截图、收敛图
-│   └── media/              # GIF / 音频 / 视频演示素材
-│
-└── references/             # 讲义、论文、数据集、草稿：严禁与 src/ 或 assets/ 混放
-    ├── README.md           # 两种工程化放置方案
-    ├── courseware/         # MIT 课件 PDF、讲义
-    ├── papers/             # 论文
-    ├── drafts/             # 纯文本草稿备份
-    ├── datasets/           # 原始数据集（本地缓存默认不入库）
-    └── manifest.example.csv # 外链清单示例
+├── src/                   从 notebook 提炼的可复用 Python 模块
+├── assets/                随仓库分发的静态资源（图、GIF、音视频）
+└── references/            讲义、论文、作业、数据集、草稿
+    └── .local/            本机大文件（不入库）
 ```
 
-## 知识地图
+**四类内容的分工**（"知识节点"与"素材"是两回事）：
 
-| 模块 | 主题 | 对应笔记 | 核心实现 |
-| --- | --- | --- | --- |
-| M1 | 向量空间、线性映射、四个基本子空间 | `notebooks/01_*` | `linear_ops.vector_norm`, `matrix_rank` |
-| M2 | 矩阵分解：LU / QR / 特征值 / SVD | `notebooks/02_*` | `linear_ops.eigen_decomposition`, `svd` |
-| M3 | 最小二乘、正交投影、回归 | `notebooks/03_*` | `linear_ops.least_squares` |
-| M4 | 降维与低秩：PCA、矩阵近似 | `notebooks/04_*` | `linear_ops.pca` |
+| 目录 | 放什么 | 在 Obsidian 图谱里 |
+| --- | --- | --- |
+| `notebooks/**/*.md` | 知识点讲解（理论、定义、推导） | **显示**为灰色知识点节点 |
+| `notebooks/**/*.ipynb` | 代码验证、作图、实现 | 不显示（附件） |
+| `src/` | 可复用代码 | 不显示 |
+| `assets/` | 示意图等静态资源 | 不显示 |
+| `references/`、`.local/` | 讲义、论文、作业、数据 | 不显示 |
 
-每篇笔记遵循同一节奏：**问题定义 → 数学推导 → 代码验证 → 图形解释 → 小结**。
+文件归属规则：推导与实验进 `notebooks/`，可复用函数进 `src/`（要有 docstring 与类型注解），图片音视频进 `assets/`，讲义论文作业数据进 `references/`（大文件放 `.local/`）。`assets/` 只放服务于展示的非代码静态文件，任何原始资料都不放这里。
 
-## 快速开始
+引用一律用相对路径，禁止绝对路径（`C:\...`、`/home/...`、`file:///...`）。Clone 到任意机器后必须仍能渲染。各目录自己的 README 写具体约定（如 `assets/README.md`、`references/README.md`）。
+
+## 三、用 Obsidian 阅读
+
+**配置说明**：本仓库的 `.obsidian/` 不入库（在 `.gitignore` 里），所以 clone 下来需要自己放一份阅读配置。维护者的本地配置在 `F:\Product\Knowledge_Point\Linear_Algebra\.obsidian`，可复制过来使用。
+
+1. 用 Obsidian「打开本地仓库文件夹」选中本目录。
+2. 点「信任仓库作者并启用插件」。
+3. 按 `Ctrl + G` 打开全局图谱：红色中心「线性代数知识库」→ 蓝色 `notebooks` → 绿色课程目录 → 灰色 md 知识点。ipynb、图片、讲义作为附件不显示，图谱保持清爽。
+
+图谱参数（根节点名、缩放、显示范围）在 `.obsidian/plugins/folders2graph/data.json`，按个人喜好改即可，不会影响上游仓库。
+
+### 插件
+
+| 插件 | 作用 |
+| --- | --- |
+| Dataview | 按属性自动汇总知识点表格 |
+| Breadcrumbs | 沿 `up` 字段显示层级路径 |
+| Folders to Graph（补丁 `1.2.0+layered.16`） | 图谱显示文件夹层级、节点折叠、放射状固定布局、悬停显示关联笔记 |
+| Hover Editor | 悬停链接弹出预览小窗 |
+| In-File Navigation History | `Alt + [` / `Alt + ]` 精确后退 / 前进 |
+
+**注意**：不要点 Folders to Graph 的「更新」，官方新版会覆盖补丁导致图谱失效。补丁源码在维护者本地 `tool/` 和 PML 项目的 `tool/folders2graph-补丁/`，校验用 `python apply.py --check`。
+
+## 四、用 Jupyter 写代码
 
 ```bash
 python -m venv .venv
@@ -68,35 +80,13 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-从 `notebooks/01_vectors_and_spaces.ipynb` 开始阅读；Notebook 中通过父目录导入 `src`，无需安装包。
+从仓库根目录启动，notebook 里通过相对路径导入 `src`，无需安装包。笔记之间的相对路径互跳、大文件放 `.local/` 等细节见 [notebooks/README.md](notebooks/README.md)。
 
-## 文件归属规则（重要）
+## 五、内容入口
 
-| 文件类型 | 放到哪里 | 说明 |
-| --- | --- | --- |
-| 推导过程、实验代码 | `notebooks/` | 理论 + 代码混排 |
-| 可复用函数、类 | `src/` | 必须有 docstring 与类型注解 |
-| 图片、图、GIF、音视频 | `assets/` | **只能用相对路径引用** |
-| 讲义 PDF、论文、数据集、草稿文本 | `references/` | 严禁与 `src/` / `assets/` 混放 |
+- [notebooks/README.md](notebooks/README.md)：课程指南——视频链接、作业位置、学习步骤
+- [notebooks/线性代数知识地图.md](notebooks/线性代数知识地图.md)：知识点目录——有哪些知识点、怎么跳转
 
-`assets/` 只存放**非代码性质的静态文件**，服务于展示；任何原始资料、讲义、数据都不放入 `assets/`。
-
-## 资料放置的两种工程化方案
-
-详见 `references/README.md`。简要决策：
-
-- **方案 A（仓库内分类型）**：小体积、需版本化的纯文本 / 草稿 / 小 PDF，直接放 `references/` 对应子目录；超过 10 MB 的二进制用 Git LFS。
-- **方案 B（外链清单 + 本地缓存）**：大体积 PDF / 数据集不入库，在 `manifest.csv` 登记来源 URL、SHA-256 和用途，实际文件放 `references/.cache/`（已 gitignore），用 `references/fetch_manifest.py` 拉取校验。
-
-两种方案可并用：**文本入库，大文件外链**。
-
-## 引用规范
-
-- README（仓库根目录）：`![向量空间示意](assets/diagrams/vector-space.svg)`
-- Notebook（`notebooks/` 下）：`![SVD 示意](../assets/diagrams/svd.svg)`
-- 禁止绝对路径（如 `C:\...`）、禁止依赖本机目录结构；Clone 到任意机器或 Docker 容器后必须仍能渲染。
-- Notebook 里用 Python 显示图片时同样使用相对路径：`display(Image('../assets/figures/xxx.png'))`。
-
-## 许可与致谢
+## 六、许可与致谢
 
 原仓库 LICENSE（MIT）保留在 `LICENSE`。知识来源：MIT OpenCourseWare 18.06SC Linear Algebra、18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning。
