@@ -11,7 +11,7 @@ used_by: []
 
 # 向量范数与最小二乘
 
-> 课程 18.06SC 的第一块内容。代码验证见同目录的 [01_vectors_and_spaces.ipynb](01_vectors_and_spaces.ipynb)；跨课程入口见 [18.065 课程总览](<../MIT18.065 数据分析信号处理与机器学习中的矩阵方法/00_course_overview.ipynb>)。
+> 课程 18.06SC 的第一块内容。代码验证见同目录的 [01_vectors_and_spaces.ipynb](01_vectors_and_spaces.ipynb)；跨课程入口见 [18.065 课程总览](<../MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/00_course_overview.ipynb>)。
 
 ## 一句话定义
 

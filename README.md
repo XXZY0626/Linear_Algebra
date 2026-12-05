@@ -4,7 +4,7 @@
 
 > 本文件只讲**项目本身**：这是什么、目录怎么组织、怎么用 Obsidian 和插件阅读。
 > 课程怎么学 → [notebooks/README.md](notebooks/README.md)（课程指南）
-> 有哪些知识点、怎么跳转 → [notebooks/线性代数知识地图.md](notebooks/线性代数知识地图.md)（知识点目录）
+> 有哪些知识点、怎么跳转 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)（知识点目录）
 
 ---
 
@@ -25,7 +25,7 @@ Linear_Algebra/
 │
 ├── notebooks/             课程笔记：理论 + 代码混排
 │   ├── README.md          课程指南（视频、作业、学习步骤）
-│   ├── 线性代数知识地图.md  知识点目录（清单 + 跳转）
+│   ├── 线性代数目录.md  知识点目录（清单 + 跳转）
 │   └── <课程目录>/         每门课的 .ipynb 与 .md 知识点
 │
 ├── src/                   从 notebook 提炼的可复用 Python 模块
@@ -85,7 +85,7 @@ jupyter lab
 ## 五、内容入口
 
 - [notebooks/README.md](notebooks/README.md)：课程指南——视频链接、作业位置、学习步骤
-- [notebooks/线性代数知识地图.md](notebooks/线性代数知识地图.md)：知识点目录——有哪些知识点、怎么跳转
+- [notebooks/线性代数目录.md](notebooks/线性代数目录.md)：知识点目录——有哪些知识点、怎么跳转
 
 ## 六、许可与致谢
 
