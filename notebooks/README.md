@@ -14,8 +14,10 @@
 | --- | --- | --- | --- |
 | **18.06SC Linear Algebra**（线性代数，Fall 2011） | `MIT_18.06SC_Linear Algebra_线性代数/` | [MIT OCW 18.06SC](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/) | [课程视频与讲义](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/lecture-notes/)、[教师见解](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/instructor-insights/) |
 | **18.065 Matrix Methods**（数据分析、信号处理与机器学习中的矩阵方法，Spring 2018） | `MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/` | [MIT OCW 18.065](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/) | [课程视频与讲义](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/pages/lecture-notes/) |
+| **3Blue1Brown Essence of Linear Algebra**（几何直观辅线） | `3Blue1Brown_The_Essence_Of_Linear_Algebra/` | [系列说明](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) | 串联脊柱 [所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)；章节正文如 [Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md) |
 
-> 说明：18.06SC 的本地文件夹名里保留 "Spring 2005" 是历史标注，实际课程是 Fall 2011，以上面官方链接为准。
+> 说明：18.06SC 的本地文件夹名里保留 "Spring 2005" 是历史标注，实际课程是 Fall 2011，以上面官方链接为准。  
+> 3Blue1Brown 线：**串联精炼** vs **章节正文** 分工见该目录 [README.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)；与 MIT 线互补，不互相替代。
 
 ## 二、课程内容介绍
 
@@ -95,3 +97,4 @@ jupyter lab
 | --- | --- | --- |
 | 2026-12-01 | v0：确定两门课目录、大文件只存 `.local/`、相对路径互跳 | 先跑起来再磨合 |
 | 2026-12-05 | 重构为「课程指南」：视频链接、作业位置、内容介绍、学习步骤；知识点清单移到 `线性代数目录.md` | 区分课程指南与知识点目录，避免内容混杂 |
+| 2026-12-08 | 增加 3Blue1Brown 辅线目录；约定「所有内容串联」= 精炼复习脊柱、各章独立 md = 图谱正文 | 避免串联与正文长文重复；支持分屏与密网双链 |

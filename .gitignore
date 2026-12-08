@@ -253,3 +253,7 @@ notebooks/.tmp/
 # 维护者本地说明（含本机路径），不入库
 README-阅读配置说明.md
 TASK_STATE.md
+
+# Obsidian / 资源管理器产生的「… - 副本」草稿，不入库
+**/* - 副本.md
+**/* - 副本.ipynb
