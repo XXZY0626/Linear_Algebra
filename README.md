@@ -59,6 +59,23 @@ jupyter lab
 3. `Ctrl + G`：红色「线性代数知识库」→ `notebooks` → 课夹 → 知识点。  
 4. **不要**点 Folders to Graph 的社区「更新」。
 
+### 三维互动（写在 `.md` 里直接拖）
+
+GitHub 的 md 预览**不能跑任意 JS/Plotly**，但官方支持 **` ```stl ` ASCII 三维块**在网页预览里直接拖转。Obsidian 用 **HTML Embed** 内嵌自包含 Plotly。同一几何、两套呈现，**无需外链**：
+
+| 场景 | 验收方式 |
+| --- | --- |
+| **GitHub** | 打开 [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 预览 → §6 两个 `stl` 块可鼠标拖转。 |
+| **Obsidian** | vault 根 = 本仓库 → 安装启用 [HTML Embed](https://community.obsidian.md/plugins/html-embed) → 阅读视图打开同上笔记 → 拖 `html-embed`（需 `assets/figures/*_interactive.html` + `vendor/plotly-*.min.js`）。 |
+| 静帧 | PNG 两边都能看。 |
+
+```bash
+# 重导 GitHub 用 STL（并写回 md 内围栏）
+python notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/_gen_ch02_stl.py
+# 重导 Obsidian 用 HTML（含 vendor/plotly）
+python notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/_gen_ch02_interactive_html.py
+```
+
 ## Repository layout
 
 ```
@@ -66,7 +83,7 @@ Linear_Algebra/
 ├── README.md                 # 本文件（公众主页与复现入口）
 ├── notebooks/                # 课程笔记：md 理论 + ipynb 实验
 ├── src/                      # 可复用 Python 模块
-├── assets/                   # 图示等静态资源
+├── assets/                   # 图示、*.stl、figures/vendor/Plotly
 ├── references/               # 讲义、论文、作业（大文件见 .local/）
 ├── tool/Obsidian全局图谱插件工具/  # 块内图谱补丁源码（入库）
 ├── requirements.txt

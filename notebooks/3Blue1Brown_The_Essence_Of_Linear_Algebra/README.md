@@ -20,12 +20,12 @@
 
 ## 串联里每章精炼段写什么
 
-控制在约半屏，四块即可：
+控制在约半屏，四块即可（用大白话小标题，少用黑话）：
 
-1. **钩子**：2–4 句几何主线（复习看见就能想起的那种）。  
-2. **衔接下章**：1–2 句「下一章要用的接口」，不讲细节。  
-3. **入口**：`[[章节文件]]` + 课程视频（链接**文案不要用** `_下划线_`，以免斜体泄漏）+ 可选同名 `.ipynb`。  
-4. **回扣总问题**（可选一句）：本章给文末哪条总问题留线索。
+1. **这一章要记住什么**：2–4 句主线（复习扫一眼能想起）。  
+2. **和下一章怎么接上**：1–2 句，不讲细节。  
+3. **去哪里看详细内容**：`[[章节文件]]` + 课程视频（链接**文案不要用** `_下划线_`，以免斜体泄漏）+ 可选同名 `.ipynb`。  
+4. **和开篇大问题的关系**（可选一句）：本章是否直接回答文首那三个问题；若否，点明留给后文。
 
 ## 章节正文与图谱
 
@@ -38,10 +38,19 @@
 
 | Chapter | 正文文件 | 状态 |
 | --- | --- | --- |
-| 1 Vectors | [Vectors.md](Vectors.md) / [Vectors.ipynb](Vectors.ipynb) | 正文由维护者撰写中；串联精炼段已留入口 |
-| 2–10 | （待建，命名如 `Linear_Combinations_Span_Bases.md`） | 未开始 |
+| 1 Vectors | [Vectors.md](Vectors.md) / [Vectors.ipynb](Vectors.ipynb) | **样板已齐**：双线+互译桥+三图；串联 Ch1 已精炼 |
+| 2 Linear combinations, span and bases | [Linear_Combinations_Span_Bases.md](Linear_Combinations_Span_Bases.md) / [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) | **已齐**：组合→张成→相关→基；GitHub `stl` 可拖 + Obsidian `html-embed`；串联 Ch2 已精炼 |
+| 3–10 | （待建） | 未开始 |
 
-旧文件名 `LineaCombinations_Span_Bases.md`、各类「副本」仅本地草稿，不作为正式入口。
+旧稿 `LineaCombinations_Span_Basis.md`、各类「副本」仅本地草稿，不作为正式入口。
+
+## 三维互动（Ch2，写在 md 里拖）
+
+- **GitHub 网页验收**：推送后打开  
+  `https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md`  
+  正文 §6 两个 **`stl`** 块应为可拖 3D Viewer（不是纯文本）。网格源：`assets/figures/3b1b_ch02_span_3d_u_*.stl`。  
+- **本地 Obsidian 验收**：vault 根 = `Linear_Algebra` → 安装并启用 [HTML Embed](https://community.obsidian.md/plugins/html-embed) → 阅读视图打开该笔记 §6 → 拖 **`html-embed`**（需已有 `assets/figures/*_interactive.html` 与 `vendor/plotly-*.min.js`）。  
+- 重导：`python _gen_ch02_stl.py` · `python _gen_ch02_interactive_html.py`。
 
 ## 和 MIT 线的关系
 
