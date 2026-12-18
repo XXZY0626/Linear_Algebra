@@ -135,6 +135,29 @@ def adapt_display_math(text: str) -> str:
     return DISPLAY_MATH_RE.sub(repl, text)
 
 
+# Inline $...$ that embeds a multi-row matrix: GitHub Markdown eats `\\` inside
+# single-dollar math, leaving `2 \ 1`. Promote those spans to display $$ blocks.
+INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", re.DOTALL)
+INLINE_MATRIX_RE = re.compile(
+    r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix)\}.*?\\end\{\1\}",
+    re.DOTALL,
+)
+
+
+def promote_inline_matrices(text: str) -> str:
+    def repl(m: re.Match[str]) -> str:
+        body = m.group(1)
+        if not INLINE_MATRIX_RE.search(body):
+            return m.group(0)
+        # Only promote when a TeX row-break is present (or would be after repair)
+        if r"\\" not in body and not re.search(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body):
+            return m.group(0)
+        fixed = normalize_math_body(body)
+        return f"\n\n$$\n{fixed}\n$$\n\n"
+
+    return INLINE_MATH_RE.sub(repl, text)
+
+
 def ensure_blank_lines_around_display_math(text: str) -> str:
     """GitHub wants $$ blocks separated from surrounding prose by blank lines."""
     # Operate on newline-split content; rejoin with \n
@@ -181,6 +204,7 @@ def restore_fences(text: str, chunks: list[str]) -> str:
 def adapt_markdown(text: str, md_path: Path) -> str:
     text, fences = protect_fences(text)
     text = convert_wikilinks(text, md_path)
+    text = promote_inline_matrices(text)
     text = adapt_display_math(text)
     text = ensure_blank_lines_around_display_math(text)
     # Inline: normalize broken j/i-hat macros outside fences

@@ -11,6 +11,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Soft-wrapped display equations | Join interior lines (keeps array `\\` row breaks) |
 | Eaten matrix breaks (`2 \ 1`) | Restore `\\` inside `bmatrix` / `pmatrix` / … |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize to `\hat{\imath}` / `\hat{\jmath}` |
+| Inline `$...bmatrix...$` with `\\` | Promote to display `$$` (GitHub eats `\\` inside single `$`) |
 
 Code fences (including `stl` / `html-embed`) are left untouched.
 

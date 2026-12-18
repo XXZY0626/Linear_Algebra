@@ -63,7 +63,19 @@ $$
 $$
 
 因为 $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$。  
-于是：在标准基下，它的坐标是 $\begin{bmatrix} 3 \\ -2 \end{bmatrix}$；在 $\{\vec{v}_1,\vec{v}_2\}$ 这组新基下，坐标变成 $\begin{bmatrix} \frac{1}{2} \\ \frac{5}{2} \end{bmatrix}$。箭头没变，**数对变了**。
+于是：在标准基下，它的坐标是 
+
+$$
+\begin{bmatrix} 3 \\ -2 \end{bmatrix}
+$$
+
+；在 $\{\vec{v}_1,\vec{v}_2\}$ 这组新基下，坐标变成 
+
+$$
+\begin{bmatrix} \frac{1}{2} \\ \frac{5}{2} \end{bmatrix}
+$$
+
+。箭头没变，**数对变了**。
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch02_alt_basis_combo.png" width="400" alt="同一向量 [3,-2] 在另一组基下的线性组合">
