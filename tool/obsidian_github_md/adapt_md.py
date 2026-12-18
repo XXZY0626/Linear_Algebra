@@ -135,9 +135,8 @@ def adapt_display_math(text: str) -> str:
     return DISPLAY_MATH_RE.sub(repl, text)
 
 
-# Inline $...$ that embeds a multi-row matrix: GitHub Markdown eats `\\` inside
-# single-dollar math, leaving `2 \ 1`. Promote those spans to display $$ blocks.
-INLINE_MATH_RE = re.compile(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", re.DOTALL)
+# Single-line inline $...$ only (never cross newlines — avoids eating prose).
+INLINE_MATH_LINE_RE = re.compile(r"(?<!\$)\$(?!\$)([^$\n]+)\$(?!\$)")
 INLINE_MATRIX_RE = re.compile(
     r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix)\}.*?\\end\{\1\}",
     re.DOTALL,
@@ -145,17 +144,20 @@ INLINE_MATRIX_RE = re.compile(
 
 
 def promote_inline_matrices(text: str) -> str:
+    """GitHub Markdown eats ``\\`` inside single-dollar math → promote those
+    one-line inline matrices to display ``$$`` blocks (safe for Obsidian too).
+    """
+
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
         if not INLINE_MATRIX_RE.search(body):
             return m.group(0)
-        # Only promote when a TeX row-break is present (or would be after repair)
         if r"\\" not in body and not re.search(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body):
             return m.group(0)
         fixed = normalize_math_body(body)
         return f"\n\n$$\n{fixed}\n$$\n\n"
 
-    return INLINE_MATH_RE.sub(repl, text)
+    return INLINE_MATH_LINE_RE.sub(repl, text)
 
 
 def ensure_blank_lines_around_display_math(text: str) -> str:
