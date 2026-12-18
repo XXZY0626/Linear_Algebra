@@ -116,6 +116,15 @@ def neutralize_eaten_spacing(s: str) -> str:
     return EATEN_SPACING_RE.sub("", s)
 
 
+def neutralize_eaten_braces(s: str) -> str:
+    """Rewrite ``\\{`` / ``\\}`` → ``\\lbrace`` / ``\\rbrace`` (CommonMark eats bare braces)."""
+    s = s.replace(r"\{", r"\lbrace ")
+    s = s.replace(r"\}", r"\rbrace ")
+    s = re.sub(r"\\lbrace\s+", r"\\lbrace ", s)
+    s = re.sub(r"\\rbrace\s+", r"\\rbrace ", s)
+    return s
+
+
 def _fix_matrix_row_breaks(env_body: str) -> str:
     """Repair row breaks, then rewrite ``\\\\`` → ``\\cr`` (GH-safe mid-line).
 
@@ -227,6 +236,7 @@ def normalize_math_body(body: str) -> str:
     s = normalize_hat_macros(s)
     s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
+    s = neutralize_eaten_braces(s)
 
     def env_repl(m: re.Match[str]) -> str:
         name, inner = m.group(1), m.group(2)
@@ -269,8 +279,10 @@ def adapt_inline_math(text: str) -> str:
 
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
-        fixed = neutralize_eaten_spacing(
-            normalize_hat_macros(strip_textcolor(body))
+        fixed = neutralize_eaten_braces(
+            neutralize_eaten_spacing(
+                normalize_hat_macros(strip_textcolor(body))
+            )
         )
         if fixed == body:
             return m.group(0)
@@ -350,6 +362,7 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     # Catch any remaining hat / spacing / textcolor outside recognized math spans
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
+    text = neutralize_eaten_braces(text)
     text = strip_textcolor(text)
     text = restore_fences(text, fences)
     # Normalize EOF newline
@@ -387,6 +400,11 @@ def self_test() -> None:
     # hats still normalized
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
+
+    # \{ \} eaten by CommonMark
+    braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)
+    assert r"\lbrace" in braces and r"\rbrace" in braces, braces
+    assert r"\{" not in braces, braces
 
     print("self-test OK")
 

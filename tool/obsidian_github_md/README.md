@@ -12,6 +12,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Mid-line matrix `\\` eaten by CommonMark | Inside `bmatrix` / `pmatrix` / `vmatrix` / `matrix` / `array` / `cases` → `\cr` (MathJax/KaTeX OK; Obsidian OK) |
 | Eaten matrix breaks (`2 \ 1`) | Restore then convert to `\cr` |
 | `\,` `\;` `\!` `\:` (thin/med/neg space) | **Removed** — CommonMark turns `\,` into a literal comma (`3,\hat{i}`); juxtaposition/`\ ` is GH-safer |
+| `\{` `\}` | → `\lbrace` / `\rbrace`（CommonMark 会吃掉反斜杠） |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
 | `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |

@@ -69,7 +69,7 @@ $$
 \begin{bmatrix} 3 \cr -2 \end{bmatrix}
 $$
 
-；在 $\{\vec{v}_1,\vec{v}_2\}$ 这组新基下，坐标变成 
+；在 $\lbrace \vec{v}_1,\vec{v}_2\rbrace $ 这组新基下，坐标变成 
 
 $$
 \begin{bmatrix} \frac{1}{2} \cr \frac{5}{2} \end{bmatrix}
@@ -83,7 +83,11 @@ $$
 
 > 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
 
-新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的「配方」变成「$x$ 乘 $\vec{v}_1$、$y$ 乘 $\vec{v}_2$」，不再是「$3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}$」。
+新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「$x$ 乘 $\vec{v}_1$、$y$ 乘 $\vec{v}_2$」，不再是标准基下的
+
+$$
+3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}.
+$$
 
 两套坐标之间怎样**精确换算**（怎样从 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations)）。本章只立牌：换基 = 换一套系数的含义。
 
@@ -168,7 +172,11 @@ height: 720
 
 ### 再加上第三个向量
 
-三个向量的线性组合：$a\vec{v}+b\vec{w}+c\vec{u}$。
+三个向量的线性组合：
+
+$$
+a\vec{v} + b\vec{w} + c\vec{u}.
+$$
 
 - 若第三个向量**已经落在**前两个所张成的平面上，再怎么调 $c$，也离不开这个平面 → **张成不变**（第三个是「多余」的）。  
 - 若第三个指向平面外，缩放它会把那张平面沿其方向来回平移，从而**扫过整个三维空间** → 张成变成全部三维向量。
@@ -179,7 +187,7 @@ height: 720
 
 **GitHub 预览可拖（左：u 在平面上；右：u 穿出平面）**
 
-左 · u 落在 $\mathrm{span}\{v,w\}$ 上（张成仍是平面）：
+左 · u 落在 $\mathrm{span}\lbrace v,w\rbrace $ 上（张成仍是平面）：
 
 ```stl
 solid span_u_in_plane
@@ -2413,7 +2421,7 @@ height: 720
 - **张成**：尺子要够用——目标空间里每个向量都能写成它们的线性组合（都有坐标）。  
 - **线性无关**：尺子不浪费——没有多余向量；坐标在这组基下是唯一的。
 
-标准基 $\{\hat{\mathrm{i}},\hat{\mathrm{j}}\}$ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
+标准基 $\lbrace \hat{\mathrm{i}},\hat{\mathrm{j}}\rbrace $ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
 任意两个不共线的平面向量，同样是 $\mathbb{R}^2$ 的一组基——只是坐标数值与标准基下不同（换算见后文矩阵章）。
 
 ---
