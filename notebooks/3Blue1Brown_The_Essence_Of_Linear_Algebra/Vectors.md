@@ -41,13 +41,13 @@ used_by: []
 在计算机默认视角下，向量是一串**有序**数字。例如用二维向量给房屋建模：
 
 $$
-\begin{bmatrix} 2{,}600\ \text{（面积 ft}^2\text{）} \\ \$300{,}000\ \text{（价格美元）} \end{bmatrix}
+\begin{bmatrix} 2{,}600\ \text{（面积 ft}^2\text{）} \cr \$300{,}000\ \text{（价格美元）} \end{bmatrix}
 $$
 
 顺序不能颠倒，否则含义全变：
 
 $$
-\begin{bmatrix} 2{,}600 \ \text{ft}^2 \\ \$300{,}000 \end{bmatrix} \neq \begin{bmatrix} 300{,}000 \ \text{ft}^2 \\ \$2{,}600 \end{bmatrix}
+\begin{bmatrix} 2{,}600 \ \text{ft}^2 \cr \$300{,}000 \end{bmatrix} \neq \begin{bmatrix} 300{,}000 \ \text{ft}^2 \cr \$2{,}600 \end{bmatrix}
 $$
 
 这一视角给出计算：向量就是可存储、可运算的数据。
@@ -82,7 +82,7 @@ $$
 例如 
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix}
+\begin{bmatrix} 2 \cr 1 \end{bmatrix}
 $$
 
  对应：沿 $x$ 正方向走 $2$，沿 $y$ 正方向走 $1$，尖端落在点 $(2,1)$。
@@ -98,7 +98,7 @@ $$
 换个说法（为下一章铺路）：沿 $x,\ y$ 轴的单位步长分别记作 $\hat{\mathrm{i}},\ \hat{\mathrm{j}}$，则
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix} = 2\,\hat{\mathrm{i}} + 1\,\hat{\mathrm{j}}.
+\begin{bmatrix} 2 \cr 1 \end{bmatrix} = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
 $$
 
 也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)。
@@ -119,7 +119,7 @@ $$
 - **一对多，对不上号。** 同一组数 
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix}
+\begin{bmatrix} 2 \cr 1 \end{bmatrix}
 $$
 
  可以对应无数根互相平行、等长的箭头（随便平移起点）。看见数字，不知道该指哪一根；看见一根随便画的箭头，也不能唯一读出那组数。
@@ -140,13 +140,13 @@ $$
 例如：为什么 
 
 $$
-\begin{bmatrix} 1 \\ 2 \end{bmatrix}+\begin{bmatrix} 3 \\ -1 \end{bmatrix}
+\begin{bmatrix} 1 \cr 2 \end{bmatrix}+\begin{bmatrix} 3 \cr -1 \end{bmatrix}
 $$
 
  可以想成「先走 $a$ 再走 $b$」——靠箭头尖接尾讲清楚；具体和等于 
 
 $$
-\begin{bmatrix} 4 \\ 1 \end{bmatrix}
+\begin{bmatrix} 4 \cr 1 \end{bmatrix}
 $$
 
 ——靠对应分量相加算清楚。
@@ -168,7 +168,7 @@ $$
 对应分量相加。例如
 
 $$
-\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
+\begin{bmatrix} 1 \cr 2 \end{bmatrix} + \begin{bmatrix} 3 \cr -1 \end{bmatrix} = \begin{bmatrix} 4 \cr 1 \end{bmatrix}.
 $$
 
 <p align="center">

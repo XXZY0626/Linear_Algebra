@@ -5,7 +5,9 @@
 Keeps a single in-place source that still opens in Obsidian:
   - ``[[Note]]`` / ``[[Note|text]]`` / ``[[Note#heading]]`` → relative ``[text](Note.md#...)``
   - display ``$$`` fences get blank-line separation GitHub expects
-  - inside math, ``\\\\`` row breaks in arrays are normalized; prefer ``\\\\`` (TeX)
+  - inside matrix/array envs, TeX ``\\\\`` row breaks → ``\\cr`` (CommonMark eats mid-line ``\\\\``)
+  - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
+    (else GitHub shows literal commas between scalar and vector)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
   - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
@@ -15,6 +17,7 @@ Usage (from repo root)::
 
     python tool/obsidian_github_md/adapt_md.py path/to/note.md
     python tool/obsidian_github_md/adapt_md.py --check path/to/note.md
+    python tool/obsidian_github_md/adapt_md.py --self-test
     python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/*.md
 
 Exit codes: 0 ok / unchanged under --check; 1 would change under --check; 2 usage error.
@@ -103,13 +106,33 @@ def convert_wikilinks(text: str, md_path: Path) -> str:
     return WIKI_RE.sub(repl, text)
 
 
+# CommonMark ASCII-punctuation unescape turns these into literal punctuation
+# (e.g. ``\,`` → ``,`` → ``3,\hat{i}``). Strip them; juxtaposition is fine.
+EATEN_SPACING_RE = re.compile(r"\\[,;:!>]")
+
+
+def neutralize_eaten_spacing(s: str) -> str:
+    """Remove thin/med/neg spacing macros that GitHub Markdown eats into punctuation."""
+    return EATEN_SPACING_RE.sub("", s)
+
+
 def _fix_matrix_row_breaks(env_body: str) -> str:
-    """Repair eaten ``\\`` row breaks without touching ``\\$`` / ``\\,`` / ``\\ ``."""
+    """Repair row breaks, then rewrite ``\\\\`` → ``\\cr`` (GH-safe mid-line).
+
+    CommonMark unescapes mid-line ``\\\\`` to a single ``\\`` before MathJax, so
+    one-line ``\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}`` becomes horizontal.
+    ``\\cr`` is valid in MathJax/KaTeX (Obsidian) and survives Markdown.
+    """
     s = env_body
-    # Only clear row-break mistakes: `2 \ 1` (spaces around a single backslash)
+    # Already-adapted bodies may use \cr; leave them alone when rewriting \\.
+    # First repair eaten single-backslash mistakes: `2 \ 1`
     s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", r" \\\\ ", s)
     # trailing single `\` before newline → `\\` + newline
     s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\\\\\n", s)
+    # TeX row break → \cr (do not touch \\cr already present via negative lookbehind)
+    s = re.sub(r"(?<!\\cr)\\\\(?!cr)", r"\\cr ", s)
+    # tidy duplicate spaces around \cr
+    s = re.sub(r"[ \t]*\\cr[ \t]*", r" \\cr ", s)
     return s
 
 
@@ -203,6 +226,7 @@ def normalize_math_body(body: str) -> str:
     s = body.strip("\n")
     s = normalize_hat_macros(s)
     s = strip_textcolor(s)
+    s = neutralize_eaten_spacing(s)
 
     def env_repl(m: re.Match[str]) -> str:
         name, inner = m.group(1), m.group(2)
@@ -214,7 +238,8 @@ def normalize_math_body(body: str) -> str:
         s,
         flags=re.DOTALL,
     )
-    # Join soft line-wrapped display expressions into one line (GH-friendlier)
+    # Join soft line-wrapped display expressions into one line.
+    # Safe after \\ → \cr (mid-line \cr survives CommonMark; mid-line \\ does not).
     lines = [ln.strip() for ln in s.splitlines() if ln.strip() != ""]
     if len(lines) > 1:
         s = " ".join(lines)
@@ -240,11 +265,13 @@ INLINE_MATRIX_RE = re.compile(
 
 
 def adapt_inline_math(text: str) -> str:
-    """Normalize TeX inside single-line ``$...$`` (hats / textcolor)."""
+    """Normalize TeX inside single-line ``$...$`` (hats / spacing / textcolor)."""
 
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
-        fixed = normalize_hat_macros(strip_textcolor(body))
+        fixed = neutralize_eaten_spacing(
+            normalize_hat_macros(strip_textcolor(body))
+        )
         if fixed == body:
             return m.group(0)
         return f"${fixed}$"
@@ -320,14 +347,48 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = adapt_inline_math(text)
     text = join_adjacent_inline_dunhao(text)
     text = ensure_blank_lines_around_display_math(text)
-    # Catch any remaining hat / textcolor outside recognized math spans
+    # Catch any remaining hat / spacing / textcolor outside recognized math spans
     text = normalize_hat_macros(text)
+    text = neutralize_eaten_spacing(text)
     text = strip_textcolor(text)
     text = restore_fences(text, fences)
     # Normalize EOF newline
     if text and not text.endswith("\n"):
         text += "\n"
     return text
+
+
+def self_test() -> None:
+    """Quick regressions for CommonMark-eaten math (no network)."""
+    root = repo_root()
+    dummy = root / "notebooks" / "_adapt_self_test.md"
+
+    # Fig1/Fig3: thin space must not survive as \,
+    spaced = adapt_markdown(
+        "$$a\\,\\vec{v} + b\\,\\vec{w}.$$\n\n$3\\,\\hat{\\mathrm{i}}$\n",
+        dummy,
+    )
+    assert r"\," not in spaced, spaced
+    assert r"a\vec{v}" in spaced and r"b\vec{w}" in spaced, spaced
+    assert r"3\hat{\mathrm{i}}" in spaced, spaced
+
+    # Fig2: mid-line matrix row break → \cr
+    matrix = adapt_markdown(
+        "$$\n\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}\n$$\n",
+        dummy,
+    )
+    body = matrix.split("$$")[1]
+    assert r"\cr" in body and "3" in body and "-2" in body, matrix
+    # no TeX row-break \\ left inside the math body
+    assert "\\\\" not in body.replace("\\cr", "").replace("\\begin", "").replace(
+        "\\end", ""
+    ).replace("\\bmatrix", ""), matrix
+
+    # hats still normalized
+    hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
+    assert r"\hat{\mathrm{j}}" in hats, hats
+
+    print("self-test OK")
 
 
 def process_file(path: Path, *, check_only: bool) -> bool:
@@ -349,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "paths",
-        nargs="+",
+        nargs="*",
         type=Path,
         help="Markdown files to adapt (globs expanded by the shell)",
     )
@@ -358,7 +419,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="report files that need changes; do not write",
     )
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="run built-in regressions for \\, / matrix \\cr and exit",
+    )
     args = parser.parse_args(argv)
+
+    if args.self_test:
+        self_test()
+        return 0
+
+    if not args.paths:
+        print("no markdown files (or pass --self-test)", file=sys.stderr)
+        return 2
 
     paths: list[Path] = []
     for p in args.paths:
