@@ -6,7 +6,10 @@ Keeps a single in-place source that still opens in Obsidian:
   - ``[[Note]]`` / ``[[Note|text]]`` / ``[[Note#heading]]`` → relative ``[text](Note.md#...)``
   - display ``$$`` fences get blank-line separation GitHub expects
   - inside math, ``\\\\`` row breaks in arrays are normalized; prefer ``\\\\`` (TeX)
-  - ``\\imath`` / ``\\jmath`` kept as GitHub MathJax-safe forms under ``\\hat{}``
+  - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
+    (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
+  - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
+  - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a,\\ b$`` to avoid half-rendered spans
 
 Usage (from repo root)::
 
@@ -37,7 +40,16 @@ DISPLAY_MATH_RE = re.compile(r"(?<!\$)\$\$(.+?)\$\$(?!\$)", re.DOTALL)
 
 # Broken / nonstandard j-hat macros sometimes introduced by editors
 BROKEN_J_HAT_RE = re.compile(
-    r"\\hat\{\\jmathmath\}|\\hat\{\\mathrm\{j\}\}|\\mathbf\{j\}-hat"
+    r"\\hat\{\\jmathmath\}|\\mathbf\{j\}-hat"
+)
+
+# GitHub MathJax: \imath/\jmath often unknown → raw leak of $\hat{\jmath}$
+HAT_IMATH_RE = re.compile(r"\\hat\{\\imath\}")
+HAT_JMATH_RE = re.compile(r"\\hat\{\\jmath\}")
+
+# Adjacent inline math split by Chinese顿号: $a$、$b$ (second span often fails)
+ADJACENT_INLINE_DUNHAO_RE = re.compile(
+    r"(?<!\$)\$(?!\$)([^$\n]{1,60})\$(?!\$)、(?<!\$)\$(?!\$)([^$\n]{1,60})\$(?!\$)"
 )
 
 
@@ -101,12 +113,96 @@ def _fix_matrix_row_breaks(env_body: str) -> str:
     return s
 
 
+def _consume_brace_group(s: str, start: int) -> tuple[str, int] | None:
+    """If s[start] is ``{``, return (inner, index_after_closing); else None."""
+    if start >= len(s) or s[start] != "{":
+        return None
+    depth = 0
+    i = start
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s):
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return s[start + 1 : i], i + 1
+        i += 1
+    return None
+
+
+def strip_textcolor(s: str) -> str:
+    """Replace ``\\textcolor{color}{body}`` with ``body`` (nested braces OK)."""
+    out: list[str] = []
+    i = 0
+    marker = "\\textcolor"
+    while i < len(s):
+        if s.startswith(marker, i):
+            j = i + len(marker)
+            color = _consume_brace_group(s, j)
+            if color is None:
+                out.append(s[i])
+                i += 1
+                continue
+            _color_inner, after_color = color
+            body = _consume_brace_group(s, after_color)
+            if body is None:
+                out.append(s[i])
+                i += 1
+                continue
+            body_inner, after_body = body
+            out.append(body_inner)
+            i = after_body
+            continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
+
+
+def normalize_hat_macros(s: str) -> str:
+    """Map ı/ȷ hats to GitHub-safe ``\\hat{\\mathrm{i|j}}``."""
+    s = BROKEN_J_HAT_RE.sub(r"\\hat{\\mathrm{j}}", s)
+    s = s.replace(r"\hat{\imathmath}", r"\hat{\mathrm{i}}")
+    s = s.replace(r"\hat{\jmathmath}", r"\hat{\mathrm{j}}")
+    s = HAT_IMATH_RE.sub(r"\\hat{\\mathrm{i}}", s)
+    s = HAT_JMATH_RE.sub(r"\\hat{\\mathrm{j}}", s)
+    return s
+
+
+# Only merge short atoms (``$x$、$y$`` / hats). Skip ``$\vec{v}_1$、$y$ 乘…``.
+# ``\\hat{\\mathrm{i}}`` needs one nested brace level.
+_SIMPLE_INLINE_ATOM_RE = re.compile(
+    r"^(?:[a-zA-Z]|\\hat\{(?:[^{}]|\{[^{}]*\})+\})$"
+)
+
+
+def join_adjacent_inline_dunhao(text: str) -> str:
+    """Merge ``$a$、$b$`` into ``$a,\\ b$`` (GitHub often breaks the 2nd span)."""
+
+    def repl(m: re.Match[str]) -> str:
+        left, right = m.group(1).strip(), m.group(2).strip()
+        if not (
+            _SIMPLE_INLINE_ATOM_RE.match(left)
+            and _SIMPLE_INLINE_ATOM_RE.match(right)
+        ):
+            return m.group(0)
+        return f"${left},\\ {right}$"
+
+    prev = None
+    while prev != text:
+        prev = text
+        text = ADJACENT_INLINE_DUNHAO_RE.sub(repl, text)
+    return text
+
+
 def normalize_math_body(body: str) -> str:
     """Normalize TeX inside a display-math body for GitHub MathJax."""
     s = body.strip("\n")
-    s = BROKEN_J_HAT_RE.sub(r"\\hat{\\jmath}", s)
-    s = s.replace(r"\hat{\imathmath}", r"\hat{\imath}")
-    s = s.replace(r"\hat{\jmathmath}", r"\hat{\jmath}")
+    s = normalize_hat_macros(s)
+    s = strip_textcolor(s)
 
     def env_repl(m: re.Match[str]) -> str:
         name, inner = m.group(1), m.group(2)
@@ -141,6 +237,19 @@ INLINE_MATRIX_RE = re.compile(
     r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix)\}.*?\\end\{\1\}",
     re.DOTALL,
 )
+
+
+def adapt_inline_math(text: str) -> str:
+    """Normalize TeX inside single-line ``$...$`` (hats / textcolor)."""
+
+    def repl(m: re.Match[str]) -> str:
+        body = m.group(1)
+        fixed = normalize_hat_macros(strip_textcolor(body))
+        if fixed == body:
+            return m.group(0)
+        return f"${fixed}$"
+
+    return INLINE_MATH_LINE_RE.sub(repl, text)
 
 
 def promote_inline_matrices(text: str) -> str:
@@ -208,11 +317,12 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = convert_wikilinks(text, md_path)
     text = promote_inline_matrices(text)
     text = adapt_display_math(text)
+    text = adapt_inline_math(text)
+    text = join_adjacent_inline_dunhao(text)
     text = ensure_blank_lines_around_display_math(text)
-    # Inline: normalize broken j/i-hat macros outside fences
-    text = BROKEN_J_HAT_RE.sub(r"\\hat{\\jmath}", text)
-    text = text.replace(r"\hat{\imathmath}", r"\hat{\imath}")
-    text = text.replace(r"\hat{\jmathmath}", r"\hat{\jmath}")
+    # Catch any remaining hat / textcolor outside recognized math spans
+    text = normalize_hat_macros(text)
+    text = strip_textcolor(text)
     text = restore_fences(text, fences)
     # Normalize EOF newline
     if text and not text.endswith("\n"):

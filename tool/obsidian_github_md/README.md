@@ -10,7 +10,10 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Display math glued to prose | Blank lines around `$$` fences |
 | Soft-wrapped display equations | Join interior lines (keeps array `\\` row breaks) |
 | Eaten matrix breaks (`2 \ 1`) | Restore `\\` inside `bmatrix` / `pmatrix` / … |
-| Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize to `\hat{\imath}` / `\hat{\jmath}` |
+| Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
+| `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
+| `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |
+| `$a$、$b$`（顿号隔开的相邻行内公式） | 合并为 `$a,\ b$` |
 | Inline `$...bmatrix...$` with `\\` | Promote to display `$$` (GitHub eats `\\` inside single `$`) |
 
 Code fences (including `stl` / `html-embed`) are left untouched.
@@ -37,5 +40,5 @@ Recommended: run before commit/push of chapter `.md` files.
 ## Known remaining gaps
 
 - Obsidian-only callouts / Dataview / embed syntax beyond simple `![[image]]` may still differ on GitHub.
-- `textcolor` and some custom macros depend on GitHub MathJax support.
+- Inline math containing raw `<` (e.g. `$c<0$`) can still confuse GitHub HTML; prefer `$c < 0$`.
 - Very large fenced `stl` blocks are unchanged (by design).

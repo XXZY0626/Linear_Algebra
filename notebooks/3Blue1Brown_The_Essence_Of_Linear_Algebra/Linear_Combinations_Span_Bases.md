@@ -26,16 +26,16 @@ used_by: []
 
 选定平面坐标系后，有两个特别的单位向量：
 
-- $\hat{\imath}$「i-hat」：沿 $x$ 轴正方向，长度 $1$；  
-- $\hat{\jmath}$「j-hat」：沿 $y$ 轴正方向，长度 $1$。
+- $\hat{\mathrm{i}}$「i-hat」：沿 $x$ 轴正方向，长度 $1$；  
+- $\hat{\mathrm{j}}$「j-hat」：沿 $y$ 轴正方向，长度 $1$。
 
 于是数字列表里的每个分量，都可以看成**缩放其中一个单位向量的标量**。例如
 
 $$
-\begin{bmatrix} 3 \\ -2 \end{bmatrix} = 3\,\hat{\imath} + (-2)\,\hat{\jmath}.
+\begin{bmatrix} 3 \\ -2 \end{bmatrix} = 3\,\hat{\mathrm{i}} + (-2)\,\hat{\mathrm{j}}.
 $$
 
-先把 $\hat{\imath}$ 拉长到 $3$，再把 $\hat{\jmath}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [Vectors](Vectors.md) 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
+先把 $\hat{\mathrm{i}}$ 拉长到 $3$，再把 $\hat{\mathrm{j}}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [Vectors](Vectors.md) 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch02_std_basis_combo.png" width="400" alt="标准基下 3 i-hat 加 -2 j-hat">
@@ -43,14 +43,14 @@ $$
 
 > 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
 
-$\hat{\imath}$ 与 $\hat{\jmath}$ 合起来，叫做这个坐标系的**基向量**（basis vectors）。  
+$\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**基向量**（basis vectors）。  
 **每当我们用一对数描述平面向量，都默认依赖当前正在使用的那一组基。**
 
 ---
 
 ## 2. 换一组基：仍能互译，但「配方」不同
 
-不一定非用 $\hat{\imath}$、$\hat{\jmath}$。另选两个不共线的向量当基，例如
+不一定非用 $\hat{\mathrm{i}},\ \hat{\mathrm{j}}$。另选两个不共线的向量当基，例如
 
 $$
 \vec{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad \vec{v}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}.
@@ -83,7 +83,7 @@ $$
 
 > 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
 
-新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的「配方」变成「$x$ 乘 $\vec{v}_1$、$y$ 乘 $\vec{v}_2$」，不再是「$3\,\hat{\imath}+(-2)\,\hat{\jmath}$」。
+新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的「配方」变成「$x$ 乘 $\vec{v}_1$、$y$ 乘 $\vec{v}_2$」，不再是「$3\,\hat{\mathrm{i}}+(-2)\,\hat{\mathrm{j}}$」。
 
 两套坐标之间怎样**精确换算**（怎样从 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations)）。本章只立牌：换基 = 换一套系数的含义。
 
@@ -163,7 +163,7 @@ file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
 height: 720
 ```
 
-> 本地可拖转并调 $a$、$b$；GitHub 上请拖下一段三维模型对照。
+> 本地可拖转并调 $a,\ b$；GitHub 上请拖下一段三维模型对照。
 
 ### 再加上第三个向量
 
@@ -2381,7 +2381,7 @@ file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html
 height: 720
 ```
 
-> 本地可调 $a$、$b$、$c$ 看是否离开平面；GitHub 上拖上面两段三维模型对照。
+> 本地可调 $a,\ b$、$c$ 看是否离开平面；GitHub 上拖上面两段三维模型对照。
 
 ---
 ## 7. 线性相关与线性无关
@@ -2411,7 +2411,7 @@ height: 720
 - **张成**：尺子要够用——目标空间里每个向量都能写成它们的线性组合（都有坐标）。  
 - **线性无关**：尺子不浪费——没有多余向量；坐标在这组基下是唯一的。
 
-标准基 $\{\hat{\imath},\hat{\jmath}\}$ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
+标准基 $\{\hat{\mathrm{i}},\hat{\mathrm{j}}\}$ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
 任意两个不共线的平面向量，同样是 $\mathbb{R}^2$ 的一组基——只是坐标数值与标准基下不同（换算见后文矩阵章）。
 
 ---

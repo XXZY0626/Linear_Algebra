@@ -41,13 +41,13 @@ used_by: []
 在计算机默认视角下，向量是一串**有序**数字。例如用二维向量给房屋建模：
 
 $$
-\begin{bmatrix} \textcolor{red}{2{,}600\ \text{（面积 ft}^2\text{）}} \\ \textcolor{green}{\$300{,}000\ \text{（价格美元）}} \end{bmatrix}
+\begin{bmatrix} 2{,}600\ \text{（面积 ft}^2\text{）} \\ \$300{,}000\ \text{（价格美元）} \end{bmatrix}
 $$
 
 顺序不能颠倒，否则含义全变：
 
 $$
-\begin{bmatrix} \textcolor{red}{2{,}600 \ \text{ft}^2} \\ \textcolor{green}{\$300{,}000} \end{bmatrix} \neq \begin{bmatrix} \textcolor{red}{300{,}000 \ \text{ft}^2} \\ \textcolor{green}{\$2{,}600} \end{bmatrix}
+\begin{bmatrix} 2{,}600 \ \text{ft}^2 \\ \$300{,}000 \end{bmatrix} \neq \begin{bmatrix} 300{,}000 \ \text{ft}^2 \\ \$2{,}600 \end{bmatrix}
 $$
 
 这一视角给出计算：向量就是可存储、可运算的数据。
@@ -95,10 +95,10 @@ $$
 
 习惯上把数**竖着写进方括号**，用来强调「这是向量」，并与平面上的**点**区分开。
 
-换个说法（为下一章铺路）：沿 $x$、$y$ 轴的单位步长分别记作 $\hat{\imath}$、$\hat{\jmath}$，则
+换个说法（为下一章铺路）：沿 $x,\ y$ 轴的单位步长分别记作 $\hat{\mathrm{i}},\ \hat{\mathrm{j}}$，则
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix} = 2\,\hat{\imath} + 1\,\hat{\jmath}.
+\begin{bmatrix} 2 \\ 1 \end{bmatrix} = 2\,\hat{\mathrm{i}} + 1\,\hat{\mathrm{j}}.
 $$
 
 也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)。
@@ -183,7 +183,7 @@ $$
 
 把向量拉长、压短，有时还会反向——合称**缩放**「scaling」。用来缩放的那个数叫**标量**「scalar」。
 
-- **说法一**：箭头长度按 $|c|$ 变化；$c<0$ 时方向反转。  
+- **说法一**：箭头长度按 $|c|$ 变化；$c < 0$ 时方向反转。  
 - **说法二**：每个分量都乘上同一个标量 $c$。
 
 <p align="center">
