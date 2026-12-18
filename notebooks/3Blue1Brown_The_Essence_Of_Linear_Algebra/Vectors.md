@@ -8,7 +8,7 @@ down: []
 related: []
 used_by: []
 ---
-> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 1 章「Vectors, what even are they?」。课程视频：[01 - 向量究竟是什么？](https://www.bilibili.com/video/BV1ys411472E?p=2)。图示与代码：[Vectors.ipynb](Vectors.ipynb)。课程脊柱（精炼复习）：[[所有内容串联]]。分工说明：[README.md](README.md)
+> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 1 章「Vectors, what even are they?」。课程视频：[01 - 向量究竟是什么？](https://www.bilibili.com/video/BV1ys411472E?p=2)。图示与代码：[Vectors.ipynb](Vectors.ipynb)。课程脊柱（精炼复习）：[所有内容串联](所有内容串联.md)。分工说明：[README.md](README.md)
 
 # 向量究竟是什么？
 
@@ -41,10 +41,7 @@ used_by: []
 在计算机默认视角下，向量是一串**有序**数字。例如用二维向量给房屋建模：
 
 $$
-\begin{bmatrix}
-\textcolor{red}{2{,}600\ \text{（面积 ft}^2\text{）}} \\
-\textcolor{green}{\$300{,}000\ \text{（价格美元）}}
-\end{bmatrix}
+\begin{bmatrix} \textcolor{red}{2{,}600\ \text{（面积 ft}^2\text{）}} \\ \textcolor{green}{\$300{,}000\ \text{（价格美元）}} \end{bmatrix}
 $$
 
 顺序不能颠倒，否则含义全变：
@@ -95,14 +92,10 @@ $$
 换个说法（为下一章铺路）：沿 $x$、$y$ 轴的单位步长分别记作 $\hat{\imath}$、$\hat{\jmath}$，则
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix}
-=
-2\,\hat{\imath}
-+
-1\,\hat{\jmath}.
+\begin{bmatrix} 2 \\ 1 \end{bmatrix} = 2\,\hat{\imath} + 1\,\hat{\jmath}.
 $$
 
-也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [[Linear_Combinations_Span_Bases]]。
+也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)。
 
 ### 3. 一一对应
 
@@ -151,11 +144,7 @@ $$
 对应分量相加。例如
 
 $$
-\begin{bmatrix} 1 \\ 2 \end{bmatrix}
-+
-\begin{bmatrix} 3 \\ -1 \end{bmatrix}
-=
-\begin{bmatrix} 4 \\ 1 \end{bmatrix}.
+\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
 $$
 
 <p align="center">
@@ -187,16 +176,16 @@ $$
 
 下列问题本章只立牌，不假装已经讲完：
 
-1. **「向量可以是任何东西」**——只要加法和数乘有意义。完整叙述见系列末章：[[所有内容串联#chapter-10-abstract-vector-spaces]]（正文文件待建）。  
-2. **为何线性代数主要只抽象「加法 + 数乘」**——与上同一处收束；也可对照脊柱文末 [[所有内容串联#遗留问题的解答]]。  
-3. **下一章接口**：有了「对象 + 两种运算」，才能谈多个向量如何组合、张成空间、什么叫基 → 正文 [[Linear_Combinations_Span_Bases]]（脊柱锚点见 [[所有内容串联#chapter-2-linear-combinations-span-and-bases]]）。
+1. **「向量可以是任何东西」**——只要加法和数乘有意义。完整叙述见系列末章：[所有内容串联](所有内容串联.md#chapter-10-abstract-vector-spaces)（正文文件待建）。  
+2. **为何线性代数主要只抽象「加法 + 数乘」**——与上同一处收束；也可对照脊柱文末 [所有内容串联](所有内容串联.md#遗留问题的解答)。  
+3. **下一章接口**：有了「对象 + 两种运算」，才能谈多个向量如何组合、张成空间、什么叫基 → 正文 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)（脊柱锚点见 [所有内容串联](所有内容串联.md#chapter-2-linear-combinations-span-and-bases)）。
 
 ---
 
 ## 与谁相连
 
 - 前置（up）：无——本辅线从向量对象讲起。  
-- 下级（down）：[[Linear_Combinations_Span_Bases]]（线性组合、张成与基）。  
+- 下级（down）：[Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)（线性组合、张成与基）。  
 - 联想（related）：可与 MIT 18.06SC 中向量 / 空间条目对照（有笔记后补链）。  
 - 被用于（used_by）：后续几乎所有线代主题（矩阵、变换、特征等）。
 

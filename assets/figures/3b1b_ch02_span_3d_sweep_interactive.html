@@ -8,17 +8,23 @@
 <style>
   body { font-family: system-ui, sans-serif; margin: 12px; background: #fafafa; color: #222; }
   h1 { font-size: 1.1rem; margin: 0 0 8px; }
-  .hint { color: #555; font-size: 0.9rem; margin-bottom: 10px; }
+  .hint { color: #555; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.45; }
   .sliders { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
   label { font-size: 0.95rem; }
   input[type=range] { width: 170px; vertical-align: middle; }
   #plot { width: 100%; height: 520px; background: white; border: 1px solid #ddd; border-radius: 8px; }
   code { background: #eee; padding: 1px 4px; border-radius: 3px; }
+  .eq { font-family: ui-monospace, Consolas, monospace; color: #0b5; font-weight: 600; }
 </style>
 </head>
 <body>
-  <h1>第三向量 · 调 c 看是否离开平面</h1>
-  <p class="hint">绿色半透明是 <code>span{v,w}</code>。红色 <code>u</code> 指向平面外。调 <code>c</code>：c≈0 时终点在平面上；|c| 增大则离开平面——三个标量一起可扫满空间。</p>
+  <h1>第三向量 · 平面内平行四边形 + 离开平面的 c u</h1>
+  <p class="hint">
+    绿半透明是 <code>span{v,w}</code>。先在平面内用 <code>a</code>/<code>b</code> 拼平行四边形得到平面上的点，
+    再沿红色 <code>u</code>（出平面）走 <code>c u</code>。
+    <code>c≈0</code> 时终点在平面上；|<code>c</code>| 增大则离开——三标量可扫满空间。
+    合向量：<span class="eq" id="eqText">a v + b w + c u</span>
+  </p>
   <div class="sliders">
     <label>a = <span id="aVal">0.40</span> <input id="a" type="range" min="-1.2" max="1.2" step="0.05" value="0.4"/></label>
     <label>b = <span id="bVal">0.30</span> <input id="b" type="range" min="-1.2" max="1.2" step="0.05" value="0.3"/></label>
@@ -29,21 +35,125 @@
 const v = [1.2, 0.2, 0.1];
 const w = [0.2, 1.1, 0.3];
 const u = [0.3, 0.2, 1.4];
-const plane = {"type": "mesh3d", "x": [-2.24, 1.5999999999999999, 2.24, -1.5999999999999999], "y": [-2.08, -1.4400000000000002, 2.08, 1.4400000000000002], "z": [-0.64, -0.31999999999999995, 0.64, 0.31999999999999995], "i": [0, 0], "j": [1, 2], "k": [2, 3], "color": "#2ca02c", "opacity": 0.28, "name": "span plane", "showlegend": true};
-const layout = {"title": "", "margin": {"l": 0, "r": 0, "t": 40, "b": 0}, "scene": {"xaxis": {"range": [-2.2, 2.2], "title": "x"}, "yaxis": {"range": [-2.2, 2.2], "title": "y"}, "zaxis": {"range": [-2.2, 2.2], "title": "z"}, "aspectmode": "cube"}, "legend": {"x": 0, "y": 1}};
-layout.title = 'a v + b w + c u';
-function point(a,b,c){
-  return [a*v[0]+b*w[0]+c*u[0], a*v[1]+b*w[1]+c*u[1], a*v[2]+b*w[2]+c*u[2]];
+const plane = {"type": "mesh3d", "x": [-2.24, 1.5999999999999999, 2.24, -1.5999999999999999], "y": [-2.08, -1.4400000000000002, 2.08, 1.4400000000000002], "z": [-0.64, -0.31999999999999995, 0.64, 0.31999999999999995], "i": [0, 0], "j": [1, 2], "k": [2, 3], "color": "#2ca02c", "opacity": 0.22, "name": "span{v,w}", "showlegend": true, "hoverinfo": "skip"};
+const layout = {"title": "", "margin": {"l": 0, "r": 0, "t": 36, "b": 0}, "scene": {"xaxis": {"range": [-2.2, 2.2], "title": "x"}, "yaxis": {"range": [-2.2, 2.2], "title": "y"}, "zaxis": {"range": [-2.2, 2.2], "title": "z"}, "aspectmode": "cube", "camera": {"eye": {"x": 1.55, "y": -1.35, "z": 0.95}}}, "legend": {"x": 0, "y": 1, "bgcolor": "rgba(255,255,255,0.75)"}};
+layout.title = '平面内 a v+b w，再沿 u 加 c u';
+
+function add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function scale(s,a){ return [s*a[0], s*a[1], s*a[2]]; }
+function sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function almostZero(s){ return Math.abs(s) < 1e-6; }
+function lineTrace(p0, p1, color, width, name, dash, showlegend){
+  return {
+    type:'scatter3d', mode:'lines',
+    x:[p0[0],p1[0]], y:[p0[1],p1[1]], z:[p0[2],p1[2]],
+    line:{width:width, color:color, dash: dash || 'solid'},
+    name: name || '',
+    showlegend: !!showlegend,
+    hoverinfo:'name'
+  };
 }
-function traces(a,b,c){
-  const p = point(a,b,c);
+function coneTip(p0, p1, color, name, showlegend){
+  const d = sub(p1, p0);
+  const len = Math.hypot(d[0],d[1],d[2]) || 1;
+  const s = 0.12;
+  return {
+    type:'cone',
+    x:[p1[0]], y:[p1[1]], z:[p1[2]],
+    u:[d[0]/len*s], v:[d[1]/len*s], w:[d[2]/len*s],
+    sizemode:'absolute', sizeref:0.14,
+    anchor:'tip',
+    colorscale:[[0,color],[1,color]],
+    showscale:false,
+    name: name || '',
+    showlegend: !!showlegend,
+    hoverinfo:'skip'
+  };
+}
+function labelTrace(p, text, color){
+  return {
+    type:'scatter3d', mode:'text',
+    x:[p[0]], y:[p[1]], z:[p[2]],
+    text:[text],
+    textposition:'top center',
+    textfont:{size:14, color:color, family:'system-ui,sans-serif'},
+    showlegend:false, hoverinfo:'skip'
+  };
+}
+function arrow(p0, p1, color, name, width, showlegend){
+  if (almostZero(Math.hypot(p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]))) {
+    return [lineTrace(p0, p0, color, width, name, 'solid', showlegend)];
+  }
+  // shorten shaft so cone tip sits on endpoint
+  const d = sub(p1, p0);
+  const len = Math.hypot(d[0],d[1],d[2]);
+  const cut = Math.min(0.10, len*0.22);
+  const shaftEnd = add(p0, scale((len-cut)/len, d));
   return [
-    plane,
-    {type:'scatter3d', mode:'lines', x:[0,v[0]], y:[0,v[1]], z:[0,v[2]], line:{width:7,color:'#1f77b4'}, name:'v'},
-    {type:'scatter3d', mode:'lines', x:[0,w[0]], y:[0,w[1]], z:[0,w[2]], line:{width:7,color:'#ff7f0e'}, name:'w'},
-    {type:'scatter3d', mode:'lines', x:[0,u[0]], y:[0,u[1]], z:[0,u[2]], line:{width:7,color:'#d62728'}, name:'u (out)'},
-    {type:'scatter3d', mode:'markers', x:[p[0]], y:[p[1]], z:[p[2]], marker:{size:6,color:'#2ca02c'}, name:'a v+b w+c u'},
+    lineTrace(p0, shaftEnd, color, width, name, 'solid', showlegend),
+    coneTip(p0, p1, color, name, false),
   ];
+}
+function showErr(msg){
+  document.getElementById('plot').innerHTML =
+    '<p style="padding:1rem;color:#b00020">' + msg + '</p>';
+}
+function checkCanvas(){
+  const el = document.getElementById('plot');
+  if (!el || el.querySelector('p')) return;
+  if (!el.querySelector('canvas')) {
+    showErr('三维画布未创建（多见于 Obsidian app:// iframe 禁 WebGL）。请升级 vault 内 HTML Embed 到 1.0.3（loopback http），或点笔记下方 Open … in browser。');
+  }
+}
+
+function traces(a,b,c){
+  const av = scale(a, v);
+  const bw = scale(b, w);
+  const cu = scale(c, u);
+  const pPlane = add(av, bw);
+  const p = add(pPlane, cu);
+  const O = [0,0,0];
+  const out = [plane];
+
+  out.push(...arrow(O, v, '#1f77b4', '基 v', 6, true));
+  out.push(labelTrace(scale(1.08, v), 'v', '#1f77b4'));
+  out.push(...arrow(O, w, '#ff7f0e', '基 w', 6, true));
+  out.push(labelTrace(scale(1.08, w), 'w', '#ff7f0e'));
+  out.push(...arrow(O, u, '#d62728', '基 u（出平面）', 6, true));
+  out.push(labelTrace(scale(1.08, u), 'u', '#d62728'));
+
+  out.push(...arrow(O, av, '#4c78a8', 'a v', 4, true));
+  out.push(...arrow(O, bw, '#f58518', 'b w', 4, true));
+  out.push(lineTrace(av, pPlane, '#888', 3, '平面平行四边形', 'dash', true));
+  out.push(lineTrace(bw, pPlane, '#888', 3, '', 'dash', false));
+  out.push({
+    type:'scatter3d', mode:'markers',
+    x:[pPlane[0]], y:[pPlane[1]], z:[pPlane[2]],
+    marker:{size:2.8, color:'#888'},
+    name:'a v+b w（在平面）', showlegend:true, hoverinfo:'name'
+  });
+
+  // lift off the plane along u
+  out.push(lineTrace(pPlane, p, '#d62728', 5, 'c u', 'solid', true));
+  if (!almostZero(c)) {
+    out.push(...arrow(pPlane, p, '#d62728', '', 4, false));
+  }
+
+  out.push(...arrow(O, p, '#2ca02c', 'a v+b w+c u', 7, true));
+  out.push({
+    type:'scatter3d', mode:'markers',
+    x:[p[0]], y:[p[1]], z:[p[2]],
+    marker:{size:3.2, color:'#2ca02c', line:{width:0.6, color:'#145a32'}},
+    name:'终点', showlegend:false, hoverinfo:'name'
+  });
+  out.push(labelTrace(add(p, [0.1,0.1,0.1]), 'a v+b w+c u', '#145a32'));
+  out.push({
+    type:'scatter3d', mode:'markers',
+    x:[0], y:[0], z:[0],
+    marker:{size:2.5, color:'#333'},
+    name:'O', showlegend:false, hoverinfo:'name'
+  });
+  return out;
 }
 function redraw(){
   const a = +document.getElementById('a').value;
@@ -52,10 +162,28 @@ function redraw(){
   document.getElementById('aVal').textContent = a.toFixed(2);
   document.getElementById('bVal').textContent = b.toFixed(2);
   document.getElementById('cVal').textContent = c.toFixed(2);
-  Plotly.react('plot', traces(a,b,c), layout, {responsive:true, displayModeBar:true});
+  document.getElementById('eqText').textContent =
+    '(' + a.toFixed(2) + ') v + (' + b.toFixed(2) + ') w + (' + c.toFixed(2) + ') u';
+  if (typeof Plotly === 'undefined') {
+    showErr('Plotly 未加载：请确认 assets/figures/vendor/plotly-*.min.js 存在，并启用 HTML Embed 1.0.3+（loopback http，勿整包塞进 srcdoc）。');
+    return;
+  }
+  try {
+    Plotly.react('plot', traces(a,b,c), layout, {responsive:true, displayModeBar:true});
+  } catch (err) {
+    showErr('Plotly.react 失败：' + (err && err.message ? err.message : String(err)));
+  }
 }
 ['a','b','c'].forEach(id => document.getElementById(id).addEventListener('input', redraw));
-redraw();
+function boot(){
+  redraw();
+  requestAnimationFrame(function(){
+    try { Plotly.Plots.resize('plot'); } catch (_) {}
+    setTimeout(checkCanvas, 500);
+  });
+}
+if (document.readyState === 'complete') boot();
+else window.addEventListener('load', boot);
 </script>
 </body>
 </html>

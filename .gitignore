@@ -257,3 +257,7 @@ TASK_STATE.md
 # Obsidian / 资源管理器产生的「… - 副本」草稿，不入库
 **/* - 副本.md
 **/* - 副本.ipynb
+
+# 课程 notebooks 目录只上传 .md / .ipynb（生成脚本在 tool/）
+notebooks/**/*.py
+notebooks/**/_gen_*.py

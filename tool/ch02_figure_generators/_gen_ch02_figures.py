@@ -1,0 +1,318 @@
+"""Generate Chapter 2 static figures into assets/figures/."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+def repo_root() -> Path:
+    here = Path(__file__).resolve().parent
+    for folder in (here, *here.parents):
+        if (folder / "assets").is_dir() and (folder / "notebooks").is_dir():
+            return folder
+    raise FileNotFoundError("请在 Linear_Algebra 仓库内运行")
+
+
+ROOT = repo_root()
+OUT = ROOT / "assets" / "figures"
+OUT.mkdir(parents=True, exist_ok=True)
+
+plt.rcParams.update(
+    {
+        "font.family": "DejaVu Sans",
+        "axes.unicode_minus": False,
+        "figure.facecolor": "white",
+    }
+)
+
+
+def style_axes(ax, xlim=(-0.5, 3.2), ylim=(-1.2, 2.8)):
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+    ax.spines["left"].set_position("zero")
+    ax.spines["bottom"].set_position("zero")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, linestyle=":", alpha=0.4)
+    xmin, xmax = int(np.floor(xlim[0])), int(np.ceil(xlim[1]))
+    ymin, ymax = int(np.floor(ylim[0])), int(np.ceil(ylim[1]))
+    xticks = list(range(xmin, xmax + 1))
+    yticks = list(range(ymin, ymax + 1))
+    ax.set_xticks(xticks)
+    ax.set_yticks(yticks)
+    ax.set_xticklabels([("0" if t == 0 else str(t)) for t in xticks])
+    ax.set_yticklabels([("" if t == 0 else str(t)) for t in yticks])
+    ax.tick_params(axis="x", pad=6)
+    ax.tick_params(axis="y", pad=4)
+
+
+def draw_arrow(ax, start, end, color, lw=2.2, ls="-", alpha=1.0, zorder=3):
+    ax.annotate(
+        "",
+        xy=end,
+        xytext=start,
+        arrowprops=dict(
+            arrowstyle="->",
+            color=color,
+            lw=lw,
+            mutation_scale=13,
+            linestyle=ls,
+            alpha=alpha,
+        ),
+        zorder=zorder,
+    )
+
+
+def col_vec_label(ax, x, y, a, b, fontsize=10, color="black"):
+    ax.text(
+        x,
+        y,
+        f"{a}\n{b}",
+        fontsize=fontsize,
+        color=color,
+        ha="center",
+        va="center",
+        linespacing=1.25,
+        zorder=6,
+    )
+    ax.text(x - 0.16, y, "[",', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
+    ax.text(x + 0.16, y, ']', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
+
+
+# ----- 1. standard basis combo: 3 i - 2 j -----
+fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
+style_axes(ax, xlim=(-1.2, 4.2), ylim=(-3.2, 2.2))
+i_hat = np.array([1.0, 0.0])
+j_hat = np.array([0.0, 1.0])
+scaled_i = 3 * i_hat
+scaled_j = -2 * j_hat
+result = scaled_i + scaled_j
+
+draw_arrow(ax, (0, 0), i_hat, "#1f77b4", lw=2.0)
+draw_arrow(ax, (0, 0), j_hat, "#ff7f0e", lw=2.0)
+draw_arrow(ax, (0, 0), scaled_i, "#1f77b4", lw=2.4)
+draw_arrow(ax, scaled_i, scaled_i + scaled_j, "#ff7f0e", lw=2.4)  # moved -2j
+draw_arrow(ax, (0, 0), result, "#2ca02c", lw=2.6)
+
+ax.text(1.15, 0.18, r"$\hat{\imath}$", color="#1f77b4", fontsize=12)
+ax.text(0.12, 1.15, r"$\hat{\jmath}$", color="#ff7f0e", fontsize=12)
+ax.text(1.55, 0.35, r"$3\hat{\imath}$", color="#1f77b4", fontsize=11)
+ax.text(3.15, -1.0, r"$-2\hat{\jmath}$", color="#ff7f0e", fontsize=11)
+ax.text(2.35, -2.55, r"$3\hat{\imath}-2\hat{\jmath}$", color="#2ca02c", fontsize=11)
+col_vec_label(ax, 3.55, -2.35, 3, -2, color="#2ca02c")
+ax.set_title(r"Standard basis:  $[3,-2] = 3\hat{\imath} + (-2)\hat{\jmath}$")
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_std_basis_combo.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+# ----- 2. alternate basis -----
+fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
+style_axes(ax, xlim=(-1.5, 4.5), ylim=(-1.5, 3.5))
+v1 = np.array([2.0, 1.0])
+v2 = np.array([-0.5, 1.5])
+# pick scalars so combo is visually clear: 1*v1 + 1*v2
+c1, c2 = 1.0, 1.0
+combo = c1 * v1 + c2 * v2
+
+draw_arrow(ax, (0, 0), v1, "#1f77b4", lw=2.3)
+draw_arrow(ax, (0, 0), v2, "#ff7f0e", lw=2.3)
+draw_arrow(ax, (0, 0), c1 * v1, "#1f77b4", lw=2.0, ls="dashed", alpha=0.7)
+draw_arrow(ax, c1 * v1, combo, "#ff7f0e", lw=2.0, ls="dashed", alpha=0.85)
+draw_arrow(ax, (0, 0), combo, "#2ca02c", lw=2.6)
+
+ax.text(2.15, 0.75, r"$\vec{v}_1$", color="#1f77b4", fontsize=12)
+ax.text(-0.95, 1.35, r"$\vec{v}_2$", color="#ff7f0e", fontsize=12)
+ax.text(1.85, 2.55, r"$1\vec{v}_1+1\vec{v}_2$", color="#2ca02c", fontsize=11)
+col_vec_label(ax, 2.35, 3.05, 1, 1, color="#2ca02c")
+ax.text(
+    0.2,
+    -1.15,
+    "coords wrt new basis (not the same recipe as i-hat, j-hat)",
+    fontsize=9,
+    color="#555555",
+)
+ax.set_title("Another basis still translates number-pairs <-> arrows")
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+# ----- 3. 2D span cases -----
+fig, axes = plt.subplots(1, 2, figsize=(8.6, 4.0), dpi=160)
+# left: full plane (two independent)
+ax = axes[0]
+style_axes(ax, xlim=(-2.5, 3.5), ylim=(-2.5, 3.5))
+a = np.array([1.5, 0.8])
+b = np.array([-0.6, 1.4])
+# sample span points
+rng = np.random.default_rng(0)
+for _ in range(80):
+    s, t = rng.uniform(-1.2, 1.2, size=2)
+    p = s * a + t * b
+    ax.plot(p[0], p[1], ".", color="#2ca02c", alpha=0.35, ms=4)
+draw_arrow(ax, (0, 0), a, "#1f77b4", lw=2.2)
+draw_arrow(ax, (0, 0), b, "#ff7f0e", lw=2.2)
+ax.text(1.65, 0.55, "a", color="#1f77b4", fontsize=11)
+ax.text(-1.05, 1.35, "b", color="#ff7f0e", fontsize=11)
+ax.set_title("Span usually = whole plane")
+
+# right: collinear
+ax = axes[1]
+style_axes(ax, xlim=(-3.0, 3.0), ylim=(-3.0, 3.0))
+u = np.array([1.2, 0.8])
+w = np.array([-1.8, -1.2])  # parallel to u
+line_t = np.linspace(-2.2, 2.2, 40)
+line = np.outer(line_t, u / np.linalg.norm(u) * np.linalg.norm(u))
+ax.plot(line[:, 0], line[:, 1], color="#2ca02c", lw=2.0, alpha=0.55)
+draw_arrow(ax, (0, 0), u, "#1f77b4", lw=2.2)
+draw_arrow(ax, (0, 0), w, "#ff7f0e", lw=2.2)
+ax.text(1.35, 0.55, "u", color="#1f77b4", fontsize=11)
+ax.text(-2.15, -1.45, "w", color="#ff7f0e", fontsize=11)
+ax.set_title("Collinear => span is a line")
+
+fig.suptitle("2D span: what linear combinations can reach", y=1.02, fontsize=12)
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_span_2d_cases.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+
+def setup_3d(ax, lim=2.2):
+    ax.set_xlim(-lim, lim)
+    ax.set_ylim(-lim, lim)
+    ax.set_zlim(-lim, lim)
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_zlabel("z")
+
+
+def plot_plane(ax, v, w, color="#2ca02c", alpha=0.25):
+    # parallelogram patch spanning +/- combinations roughly
+    corners = np.array(
+        [
+            -1.2 * v - 1.2 * w,
+            1.2 * v - 1.2 * w,
+            1.2 * v + 1.2 * w,
+            -1.2 * v + 1.2 * w,
+        ]
+    )
+    poly = Poly3DCollection([corners], alpha=alpha, facecolor=color, edgecolor="none")
+    ax.add_collection3d(poly)
+
+
+def quiver3(ax, vec, color, label=None):
+    ax.quiver(0, 0, 0, vec[0], vec[1], vec[2], color=color, arrow_length_ratio=0.12, lw=2.0)
+    if label:
+        tip = vec * 1.08
+        ax.text(tip[0], tip[1], tip[2], label, color=color, fontsize=10)
+
+
+# ----- 4. 3D span plane -----
+v = np.array([1.4, 0.3, 0.2])
+w = np.array([0.2, 1.3, 0.4])
+fig = plt.figure(figsize=(5.2, 4.6), dpi=160)
+ax = fig.add_subplot(111, projection="3d")
+setup_3d(ax)
+plot_plane(ax, v, w)
+quiver3(ax, v, "#1f77b4", "v")
+quiver3(ax, w, "#ff7f0e", "w")
+ax.set_title("3D: two non-parallel vectors span a plane through origin")
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_span_3d_plane.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+# ----- 5. third vector in/out of plane -----
+fig = plt.figure(figsize=(9.2, 4.2), dpi=160)
+u_in = 0.7 * v + 0.5 * w  # in plane
+u_out = np.array([0.3, 0.2, 1.6])  # out of plane
+
+ax = fig.add_subplot(121, projection="3d")
+setup_3d(ax)
+plot_plane(ax, v, w)
+quiver3(ax, v, "#1f77b4", "v")
+quiver3(ax, w, "#ff7f0e", "w")
+quiver3(ax, u_in, "#d62728", "u (in plane)")
+ax.set_title("u in span(v,w): span stays the plane")
+
+ax = fig.add_subplot(122, projection="3d")
+setup_3d(ax)
+plot_plane(ax, v, w, alpha=0.2)
+# show swept copies of plane along u_out
+for t in (-0.8, -0.3, 0.3, 0.8):
+    corners = np.array(
+        [
+            -1.0 * v - 1.0 * w + t * u_out,
+            1.0 * v - 1.0 * w + t * u_out,
+            1.0 * v + 1.0 * w + t * u_out,
+            -1.0 * v + 1.0 * w + t * u_out,
+        ]
+    )
+    ax.add_collection3d(
+        Poly3DCollection([corners], alpha=0.12, facecolor="#2ca02c", edgecolor="none")
+    )
+quiver3(ax, v, "#1f77b4", "v")
+quiver3(ax, w, "#ff7f0e", "w")
+quiver3(ax, u_out, "#d62728", "u (out)")
+ax.set_title("u outside: scaling u sweeps the plane through space")
+
+fig.suptitle("Adding a third vector", y=1.02, fontsize=12)
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_span_3d_third.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+# ----- 6. dependent vs independent (2D schematic) -----
+fig, axes = plt.subplots(1, 2, figsize=(8.6, 4.0), dpi=160)
+
+ax = axes[0]
+style_axes(ax, xlim=(-2.5, 3.5), ylim=(-2.0, 3.0))
+p = np.array([1.6, 0.9])
+q = np.array([-0.7, 1.5])
+r = 0.8 * p + 0.6 * q  # dependent: in span
+# plane-ish points
+rng = np.random.default_rng(1)
+for _ in range(60):
+    s, t = rng.uniform(-1.0, 1.0, size=2)
+    pt = s * p + t * q
+    ax.plot(pt[0], pt[1], ".", color="#2ca02c", alpha=0.3, ms=4)
+draw_arrow(ax, (0, 0), p, "#1f77b4")
+draw_arrow(ax, (0, 0), q, "#ff7f0e")
+draw_arrow(ax, (0, 0), r, "#d62728")
+ax.text(1.75, 0.65, "p", color="#1f77b4")
+ax.text(-1.15, 1.45, "q", color="#ff7f0e")
+ax.text(1.05, 2.15, "r (redundant)", color="#d62728", fontsize=10)
+ax.set_title("Linearly dependent")
+
+ax = axes[1]
+style_axes(ax, xlim=(-2.5, 3.5), ylim=(-2.0, 3.0))
+p2 = np.array([1.6, 0.5])
+q2 = np.array([-0.4, 1.6])
+for _ in range(60):
+    s, t = rng.uniform(-1.0, 1.0, size=2)
+    pt = s * p2 + t * q2
+    ax.plot(pt[0], pt[1], ".", color="#2ca02c", alpha=0.3, ms=4)
+draw_arrow(ax, (0, 0), p2, "#1f77b4")
+draw_arrow(ax, (0, 0), q2, "#ff7f0e")
+ax.text(1.75, 0.25, "p", color="#1f77b4")
+ax.text(-0.95, 1.55, "q", color="#ff7f0e")
+ax.set_title("Linearly independent (in 2D: a basis of the plane)")
+
+fig.suptitle("Dependence: does every vector add a new direction?", y=1.02, fontsize=12)
+fig.tight_layout()
+fig.savefig(OUT / "3b1b_ch02_dependent_independent.png", bbox_inches="tight", facecolor="white")
+plt.close()
+
+print("wrote figures to", OUT)
+for name in [
+    "3b1b_ch02_std_basis_combo.png",
+    "3b1b_ch02_alt_basis_combo.png",
+    "3b1b_ch02_span_2d_cases.png",
+    "3b1b_ch02_span_3d_plane.png",
+    "3b1b_ch02_span_3d_third.png",
+    "3b1b_ch02_dependent_independent.png",
+]:
+    p = OUT / name
+    print(p.name, "OK" if p.exists() else "MISSING", p.stat().st_size if p.exists() else 0)

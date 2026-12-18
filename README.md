@@ -71,21 +71,32 @@ GitHub 的 md 预览**不能跑任意 JS/Plotly**，但官方支持 **` ```stl `
 
 ```bash
 # 重导 GitHub 用 STL（并写回 md 内围栏）
-python notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/_gen_ch02_stl.py
+python tool/ch02_figure_generators/_gen_ch02_stl.py
 # 重导 Obsidian 用 HTML（含 vendor/plotly）
-python notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/_gen_ch02_interactive_html.py
+python tool/ch02_figure_generators/_gen_ch02_interactive_html.py
 ```
+
+`notebooks/` 课程目录在 GitHub 上只保留 **`.md` / `.ipynb`**；图示生成脚本在 [`tool/ch02_figure_generators/`](tool/ch02_figure_generators/README.md)。
+
+上传章节 md 前，建议跑一次 Obsidian→GitHub 数学/链接适配（原地改写，Obsidian 仍可读）：
+
+```bash
+python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md
+python tool/check_secrets.py
+```
+
+详见 [`tool/obsidian_github_md/README.md`](tool/obsidian_github_md/README.md)。
 
 ## Repository layout
 
 ```
 Linear_Algebra/
 ├── README.md                 # 本文件（公众主页与复现入口）
-├── notebooks/                # 课程笔记：md 理论 + ipynb 实验
+├── notebooks/                # 课程笔记：md 理论 + ipynb 实验（无 .py）
 ├── src/                      # 可复用 Python 模块
 ├── assets/                   # 图示、*.stl、figures/vendor/Plotly
 ├── references/               # 讲义、论文、作业（大文件见 .local/）
-├── tool/Obsidian全局图谱插件工具/  # 块内图谱补丁源码（入库）
+├── tool/                     # 图谱补丁、图示生成、md 适配、密钥扫描
 ├── requirements.txt
 └── LICENSE
 ```

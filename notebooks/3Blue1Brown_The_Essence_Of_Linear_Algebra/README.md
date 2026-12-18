@@ -50,7 +50,10 @@
   `https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md`  
   正文 §6 两个 **`stl`** 块应为可拖 3D Viewer（不是纯文本）。网格源：`assets/figures/3b1b_ch02_span_3d_u_*.stl`。  
 - **本地 Obsidian 验收**：vault 根 = `Linear_Algebra` → 安装并启用 [HTML Embed](https://community.obsidian.md/plugins/html-embed) → 阅读视图打开该笔记 §6 → 拖 **`html-embed`**（需已有 `assets/figures/*_interactive.html` 与 `vendor/plotly-*.min.js`）。  
-- 重导：`python _gen_ch02_stl.py` · `python _gen_ch02_interactive_html.py`。
+- 重导（脚本在 `tool/ch02_figure_generators/`，不在本目录）：  
+  `python tool/ch02_figure_generators/_gen_ch02_stl.py` ·  
+  `python tool/ch02_figure_generators/_gen_ch02_interactive_html.py`。  
+- 上传 md 前可跑：`python tool/obsidian_github_md/adapt_md.py <本章.md>`（wikilink / 数学适配，见该工具 README）。
 
 ## 和 MIT 线的关系
 

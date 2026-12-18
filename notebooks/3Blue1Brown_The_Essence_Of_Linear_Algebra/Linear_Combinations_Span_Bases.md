@@ -8,7 +8,7 @@ down: []
 related: []
 used_by: []
 ---
-> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 2 章「Linear combinations, span and bases」。课程视频：[02 - 线性组合、张成空间与基](https://www.bilibili.com/video/BV1ys411472E?p=3)。图示与代码：[Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb)。课程脊柱（精炼复习）：[[所有内容串联]]。分工说明：[README.md](README.md)
+> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 2 章「Linear combinations, span and bases」。课程视频：[02 - 线性组合、张成空间与基](https://www.bilibili.com/video/BV1ys411472E?p=3)。图示与代码：[Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb)。课程脊柱（精炼复习）：[所有内容串联](所有内容串联.md)。分工说明：[README.md](README.md)
 
 # 线性组合、张成与基
 
@@ -32,14 +32,10 @@ used_by: []
 于是数字列表里的每个分量，都可以看成**缩放其中一个单位向量的标量**。例如
 
 $$
-\begin{bmatrix} 3 \\ -2 \end{bmatrix}
-=
-3\,\hat{\imath}
-+
-(-2)\,\hat{\jmath}.
+\begin{bmatrix} 3 \\ -2 \end{bmatrix} = 3\,\hat{\imath} + (-2)\,\hat{\jmath}.
 $$
 
-先把 $\hat{\imath}$ 拉长到 $3$，再把 $\hat{\jmath}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [[Vectors]] 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
+先把 $\hat{\imath}$ 拉长到 $3$，再把 $\hat{\jmath}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [Vectors](Vectors.md) 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch02_std_basis_combo.png" width="400" alt="标准基下 3 i-hat 加 -2 j-hat">
@@ -57,18 +53,13 @@ $\hat{\imath}$ 与 $\hat{\jmath}$ 合起来，叫做这个坐标系的**基向�
 不一定非用 $\hat{\imath}$、$\hat{\jmath}$。另选两个不共线的向量当基，例如
 
 $$
-\vec{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad
-\vec{v}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}.
+\vec{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad \vec{v}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}.
 $$
 
 上一节那根**同一个**几何箭头——尖端仍在 $(3,-2)$——现在可以改写成
 
 $$
-\begin{bmatrix} 3 \\ -2 \end{bmatrix}
-=
-\frac{1}{2}\,\vec{v}_1
-+
-\frac{5}{2}\,\vec{v}_2,
+\begin{bmatrix} 3 \\ -2 \end{bmatrix} = \frac{1}{2}\,\vec{v}_1 + \frac{5}{2}\,\vec{v}_2,
 $$
 
 因为 $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$。  
@@ -82,7 +73,7 @@ $$
 
 新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的「配方」变成「$x$ 乘 $\vec{v}_1$、$y$ 乘 $\vec{v}_2$」，不再是「$3\,\hat{\imath}+(-2)\,\hat{\jmath}$」。
 
-两套坐标之间怎样**精确换算**（怎样从 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [[所有内容串联#chapter-3-matrices-as-linear-transformations]]）。本章只立牌：换基 = 换一套系数的含义。
+两套坐标之间怎样**精确换算**（怎样从 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations)）。本章只立牌：换基 = 换一套系数的含义。
 
 ---
 
@@ -104,7 +95,7 @@ $$
 a\,\vec{v} + b\,\vec{w} + c\,\vec{u}.
 $$
 
-这正是 [[Vectors]] 里两种运算的合用：先数乘，再加法。后面「张成」「基」都建立在线性组合之上。
+这正是 [Vectors](Vectors.md) 里两种运算的合用：先数乘，再加法。后面「张成」「基」都建立在线性组合之上。
 
 ---
 
@@ -145,13 +136,7 @@ $$
 
 ## 6. 张成（span）：三维
 
-> **在笔记里直接拖三维（双轨 · 可验收）**  
-> - **GitHub 网页预览**（推送后打开本文件的 blob 页）：拖正文里的 **`stl` 块**（官方 3D Viewer；单色、无滑条）。  
-> - **本地 Obsidian**（vault 根 = 本仓库 `Linear_Algebra`）：  
->   1. 设置 → 社区插件 → 浏览 → 搜索并安装 **HTML Embed** → 启用；  
->   2. 打开本笔记 → **阅读视图**；  
->   3. 拖下面的 **`html-embed`** 块（彩色 + 滑条；依赖 `assets/figures/vendor/plotly-*.min.js` 与同目录 `*_interactive.html`）。  
-> - 静帧 PNG 两边都能看。`stl` 在 Obsidian 里通常只显示为代码——属预期；本地互动靠 `html-embed`。
+> 下面图可**直接拖转**看张成：GitHub 网页预览拖三维模型；本地 Obsidian 阅读视图可拖彩色图并调标量。静帧 PNG 两边都能看。
 
 ### 两个向量
 
@@ -163,10 +148,10 @@ $$
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
-height: 560
+height: 720
 ```
 
-> Obsidian：上块可拖转。GitHub：上块只显示为代码 fence，请用下一节的 `stl` 块拖转对照图。
+> 本地可拖转并调 $a$、$b$；GitHub 上请拖下一段三维模型对照。
 
 ### 再加上第三个向量
 
@@ -2381,10 +2366,10 @@ endsolid span_u_out_plane
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html
-height: 560
+height: 720
 ```
 
-> Obsidian：拖上面的 `html-embed`（可调 $a,b,c$）。GitHub：拖两个 `stl` 块。网格文件亦存于 `assets/figures/3b1b_ch02_span_3d_u_*.stl`；重导：`python _gen_ch02_stl.py`。
+> 本地可调 $a$、$b$、$c$ 看是否离开平面；GitHub 上拖上面两段三维模型对照。
 
 ---
 ## 7. 线性相关与线性无关
@@ -2421,7 +2406,7 @@ height: 560
 
 ## 学完后面章节再回来看
 
-1. **不同坐标系（不同基）之间的确切换算** → 矩阵把「新坐标」映成「标准坐标」等；见 [[所有内容串联#chapter-3-matrices-as-linear-transformations]] 及后续复合、换基相关章。  
+1. **不同坐标系（不同基）之间的确切换算** → 矩阵把「新坐标」映成「标准坐标」等；见 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations) 及后续复合、换基相关章。  
 2. **列空间 / 零空间** 会把「张成」「相关」说成矩阵语言；见脊柱 Chapter 6 一带。  
 3. **抽象向量空间**里，「基」的定义形式不变，对象可以不再是箭头；见系列末章接口。
 
@@ -2429,8 +2414,8 @@ height: 560
 
 ## 与谁相连
 
-- 前置（up）：[[Vectors]]（对象 + 加法 / 数乘 + 从原点出发的坐标）。  
-- 下级（down）：Chapter 3「矩阵与线性变换」（正文待建；路径见 [[所有内容串联]]）。  
+- 前置（up）：[Vectors](Vectors.md)（对象 + 加法 / 数乘 + 从原点出发的坐标）。  
+- 下级（down）：Chapter 3「矩阵与线性变换」（正文待建；路径见 [所有内容串联](所有内容串联.md)）。  
 - 联想（related）：可与 MIT 18.06SC 中线性无关 / 基 / 维数条目对照（有笔记后补链）。  
 - 被用于（used_by）：矩阵列的张成、维数、特征问题等后续几乎所有主题。
 
