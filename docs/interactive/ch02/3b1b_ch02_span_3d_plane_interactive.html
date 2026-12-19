@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Ch2 · 两向量张成平面（互动）</title>
+<script src="vendor/plotly-2.27.0.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 12px; background: #fafafa; color: #222; }
+  h1 { font-size: 1.1rem; margin: 0 0 8px; }
+  .hint { color: #555; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.45; }
+  .sliders { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  label.param { font-size: 0.95rem; display: inline-flex; align-items: center; gap: 4px; }
+  input[type=range] { width: 170px; vertical-align: middle; }
+  input[type=number] {
+    width: 4.4em; margin: 0 2px; padding: 2px 4px; font: inherit;
+    vertical-align: middle; border: 1px solid #ccc; border-radius: 4px; background: #fff;
+  }
+  #plot { width: 100%; height: 520px; background: white; border: 1px solid #ddd; border-radius: 8px; }
+  code { background: #eee; padding: 1px 4px; border-radius: 3px; }
+  .eq { font-family: ui-monospace, Consolas, monospace; color: #0b5; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>两向量张成平面 · 平行四边形看线性组合</h1>
+  <p class="hint">
+    蓝/橙粗箭头是基向量 <code>v</code>、<code>w</code>。
+    调 <code>a</code>/<code>b</code>（拖滑条或在左侧框输入精确值，如 <code>0</code>，回车）时：沿蓝方向走出 <code>a v</code>，沿橙方向走出 <code>b w</code>，
+    虚线补成<strong>平行四边形</strong>，绿色合箭头 = <span class="eq" id="eqText">a v + b w</span>。
+    拖画布旋转；滚轮缩放。
+  </p>
+  <div class="sliders">
+    <label class="param">a = <input id="aVal" type="number" min="-1.5" max="1.5" step="0.01" value="1.25" title="输入精确值后回车"/> <input id="a" type="range" min="-1.5" max="1.5" step="0.05" value="1.25"/></label>
+    <label class="param">b = <input id="bVal" type="number" min="-1.5" max="1.5" step="0.01" value="0.85" title="输入精确值后回车"/> <input id="b" type="range" min="-1.5" max="1.5" step="0.05" value="0.85"/></label>
+  </div>
+  <div id="plot"></div>
+<script>
+const v = [1.2, 0.2, 0.1];
+const w = [0.2, 1.1, 0.3];
+const plane = {"type": "mesh3d", "x": [-2.24, 1.5999999999999999, 2.24, -1.5999999999999999], "y": [-2.08, -1.4400000000000002, 2.08, 1.4400000000000002], "z": [-0.64, -0.31999999999999995, 0.64, 0.31999999999999995], "i": [0, 0], "j": [1, 2], "k": [2, 3], "color": "#2ca02c", "opacity": 0.22, "name": "span{v,w}", "showlegend": true, "hoverinfo": "skip"};
+const layout = {"title": "", "margin": {"l": 0, "r": 0, "t": 36, "b": 0}, "scene": {"xaxis": {"range": [-2.2, 2.2], "title": "x"}, "yaxis": {"range": [-2.2, 2.2], "title": "y"}, "zaxis": {"range": [-2.2, 2.2], "title": "z"}, "aspectmode": "cube", "camera": {"eye": {"x": 1.55, "y": -1.35, "z": 0.95}}}, "legend": {"x": 0, "y": 1, "bgcolor": "rgba(255,255,255,0.75)"}};
+layout.title = '绿箭头 = a·v + b·w（平行四边形对角线）';
+
+function add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function scale(s,a){ return [s*a[0], s*a[1], s*a[2]]; }
+function sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function almostZero(s){ return Math.abs(s) < 1e-6; }
+function fmt2(x){ return (Math.round(Number(x) * 100) / 100).toFixed(2); }
+function clamp(x, lo, hi){ return Math.min(hi, Math.max(lo, x)); }
+/** Bind range#id <-> number#idVal; number accepts exact values (e.g. 0). */
+function bindParam(id, onChange){
+  const range = document.getElementById(id);
+  const num = document.getElementById(id + 'Val');
+  if (!range || !num) return;
+  const lo = +range.min, hi = +range.max;
+  function syncNumFromRange(){ num.value = fmt2(range.value); }
+  function applyNumber(){
+    let v = parseFloat(String(num.value).trim());
+    if (!Number.isFinite(v)) { syncNumFromRange(); return; }
+    v = clamp(v, lo, hi);
+    const prevStep = range.step;
+    range.step = 'any';
+    range.value = String(v);
+    range.step = prevStep;
+    num.value = fmt2(v);
+    if (onChange) onChange();
+  }
+  range.addEventListener('input', function(){ syncNumFromRange(); if (onChange) onChange(); });
+  num.addEventListener('change', applyNumber);
+  num.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); applyNumber(); num.blur(); }
+  });
+  syncNumFromRange();
+}
+function lineTrace(p0, p1, color, width, name, dash, showlegend){
+  return {
+    type:'scatter3d', mode:'lines',
+    x:[p0[0],p1[0]], y:[p0[1],p1[1]], z:[p0[2],p1[2]],
+    line:{width:width, color:color, dash: dash || 'solid'},
+    name: name || '',
+    showlegend: !!showlegend,
+    hoverinfo:'name'
+  };
+}
+function coneTip(p0, p1, color, name, showlegend){
+  const d = sub(p1, p0);
+  const len = Math.hypot(d[0],d[1],d[2]) || 1;
+  const s = 0.12;
+  return {
+    type:'cone',
+    x:[p1[0]], y:[p1[1]], z:[p1[2]],
+    u:[d[0]/len*s], v:[d[1]/len*s], w:[d[2]/len*s],
+    sizemode:'absolute', sizeref:0.14,
+    anchor:'tip',
+    colorscale:[[0,color],[1,color]],
+    showscale:false,
+    name: name || '',
+    showlegend: !!showlegend,
+    hoverinfo:'skip'
+  };
+}
+function labelTrace(p, text, color){
+  return {
+    type:'scatter3d', mode:'text',
+    x:[p[0]], y:[p[1]], z:[p[2]],
+    text:[text],
+    textposition:'top center',
+    textfont:{size:14, color:color, family:'system-ui,sans-serif'},
+    showlegend:false, hoverinfo:'skip'
+  };
+}
+function arrow(p0, p1, color, name, width, showlegend){
+  if (almostZero(Math.hypot(p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]))) {
+    return [lineTrace(p0, p0, color, width, name, 'solid', showlegend)];
+  }
+  // shorten shaft so cone tip sits on endpoint
+  const d = sub(p1, p0);
+  const len = Math.hypot(d[0],d[1],d[2]);
+  const cut = Math.min(0.10, len*0.22);
+  const shaftEnd = add(p0, scale((len-cut)/len, d));
+  return [
+    lineTrace(p0, shaftEnd, color, width, name, 'solid', showlegend),
+    coneTip(p0, p1, color, name, false),
+  ];
+}
+function showErr(msg){
+  document.getElementById('plot').innerHTML =
+    '<p style="padding:1rem;color:#b00020">' + msg + '</p>';
+}
+function checkCanvas(){
+  const el = document.getElementById('plot');
+  if (!el || el.querySelector('p')) return;
+  if (!el.querySelector('canvas')) {
+    showErr('三维画布未创建（多见于 Obsidian app:// iframe 禁 WebGL）。请升级 vault 内 HTML Embed 到 1.0.3（loopback http），或点笔记下方 Open … in browser。');
+  }
+}
+
+function traces(a,b){
+  const av = scale(a, v);
+  const bw = scale(b, w);
+  const p = add(av, bw);
+  const O = [0,0,0];
+  const out = [plane];
+
+  // Fixed basis arrows (unit look: full v, w)
+  out.push(...arrow(O, v, '#1f77b4', '基 v', 7, true));
+  out.push(labelTrace(scale(1.08, v), 'v', '#1f77b4'));
+  out.push(...arrow(O, w, '#ff7f0e', '基 w', 7, true));
+  out.push(labelTrace(scale(1.08, w), 'w', '#ff7f0e'));
+
+  // Scaled legs of the parallelogram
+  out.push(...arrow(O, av, '#4c78a8', 'a v', 5, true));
+  if (!almostZero(a)) out.push(labelTrace(scale(0.55, av), 'a v', '#4c78a8'));
+  out.push(...arrow(O, bw, '#f58518', 'b w', 5, true));
+  if (!almostZero(b)) out.push(labelTrace(scale(0.55, bw), 'b w', '#f58518'));
+
+  // Parallelogram completion (dashed): av→p || w, bw→p || v
+  out.push(lineTrace(av, p, '#888', 3, '∥ b w', 'dash', true));
+  out.push(lineTrace(bw, p, '#888', 3, '∥ a v', 'dash', false));
+
+  // Resultant diagonal
+  out.push(...arrow(O, p, '#2ca02c', 'a v + b w', 8, true));
+  out.push({
+    type:'scatter3d', mode:'markers',
+    x:[p[0]], y:[p[1]], z:[p[2]],
+    marker:{size:3.2, color:'#2ca02c', line:{width:0.6, color:'#145a32'}},
+    name:'终点', showlegend:false, hoverinfo:'name'
+  });
+  out.push(labelTrace(add(p, scale(0.12, [1,1,1])), 'a v + b w', '#145a32'));
+
+  // origin
+  out.push({
+    type:'scatter3d', mode:'markers',
+    x:[0], y:[0], z:[0],
+    marker:{size:2.5, color:'#333'},
+    name:'O', showlegend:false, hoverinfo:'name'
+  });
+  return out;
+}
+function redraw(){
+  const a = +document.getElementById('a').value;
+  const b = +document.getElementById('b').value;
+  document.getElementById('eqText').textContent =
+    '(' + fmt2(a) + ') v + (' + fmt2(b) + ') w';
+  if (typeof Plotly === 'undefined') {
+    showErr('Plotly 未加载：请确认 assets/figures/vendor/plotly-*.min.js 存在，并启用 HTML Embed 1.0.3+（loopback http，勿整包塞进 srcdoc）。');
+    return;
+  }
+  try {
+    Plotly.react('plot', traces(a,b), layout, {responsive:true, displayModeBar:true});
+  } catch (err) {
+    showErr('Plotly.react 失败：' + (err && err.message ? err.message : String(err)));
+  }
+}
+['a','b'].forEach(function(id){ bindParam(id, redraw); });
+function boot(){
+  redraw();
+  requestAnimationFrame(function(){
+    try { Plotly.Plots.resize('plot'); } catch (_) {}
+    setTimeout(checkCanvas, 500);
+  });
+}
+if (document.readyState === 'complete') boot();
+else window.addEventListener('load', boot);
+</script>
+</body>
+</html>

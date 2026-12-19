@@ -44,7 +44,7 @@
 
 - **串联脊柱**（复习扫读）：[所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)  
 - **章节正文**（完整讲解 + 图示/互动）：[Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)（Ch1 已齐）、[Linear_Combinations_Span_Bases.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)（Ch2 已齐）；Ch3–10 待建  
-- **呈现**：GitHub 预览用笔记内 `stl` 可拖三维；Obsidian 用 `html-embed`（须先跑仓库根 `python tool/obsidian_vault_setup/setup.py`）  
+- **呈现**：GitHub 用 [Pages 互动](https://xxzy0626.github.io/Linear_Algebra/) + 笔记内 PNG；Obsidian 用 `html-embed`（须先跑仓库根 `python tool/obsidian_vault_setup/setup.py`）  
 - 写法细则：[3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 
 ### ② 18.06SC —— 矩阵为什么这样定义

@@ -180,7 +180,7 @@ $$
 <img src="../../assets/figures/3b1b_ch02_span_3d_plane.png" width="420" alt="三维中两向量张成过原点的平面">
 </p>
 
- > **图（两边）**：上方 PNG。**GitHub**：过原点平面几何见 assets 中 `.stl`；滑条互动用下方 `html-embed`（及后续 Pages）。**Obsidian**：下一方块 `html-embed` 可旋转并调 $a, b$（GitHub 上该围栏只是普通短代码，不是缺图）。
+> **图（两边）**：上方 PNG 是静图对照。**同款可调 $a,b$ 互动（Plotly）**：[GitHub Pages · 两向量张成平面](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html)（与下方 Obsidian `html-embed` 同源）。GitHub 笔记页本身不能跑 JS，故不能在 blob 里直接嵌滑条。
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
@@ -200,16 +200,25 @@ $$
 - 若第三个指向平面外，缩放它会把那张平面沿其方向来回平移，从而**扫过整个三维空间** → 张成变成全部三维向量。
 
 <p align="center">
-<img src="../../assets/figures/3b1b_ch02_span_3d_third.png" width="520" alt="第三向量在平面上或穿出平面">
+<img src="../../assets/figures/3b1b_ch02_span_3d_third.png" width="520" alt="第三向量在平面上或穿出平面：左 u 在平面，右 u 穿出">
 </p>
 
-**GitHub 三维可拖（点进 `.stl` 文件页）**
+**上方 PNG 对照（静图，笔记内即可看清）**
 
-- [u 在平面 · GitHub 可拖](../../assets/figures/3b1b_ch02_span_3d_u_in_plane.stl)（落在 $\mathrm{span}$｛ $v$, $w$ ｝上，张成仍是平面）
-- [u 穿出平面 · GitHub 可拖](../../assets/figures/3b1b_ch02_span_3d_u_out_plane.stl)（可与 $v,w$ 一起张成全空间）
+- **左**：`u in plane → span unchanged` —— $u$ 落在 $\mathrm{span}$｛ $v$, $w$ ｝上，张成仍是平面。  
+- **右**：`u out of plane → can fill space` —— $u$ 穿出平面，可与 $v,w$ 一起张成全空间。
 
-> **图（两边）**：上方 PNG 看概貌；上列 `.stl` 链接在 GitHub 打开即可拖转（不再内嵌千行 STL）。**Obsidian**：下一方块 `html-embed` 可调 $a, b, c$ 看是否离开平面（GitHub 上该围栏只是普通短代码，不是缺图）。
+**同款可调参数互动（推荐，与本地 Obsidian 一致）**
 
+- [GitHub Pages · 第三向量扫空间](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html)（可调 $a,b,c$、拖转；输入框可填精确值如 `0`）  
+- 索引：[Linear Algebra · 互动图](https://xxzy0626.github.io/Linear_Algebra/)
+
+**可选 · 粗网格（GitHub `.stl` 查看器，无颜色/轴标签，观感远弱于上方 PNG）**
+
+- [u 在平面 · 粗网格](../../assets/figures/3b1b_ch02_span_3d_u_in_plane.stl)（对应上图**左**）  
+- [u 穿出平面 · 粗网格](../../assets/figures/3b1b_ch02_span_3d_u_out_plane.stl)（对应上图**右**）
+
+> **图（两边）**：PNG = 彩色对照；Pages = 真互动；`.stl` 仅可选粗拖。**Obsidian**：下一方块 `html-embed` 同 Pages（GitHub blob 上该围栏只是普通短代码，不是缺图）。
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html

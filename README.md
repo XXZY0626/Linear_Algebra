@@ -71,20 +71,21 @@ python tool/obsidian_vault_setup/setup.py --check   # 应打印 CHECK OK
 
 完整清单与维护约定：[`tool/obsidian_vault_setup/README.md`](tool/obsidian_vault_setup/README.md)。
 
-### 三维互动（写在 `.md` 里直接拖）
+### 三维互动（PNG 静图 + Pages 真互动 + Obsidian embed）
 
-GitHub 的 md 预览**不能跑任意 JS/Plotly**，但官方支持 **` ```stl ` ASCII 三维块**在网页预览里直接拖转。Obsidian 用包内 **HTML Embed 1.0.3（loopback）** 内嵌 Plotly。同一几何、两套呈现，**无需外链**：
+GitHub **笔记 blob 不能跑 JS/Plotly**，故不能在 `.md` 预览里嵌滑条。同款 Plotly 互动放在 **GitHub Pages**（`/docs`）；Obsidian 用包内 **HTML Embed 1.0.3（loopback）**。`.stl` 仅可选粗网格（单色、无轴标签，观感远弱于 PNG）。
 
 | 场景 | 验收方式 |
 | --- | --- |
-| **GitHub** | 打开 [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 预览 → §6 两个 `stl` 块可鼠标拖转。 |
-| **Obsidian** | 先跑上面的 `setup.py` → 阅读视图打开同上笔记 §6 → `html-embed` 可拖（需 `assets/figures/*_interactive.html` + `vendor/plotly-*.min.js`，已入库）。 |
+| **GitHub Pages（推荐）** | [互动索引](https://xxzy0626.github.io/Linear_Algebra/) → 两向量平面 / 第三向量扫空间，可调参数并旋转。 |
+| **GitHub 笔记** | [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) §6：PNG 对照图2；文内链到 Pages。 |
+| **Obsidian** | 先跑上面的 `setup.py` → 阅读视图打开同上笔记 §6 → `html-embed` 可拖。 |
 | 静帧 | PNG 两边都能看。 |
 
 ```bash
-# 重导 GitHub 用 STL（并写回 md 内围栏）
+# 重导可选粗网格 STL（只写 assets，不灌回 md）
 python tool/ch02_figure_generators/_gen_ch02_stl.py
-# 重导 Obsidian 用 HTML（含 vendor/plotly）
+# 重导 Plotly HTML（assets + docs/，供 embed 与 Pages）
 python tool/ch02_figure_generators/_gen_ch02_interactive_html.py
 ```
 

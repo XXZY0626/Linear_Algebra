@@ -39,22 +39,24 @@
 | Chapter | 正文文件 | 状态 |
 | --- | --- | --- |
 | 1 Vectors | [Vectors.md](Vectors.md) / [Vectors.ipynb](Vectors.ipynb) | **样板已齐**：双线+互译桥+三图；串联 Ch1 已精炼 |
-| 2 Linear combinations, span and bases | [Linear_Combinations_Span_Bases.md](Linear_Combinations_Span_Bases.md) / [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) | **已齐**：组合→张成→相关→基；GitHub `stl` 可拖 + Obsidian `html-embed`；串联 Ch2 已精炼 |
+| 2 Linear combinations, span and bases | [Linear_Combinations_Span_Bases.md](Linear_Combinations_Span_Bases.md) / [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) | **已齐**：组合→张成→相关→基；PNG + [Pages 互动](https://xxzy0626.github.io/Linear_Algebra/) + Obsidian `html-embed`；串联 Ch2 已精炼 |
 | 3–10 | （待建） | 未开始 |
 
 旧稿 `LineaCombinations_Span_Basis.md`、各类「副本」仅本地草稿，不作为正式入口。
 
-## 三维互动（Ch2，写在 md 里拖）
+## 三维互动（Ch2）
 
-- **GitHub 网页验收**：推送后打开  
-  `https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md`  
-  正文 §6 两个 **`stl`** 块应为可拖 3D Viewer（不是纯文本）。网格源：`assets/figures/3b1b_ch02_span_3d_u_*.stl`。  
-- **本地 Obsidian 验收（Agent 同序）**：仓库根 `python tool/obsidian_vault_setup/setup.py` 与 `--check` → Obsidian **打开仓库根** → 信任并启用社区插件 → **不要**更新 Folders to Graph / HTML Embed → 阅读视图打开该笔记 §6 → 拖 **`html-embed`**（包内 1.0.3 loopback；需 `assets/figures/*_interactive.html` 与 `vendor/plotly-*.min.js`）。细则见 [`tool/obsidian_vault_setup/README.md`](../../tool/obsidian_vault_setup/README.md)。  
+- **GitHub Pages（同本地滑条）**：  
+  [https://xxzy0626.github.io/Linear_Algebra/](https://xxzy0626.github.io/Linear_Algebra/)  
+  → 两向量平面 / 第三向量扫空间（可调 $a,b(,c)$、数值框、旋转）。源：`docs/interactive/ch02/`（与 `assets/figures/*_interactive.html` 同源）。  
+- **GitHub 笔记 blob**：打开  
+  [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)  
+  §6：PNG = 彩色对照（左 u 在平面 / 右 u 穿出）；文内链到 Pages。blob **不能**跑 Plotly。可选 `.stl` 粗网格远弱于 PNG。  
+- **本地 Obsidian**：仓库根 `python tool/obsidian_vault_setup/setup.py` 与 `--check` → 打开仓库根 → 信任插件 → **不要**更新 Folders to Graph / HTML Embed → 阅读视图 §6 拖 **`html-embed`**。细则见 [`tool/obsidian_vault_setup/README.md`](../../tool/obsidian_vault_setup/README.md)。  
 
-- 重导（脚本在 `tool/ch02_figure_generators/`，不在本目录）：  
-  `python tool/ch02_figure_generators/_gen_ch02_stl.py` ·  
-  `python tool/ch02_figure_generators/_gen_ch02_interactive_html.py`。  
-- 上传 md 前可跑：`python tool/obsidian_github_md/adapt_md.py <本章.md>`（wikilink / 数学适配，见该工具 README）。
+- 重导：`python tool/ch02_figure_generators/_gen_ch02_stl.py`（仅 assets）·  
+  `python tool/ch02_figure_generators/_gen_ch02_interactive_html.py`（assets + docs）。  
+- 上传 md 前可跑：`python tool/obsidian_github_md/adapt_md.py <本章.md>`。
 
 ## 和 MIT 线的关系（推荐顺序）
 
