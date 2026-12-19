@@ -1,6 +1,6 @@
 # Obsidian → GitHub Markdown adapter
 
-**版本：`1.0.1`**（2026-12-19；句中列向量举例不提升为 `$$`，避免拆断行文）
+**版本：`1.0.2`**（2026-12-19；句中列向量不拆文 + 四反斜杠加固行断）
 
 Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine locally but break on GitHub blob preview. This tool rewrites notes **in place** to a GitHub-safe subset that Obsidian still renders.
 
@@ -20,7 +20,8 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
 | `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |
 | `$a$、$b$`（顿号隔开的相邻行内公式） | 合并为 `$a, b$`（顿号后第二段 `$` 在 GFM 常失败） |
-| 整行只有 `$...bmatrix...$` 且含 `\\` | 提升为显示 `$$` 再直立分行；**句中**举例（如「eg.列向量 $…$」）不提升，以免拆断行文 |
+| 整行只有 `$...bmatrix...$` 且含 `\\` | 提升为显示 `$$` 再直立分行 |
+| 句中夹着的 `$...bmatrix...$` | **不**提升为 `$$`（避免拆断「eg.列向量 …」类行文）；矩阵行断改为文件内**四反斜杠**，减轻 GH 横排 |
 | `$` 内侧空格 | 去掉（GFM 禁止 `$ ...$` / `$... $`） |
 | `$x$ 乘 $\vec{v}$` | 收成 `$x\vec{v}$` |
 | 中文 `「$` | 插入空格 `「 $` |
@@ -57,6 +58,7 @@ Recommended: run before commit/push of chapter `.md` files.
 | --- | --- | --- | --- |
 | **`1.0.0`** | 2026-12-19 | 正式记版。累计：wikilink；`$$` 空行；剥 `\,`；四反斜杠矩阵行；Unicode 下标；`\{`/`\lbrace`→全角并挪到 `$` 外且垫空格；货币 `\$`→`＄`；`、$`/`;$` 垫空格；数学内 `<`→`\lt`（仅数学体）；hat/textcolor/乘号合并等。`--self-test` 锁回归。 | 用户确认 [Vectors.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md) 与 [Linear_Combinations_Span_Bases.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 本地 Obsidian + GitHub blob 预览无问题（相对 commit `097f4b9` 及本版） |
 | **`1.0.1`** | 2026-12-19 | 行内 `bmatrix` **仅整行**才提升为 `$$`；句中「eg.列向量 $…$」保持行内，避免引号被显示公式拆断 | 恢复 Vectors §4 用户原文；Obsidian 仍为直立列向量 |
+| **`1.0.2`** | 2026-12-19 | 句中矩阵：不提升 + **四反斜杠**加固行断；整行仍升 `$$`；self-test 锁「eg.列向量」与整行提升 | `--self-test`；Vectors 跑适配后句中举例不拆文 |
 
 ## Design choice
 
@@ -81,5 +83,5 @@ can render as a horizontal `[ 3 - 2 ]`. This adapter writes **four** backslashes
 - `html-embed` fences are **not** rewritten and **do not** execute on github.com blob preview — dual-track: PNG (+ optional `stl`) for GitHub, embed for Obsidian.
 - Very large fenced `stl` blocks are unchanged (by design).
 - Bare `<` / `>` inside math are rewritten to `\lt` / `\gt`; other HTML-confusable tokens (e.g. raw `\|` in tables) may still need care.
-- Mid-sentence inline `bmatrix` with `\\` is not auto-promoted (keeps prose intact); GitHub may render those rare spans flatter than Obsidian — prefer a dedicated `$$` block when the matrix is the main object.
+- Mid-sentence inline `bmatrix` stays in prose with four-backslash row breaks; if GH still flattens a rare case, lift that example to a dedicated `$$` block by hand.
 - Nested fullwidth sets / braces mixed with ASCII `\{` inside one span are rare; re-run `--self-test` after rule changes. Display `$$` sets with fullwidth braces are left as-is (usually fine on GH).

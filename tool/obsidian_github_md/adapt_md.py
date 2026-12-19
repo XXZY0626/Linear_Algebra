@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 # Bump when shipping a verified adapter release (see README「修改历史」).
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 # Fenced code / stl / html-embed: leave untouched
 FENCE_RE = re.compile(r"(^```[^\n]*\n.*?\n```[ \t]*\r?\n?)", re.MULTILINE | re.DOTALL)
@@ -286,6 +286,52 @@ def _fix_matrix_row_breaks(env_body: str) -> str:
     return "\n" + "\\\\\\\\\n".join(parts) + "\n"
 
 
+def _fix_matrix_row_breaks_inline(env_body: str) -> str:
+    """Same row-break repair as display, but keep one physical line for mid-prose ``$...$``."""
+    s = env_body
+    s = re.sub(r"[ \t]*\\cr[ \t]*", "\0ROW\0", s)
+    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", "\0ROW\0", s)
+    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\0ROW\0", s)
+    s = re.sub(
+        r"[ \t]*(\\+)[ \t]*(?![\w@])",
+        lambda m: "\0ROW\0" if len(m.group(1)) >= 2 else m.group(0),
+        s,
+    )
+    if "\0ROW\0" not in s:
+        return s.strip()
+    parts = [p.strip() for p in s.split("\0ROW\0") if p.strip()]
+    if len(parts) <= 1:
+        return s.strip()
+    # Four backslashes, no newlines — stays inside a single-line ``$...$``.
+    return "\\\\\\\\".join(parts)
+
+
+def _harden_matrix_envs_inline(body: str) -> str:
+    """Apply inline four-backslash row breaks inside matrix envs in a math body."""
+
+    def env_repl(m: re.Match[str]) -> str:
+        name, inner = m.group(1), m.group(2)
+        return (
+            f"\\begin{{{name}}}{_fix_matrix_row_breaks_inline(inner)}\\end{{{name}}}"
+        )
+
+    return re.sub(
+        r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix)\}(.*?)\\end\{\1\}",
+        env_repl,
+        body,
+        flags=re.DOTALL,
+    )
+
+
+def _inline_matrix_needs_row_fix(body: str) -> bool:
+    if not INLINE_MATRIX_RE.search(body):
+        return False
+    return bool(
+        r"\\" in body
+        or re.search(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body)
+    )
+
+
 def _consume_brace_group(s: str, start: int) -> tuple[str, int] | None:
     """If s[start] is ``{``, return (inner, index_after_closing); else None."""
     if start >= len(s) or s[start] != "{":
@@ -523,30 +569,28 @@ def extract_fullwidth_braces_from_inline_math(text: str) -> str:
 
 
 def promote_inline_matrices(text: str) -> str:
-    """Promote **whole-line** inline matrices to display ``$$``.
+    """Whole-line inline matrices → ``$$``; mid-sentence → harden row breaks only.
 
-    GitHub Markdown eats ``\\\\`` inside ``$...$``, so a line that is only a
-    matrix span becomes a ``$$`` block. Mid-sentence examples (e.g. inside
-    Chinese quotes) are left inline so prose is not split around a display
-    fence — Obsidian still shows a tall column; GH may flatten those rare cases.
+    - Line is only ``$...bmatrix...$`` → promote to display (upright + blank lines).
+    - Same span inside prose (e.g. Chinese quotes) → stay inline; rewrite matrix
+      row breaks to four backslashes so GFM does not flatten the column.
     """
     out_lines: list[str] = []
     for line in text.split("\n"):
         m = re.fullmatch(r"(\s*)(\$(?!\$)([^$\n]+)\$(?!\$))(\s*)", line)
-        if not m:
-            out_lines.append(line)
+        if m and _inline_matrix_needs_row_fix(m.group(3)):
+            fixed = normalize_math_body(m.group(3))
+            out_lines.extend(["", "$$", fixed, "$$", ""])
             continue
-        body = m.group(3)
-        if not INLINE_MATRIX_RE.search(body):
-            out_lines.append(line)
-            continue
-        if r"\\" not in body and not re.search(
-            r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body
-        ):
-            out_lines.append(line)
-            continue
-        fixed = normalize_math_body(body)
-        out_lines.extend(["", "$$", fixed, "$$", ""])
+
+        def repl(mm: re.Match[str]) -> str:
+            body = mm.group(1)
+            if not _inline_matrix_needs_row_fix(body):
+                return mm.group(0)
+            hardened = _harden_matrix_envs_inline(body)
+            return f"${hardened}$"
+
+        out_lines.append(INLINE_MATH_LINE_RE.sub(repl, line))
     return "\n".join(out_lines)
 
 
@@ -759,6 +803,31 @@ def self_test() -> None:
     ), html
     assert "<p align=" in html and r"\lt p" not in html, html
     assert r"\lt" in html and "$c < 0$" not in html, html
+
+    # Mid-sentence column vector: do not split prose with $$; harden \\\\
+    mid = adapt_markdown(
+        "若不把箭头钉在原点，会立刻出问题「eg.列向量 "
+        "$\\begin{bmatrix} 2 \\\\ 1 \\end{bmatrix}$ 」：\n",
+        dummy,
+    )
+    assert "eg.列向量" in mid and "」" in mid, mid
+    # still one prose line containing both quotes + matrix (no $$ fence)
+    prose_lines = [
+        ln
+        for ln in mid.splitlines()
+        if "eg.列向量" in ln or (ln.strip().startswith("」") and "bmatrix" in mid)
+    ]
+    assert any("eg.列向量" in ln and "bmatrix" in ln for ln in mid.splitlines()), mid
+    assert not re.search(r"eg\.列向量\s*\n\s*\$\$", mid), mid
+    assert re.search(r"2\s*\\\\\\\\\s*1", mid), mid  # four backslashes in file
+
+    # Whole-line inline matrix still promotes to $$
+    whole = adapt_markdown(
+        "$\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}$\n",
+        dummy,
+    )
+    assert whole.strip().startswith("$$"), whole
+    assert re.search(r"3\s*\\\\\\\\\n\s*-2", whole), whole
 
     print(f"self-test OK (adapt_md {VERSION})")
 
