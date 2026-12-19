@@ -39,6 +39,9 @@ import re
 import sys
 from pathlib import Path
 
+# Bump when shipping a verified adapter release (see README「修改历史」).
+VERSION = "1.0.0"
+
 # Fenced code / stl / html-embed: leave untouched
 FENCE_RE = re.compile(r"(^```[^\n]*\n.*?\n```[ \t]*\r?\n?)", re.MULTILINE | re.DOTALL)
 
@@ -746,7 +749,8 @@ def self_test() -> None:
     assert "<p align=" in html and r"\lt p" not in html, html
     assert r"\lt" in html and "$c < 0$" not in html, html
 
-    print("self-test OK")
+    print(f"self-test OK (adapt_md {VERSION})")
+
 
 def process_file(path: Path, *, check_only: bool) -> bool:
     """Return True if file would change / did change."""
@@ -780,6 +784,11 @@ def main(argv: list[str] | None = None) -> int:
         "--self-test",
         action="store_true",
         help="run built-in regressions for \\, / matrix \\cr and exit",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"adapt_md {VERSION}",
     )
     args = parser.parse_args(argv)
 

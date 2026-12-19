@@ -1,5 +1,7 @@
 # Obsidian → GitHub Markdown adapter
 
+**版本：`1.0.0`**（2026-12-19；Vectors / Ch2 经 GitHub blob 预览验收）
+
 Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine locally but break on GitHub blob preview. This tool rewrites notes **in place** to a GitHub-safe subset that Obsidian still renders.
 
 ## What it fixes
@@ -40,11 +42,20 @@ python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_
 # check only (exit 1 if changes needed)
 python tool/obsidian_github_md/adapt_md.py --check notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md
 
-# built-in regressions (\, / matrix rows /顿号)
+# built-in regressions (\, / matrix rows /顿号 / ｛$ / \lt …)
 python tool/obsidian_github_md/adapt_md.py --self-test
+
+# print version
+python tool/obsidian_github_md/adapt_md.py --version
 ```
 
 Recommended: run before commit/push of chapter `.md` files.
+
+## 修改历史
+
+| 版本 | 日期 | 说明 | 验收 |
+| --- | --- | --- | --- |
+| **`1.0.0`** | 2026-12-19 | 正式记版。累计：wikilink；`$$` 空行；剥 `\,`；四反斜杠矩阵行；Unicode 下标；`\{`/`\lbrace`→全角并挪到 `$` 外且垫空格；货币 `\$`→`＄`；`、$`/`;$` 垫空格；数学内 `<`→`\lt`（仅数学体）；hat/textcolor/乘号合并等。`--self-test` 锁回归。 | 用户确认 [Vectors.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md) 与 [Linear_Combinations_Span_Bases.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 本地 Obsidian + GitHub blob 预览无问题（相对 commit `097f4b9` 及本版） |
 
 ## Design choice
 
