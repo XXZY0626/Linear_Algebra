@@ -32,7 +32,10 @@ used_by: []
 于是数字列表里的每个分量，都可以看成**缩放其中一个单位向量的标量**。例如
 
 $$
-\begin{bmatrix} 3 \cr -2 \end{bmatrix} = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix} = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
 $$
 
 先把 $\hat{\mathrm{i}}$ 拉长到 $3$，再把 $\hat{\mathrm{j}}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [Vectors](Vectors.md) 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
@@ -50,29 +53,44 @@ $\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**
 
 ## 2. 换一组基：仍能互译，但「配方」不同
 
-不一定非用 $\hat{\mathrm{i}},\ \hat{\mathrm{j}}$。另选两个不共线的向量当基，例如
+不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$。另选两个不共线的向量当基，例如
 
 $$
-\vec{v}_1 = \begin{bmatrix} 1 \cr 1 \end{bmatrix},\quad \vec{v}_2 = \begin{bmatrix} 1 \cr -1 \end{bmatrix}.
+\vec{v}_{1} = \begin{bmatrix}
+1\\
+1
+\end{bmatrix},\quad \vec{v}_{2} = \begin{bmatrix}
+1\\
+-1
+\end{bmatrix}.
 $$
 
 上一节那根**同一个**几何箭头——尖端仍在 $(3,-2)$——现在可以改写成
 
 $$
-\begin{bmatrix} 3 \cr -2 \end{bmatrix} = \frac{1}{2}\vec{v}_1 + \frac{5}{2}\vec{v}_2,
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix} = \frac{1}{2}\vec{v}_{1} + \frac{5}{2}\vec{v}_{2},
 $$
 
 因为 $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$。  
 于是：在标准基下，它的坐标是 
 
 $$
-\begin{bmatrix} 3 \cr -2 \end{bmatrix}
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix}
 $$
 
-；在 $\lbrace \vec{v}_1,\vec{v}_2\rbrace$ 这组新基下，坐标变成 
+；在 $\lbrace \vec{v}_{1},\vec{v}_{2}\rbrace$ 这组新基下，坐标变成 
 
 $$
-\begin{bmatrix} \frac{1}{2} \cr \frac{5}{2} \end{bmatrix}
+\begin{bmatrix}
+\frac{1}{2}\\
+\frac{5}{2}
+\end{bmatrix}
 $$
 
 。箭头没变，**数对变了**。
@@ -83,7 +101,7 @@ $$
 
 > 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
 
-新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}_1$、$y\vec{v}_2$ 」，不再是标准基下的
+新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}_{1}, y\vec{v}_{2}$ 」，不再是标准基下的
 
 $$
 3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}.
@@ -162,7 +180,7 @@ $$
 <img src="../../assets/figures/3b1b_ch02_span_3d_plane.png" width="420" alt="三维中两向量张成过原点的平面">
 </p>
 
-> **图（两边）**：上方 PNG。**GitHub 可拖**：见本节稍后两段 `stl`（同为过原点平面上的张成几何）。**Obsidian**：下一方块 `html-embed` 可旋转并调 $a,\ b$（GitHub 上该围栏只是普通代码，不是缺图）。
+> **图（两边）**：上方 PNG。**GitHub 可拖**：见本节稍后两段 `stl`（同为过原点平面上的张成几何）。**Obsidian**：下一方块 `html-embed` 可旋转并调 $a, b$（GitHub 上该围栏只是普通代码，不是缺图）。
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
@@ -2385,7 +2403,7 @@ solid span_u_out_plane
 endsolid span_u_out_plane
 ```
 
-> **图（两边）**：上方 PNG + 上面两段 `stl`（GitHub 可拖）。**Obsidian**：下一方块 `html-embed` 可调 $a,\ b$、$c$ 看是否离开平面（GitHub 上该围栏只是普通代码，不是缺图）。
+> **图（两边）**：上方 PNG + 上面两段 `stl`（GitHub 可拖）。**Obsidian**：下一方块 `html-embed` 可调 $a, b, c$ 看是否离开平面（GitHub 上该围栏只是普通代码，不是缺图）。
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html

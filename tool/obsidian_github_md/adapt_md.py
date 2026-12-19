@@ -5,7 +5,8 @@
 Keeps a single in-place source that still opens in Obsidian:
   - ``[[Note]]`` / ``[[Note|text]]`` / ``[[Note#heading]]`` → relative ``[text](Note.md#...)``
   - display ``$$`` fences get blank-line separation GitHub expects
-  - inside matrix/array envs, TeX ``\\\\`` row breaks → ``\\cr`` (CommonMark eats mid-line ``\\\\``)
+  - inside matrix/array envs, put each row on its own line with ``\\\\`` at EOL
+    (CommonMark eats mid-line ``\\\\``; GitHub MathJax also ignores mid-line ``\\cr``)
   - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
     (else GitHub shows literal commas between scalar and vector)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
@@ -52,9 +53,9 @@ BROKEN_J_HAT_RE = re.compile(
 HAT_IMATH_RE = re.compile(r"\\hat\{\\imath\}")
 HAT_JMATH_RE = re.compile(r"\\hat\{\\jmath\}")
 
-# Adjacent inline math split by Chinese顿号: $a$、$b$ (second span often fails)
+# Adjacent inline math split by Chinese顿号 (optional spaces): $a$、$b$ / $a$ 、 $b$
 ADJACENT_INLINE_DUNHAO_RE = re.compile(
-    r"(?<!\$)\$(?!\$)([^$\n]{1,60})\$(?!\$)、(?<!\$)\$(?!\$)([^$\n]{1,60})\$(?!\$)"
+    r"(?<!\$)\$(?!\$)([^$\n]{1,80})\$(?!\$)\s*、\s*(?<!\$)\$(?!\$)([^$\n]{1,80})\$(?!\$)"
 )
 
 
@@ -114,8 +115,15 @@ EATEN_SPACING_RE = re.compile(r"\\[,;:!>]")
 
 
 def neutralize_eaten_spacing(s: str) -> str:
-    """Remove thin/med/neg spacing macros that GitHub Markdown eats into punctuation."""
-    return EATEN_SPACING_RE.sub("", s)
+    """Remove thin/med/neg spacing macros that GitHub Markdown eats into punctuation.
+
+    Also turn TeX control-space ``\\ `` into a normal space (keeps ``a, b`` readable
+    without a leftover backslash in the CommonMark pass).
+    """
+    s = EATEN_SPACING_RE.sub("", s)
+    # TeX control-space ``\ `` → normal space. Do NOT touch ``\\ `` (matrix row break).
+    s = re.sub(r"(?<!\\)\\ ", " ", s)
+    return s
 
 
 def neutralize_eaten_braces(s: str) -> str:
@@ -175,7 +183,11 @@ SCALAR_TIMES_VEC_RE = re.compile(
 
 
 def rewrite_scalar_times_vec(text: str) -> str:
-    return SCALAR_TIMES_VEC_RE.sub(r"$\1\2$", text)
+    prev = None
+    while prev != text:
+        prev = text
+        text = SCALAR_TIMES_VEC_RE.sub(r"$\1\2$", text)
+    return text
 
 
 # CJK opening quotes/brackets glued to `$` break GFM math (markup#1742)
@@ -191,23 +203,32 @@ def pad_cjk_before_inline_math(text: str) -> str:
 
 
 def _fix_matrix_row_breaks(env_body: str) -> str:
-    """Repair row breaks, then rewrite ``\\\\`` → ``\\cr`` (GH-safe mid-line).
+    """Repair matrix rows for GitHub: keep ``\\\\`` **at end of line**, never mid-line.
 
-    CommonMark unescapes mid-line ``\\\\`` to a single ``\\`` before MathJax, so
-    one-line ``\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}`` becomes horizontal.
-    ``\\cr`` is valid in MathJax/KaTeX (Obsidian) and survives Markdown.
+    CommonMark turns mid-line ``\\\\`` into a single ``\\`` before MathJax, so a
+    one-line ``\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}`` becomes horizontal
+    ``[ 3 -2 ]``. GitHub MathJax also ignores mid-line ``\\cr`` in practice
+    (a11y shows ``[ 1 2 5 2 ]`` for two fractions). Put each row on its own line:
+
+    ``\\begin{bmatrix}\\n3 \\\\\\n-2\\n\\end{bmatrix}``
     """
     s = env_body
-    # Already-adapted bodies may use \cr; leave them alone when rewriting \\.
-    # First repair eaten single-backslash mistakes: `2 \ 1`
-    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", r" \\\\ ", s)
-    # trailing single `\` before newline → `\\` + newline
+    # Normalize prior adapter output: \cr → \\
+    s = re.sub(r"[ \t]*\\cr[ \t]*", r"\\\\", s)
+    # Repair eaten single-backslash mistakes: `2 \ 1`
+    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", r"\\\\", s)
+    # Lone backslash before newline → proper TeX row break
     s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\\\\\n", s)
-    # TeX row break → \cr (do not touch \\cr already present via negative lookbehind)
-    s = re.sub(r"(?<!\\cr)\\\\(?!cr)", r"\\cr ", s)
-    # tidy duplicate spaces around \cr
-    s = re.sub(r"[ \t]*\\cr[ \t]*", r" \\cr ", s)
-    return s
+    # Collapse spaces around existing \\ so split is reliable
+    s = re.sub(r"[ \t]*\\\\[ \t]*", r"\\\\", s)
+    if "\\\\" not in s:
+        return s
+    parts = [p.strip() for p in re.split(r"\\\\", s)]
+    parts = [p for p in parts if p != ""]
+    if len(parts) <= 1:
+        return s if s.startswith("\n") else f"\n{s.strip()}\n"
+    # \\\n at EOL survives CommonMark; MathJax sees a real row break
+    return "\n" + "\\\\\n".join(parts) + "\n"
 
 
 def _consume_brace_group(s: str, start: int) -> tuple[str, int] | None:
@@ -269,30 +290,41 @@ def normalize_hat_macros(s: str) -> str:
     return s
 
 
-# Only merge short atoms (``$x$、$y$`` / hats). Skip ``$\vec{v}_1$、$y$ 乘…``.
-# ``\\hat{\\mathrm{i}}`` needs one nested brace level.
-_SIMPLE_INLINE_ATOM_RE = re.compile(
-    r"^(?:[a-zA-Z]|\\hat\{(?:[^{}]|\{[^{}]*\})+\})$"
-)
-
-
 def join_adjacent_inline_dunhao(text: str) -> str:
-    """Merge ``$a$、$b$`` into ``$a,\\ b$`` (GitHub often breaks the 2nd span)."""
+    """Merge ``$…$、$…$`` into ``$…,\\ …$``.
+
+    GFM often fails the span **after** Chinese顿号 ``、`` (same class of bugs as
+    markup#1742). Merge any two moderate inline spans separated only by顿号.
+    """
 
     def repl(m: re.Match[str]) -> str:
         left, right = m.group(1).strip(), m.group(2).strip()
-        if not (
-            _SIMPLE_INLINE_ATOM_RE.match(left)
-            and _SIMPLE_INLINE_ATOM_RE.match(right)
-        ):
+        if not left or not right or len(left) > 100 or len(right) > 100:
             return m.group(0)
-        return f"${left},\\ {right}$"
+        # Prefer plain ", " — do not emit \, (CommonMark turns it into a comma)
+        return f"${left}, {right}$"
 
     prev = None
     while prev != text:
         prev = text
         text = ADJACENT_INLINE_DUNHAO_RE.sub(repl, text)
     return text
+
+
+def brace_simple_subscripts(s: str) -> str:
+    """Rewrite ``v_1`` / ``\\vec{v}_1`` → ``v_{1}`` / ``\\vec{v}_{1}``.
+
+    Bare ``_1`` next to ``$`` /顿号 is a frequent GFM math-delimiter footgun.
+    """
+    # \command{...}_x  or  } _x  or  letter_x  → _{x}  (single token subscript)
+    s = re.sub(
+        r"(?<![\\_])_([A-Za-z0-9]+)(?![A-Za-z0-9{])",
+        r"_{\1}",
+        s,
+    )
+    # avoid doubling: _{_{1}} from re-runs
+    s = re.sub(r"_\{_\{([A-Za-z0-9]+)\}\}", r"_{\1}", s)
+    return s
 
 
 def normalize_math_body(body: str) -> str:
@@ -302,6 +334,7 @@ def normalize_math_body(body: str) -> str:
     s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
     s = neutralize_eaten_braces(s)
+    s = brace_simple_subscripts(s)
 
     def env_repl(m: re.Match[str]) -> str:
         name, inner = m.group(1), m.group(2)
@@ -313,8 +346,10 @@ def normalize_math_body(body: str) -> str:
         s,
         flags=re.DOTALL,
     )
-    # Join soft line-wrapped display expressions into one line.
-    # Safe after \\ → \cr (mid-line \cr survives CommonMark; mid-line \\ does not).
+    # Do NOT collapse matrix/cases bodies to one line (row breaks need EOLs).
+    if re.search(r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix|array|cases)\}", s):
+        return s.strip("\n")
+    # Non-matrix display: join soft-wrapped prose lines
     lines = [ln.strip() for ln in s.splitlines() if ln.strip() != ""]
     if len(lines) > 1:
         s = " ".join(lines)
@@ -344,9 +379,11 @@ def adapt_inline_math(text: str) -> str:
 
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
-        fixed = neutralize_eaten_braces(
-            neutralize_eaten_spacing(
-                normalize_hat_macros(strip_textcolor(body))
+        fixed = brace_simple_subscripts(
+            neutralize_eaten_braces(
+                neutralize_eaten_spacing(
+                    normalize_hat_macros(strip_textcolor(body))
+                )
             )
         ).strip()
         if not fixed:
@@ -455,17 +492,24 @@ def self_test() -> None:
     assert r"a\vec{v}" in spaced and r"b\vec{w}" in spaced, spaced
     assert r"3\hat{\mathrm{i}}" in spaced, spaced
 
-    # Fig2: mid-line matrix row break → \cr
+    # Fig2: one-line matrix → multiline with \\ at EOL (not mid-line \cr)
     matrix = adapt_markdown(
         "$$\n\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}\n$$\n",
         dummy,
     )
     body = matrix.split("$$")[1]
-    assert r"\cr" in body and "3" in body and "-2" in body, matrix
-    # no TeX row-break \\ left inside the math body
-    assert "\\\\" not in body.replace("\\cr", "").replace("\\begin", "").replace(
-        "\\end", ""
-    ).replace("\\bmatrix", ""), matrix
+    assert "3" in body and "-2" in body, matrix
+    assert "\\\\\n" in body or body.count("\\\\") >= 1, matrix
+    # each row on its own physical line with \\ at EOL
+    assert re.search(r"3\s*\\\\\n\s*-2", body), matrix
+
+    fracs = adapt_markdown(
+        "$$\\begin{bmatrix} \\frac{1}{2} \\\\ \\frac{5}{2} \\end{bmatrix}$$\n",
+        dummy,
+    )
+    fb = fracs.split("$$")[1]
+    assert r"\frac{1}{2}" in fb and r"\frac{5}{2}" in fb, fracs
+    assert re.search(r"\\frac\{1\}\{2\}\s*\\\\\n\s*\\frac\{5\}\{2\}", fb), fracs
 
     # hats still normalized
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
@@ -485,16 +529,22 @@ def self_test() -> None:
     assert r"\rbrace$" in pad.replace(" ", "") or r"\rbrace$" in pad, pad
     assert not re.search(r"\\rbrace\s+\$", pad), pad
 
-    # $x$ 乘 $\vec{v}_1$ → $x\vec{v}_1$
+    # $x$ 乘 $\vec{v}_1$ → merged; subscripts braced;顿号 spans joined
     times = adapt_markdown(
         "配方变成「$x$ 乘 $\\vec{v}_1$、$y$ 乘 $\\vec{v}_2$」\n",
         dummy,
     )
-    assert r"$x\vec{v}_1$" in times, times
-    assert r"$y\vec{v}_2$" in times, times
     assert "乘 $" not in times, times
-    # space after 「 before $
-    assert "「 $" in times or "「\n$" in times or "「 $x" in times, times
+    assert r"x\vec{v}_{1}" in times and r"y\vec{v}_{2}" in times, times
+    assert not re.search(r"\$[^$\n]+\$\s*、\s*\$", times), times
+
+    # already-merged form with顿号 still joins
+    times2 = adapt_markdown(
+        "「 $x\\vec{v}_1$、$y\\vec{v}_2$ 」\n",
+        dummy,
+    )
+    assert not re.search(r"\$[^$\n]+\$\s*、\s*\$", times2), times2
+    assert r"x\vec{v}_{1}" in times2 and r"y\vec{v}_{2}" in times2, times2
 
     print("self-test OK")
 
