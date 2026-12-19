@@ -1,0 +1,837 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="正文、公式与可拖拽 Plotly 3D 滑条同页呈现（与本地 Obsidian 同源）">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>课程指南：3Blue1Brown 几何基础 → MIT 18.06SC → 18.065 - Linear Algebra · 线性代数知识库</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#3blue1brown-mit-1806sc-18065" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../index.html" title="Linear Algebra · 线性代数知识库" class="md-header__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Linear Algebra · 线性代数知识库
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              课程指南：3Blue1Brown 几何基础 → MIT 18.06SC → 18.065
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="Linear Algebra · 线性代数知识库" class="md-nav__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Linear Algebra · 线性代数知识库
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程导读
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch1 Vectors（向量）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch2 Linear Combinations, Span & Bases（含 3D 交互）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    所有内容串联
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9B%AE%E5%BD%95.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、课程清单与视频链接
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、课程内容介绍
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、课程内容介绍">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-3blue1brown-1806sc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ① 3Blue1Brown《线性代数的本质》—— 18.06SC 之前的几何思想体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-1806sc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ② 18.06SC —— 矩阵为什么这样定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-18065" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ③ 18.065 —— 这些矩阵方法怎么用在数据上
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、作业与源文件放哪
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、怎么学一个知识点（推荐步骤）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、写代码与互跳
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、规范变更记录
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="3blue1brown-mit-1806sc-18065">课程指南：3Blue1Brown 几何基础 → MIT 18.06SC → 18.065<a class="headerlink" href="#3blue1brown-mit-1806sc-18065" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>本文件只讲<strong>课程本身</strong>：视频在哪、作业在哪、课程讲什么、怎么学一个知识点。<br />
+有哪些知识点、怎么跳转 → <a href="%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9B%AE%E5%BD%95.html">线性代数目录.md</a>（知识点目录）<br />
+项目 / Obsidian 同款呈现 → 仓库根 <a href="../README.md">README.md</a>；细则 <a href="../tool/obsidian_vault_setup/README.md"><code>tool/obsidian_vault_setup/README.md</code></a></p>
+</blockquote>
+<p>本目录三条线，<strong>推荐顺序</strong>：</p>
+<ol>
+<li><strong>3Blue1Brown《线性代数的本质》</strong> — 在进 18.06SC <strong>之前</strong>建立向量/变换的<strong>几何思想与基础直觉</strong>  </li>
+<li><strong>MIT 18.06SC</strong> — 正式定义、证明与课堂体系  </li>
+<li><strong>MIT 18.065</strong> — 把矩阵方法接到数据与机器学习  </li>
+</ol>
+<p><strong>Clone 后要用 Obsidian 复现笔记效果（给人 / Agent）：</strong> 在仓库根执行 <code>python tool/obsidian_vault_setup/setup.py</code> 与 <code>--check</code> → 用 Obsidian <strong>打开仓库根</strong> → 信任并启用社区插件 → <strong>不要</strong>点 Folders to Graph / HTML Embed 的社区「更新」。</p>
+<hr />
+<h2 id="_1">一、课程清单与视频链接<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>课程</th>
+<th>本地目录</th>
+<th>官方主页</th>
+<th>视频 / 讲义入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 先</strong></td>
+<td><strong>3Blue1Brown Essence of Linear Algebra</strong>（几何思想与基础直觉）</td>
+<td><a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/"><code>3Blue1Brown_The_Essence_Of_Linear_Algebra/</code></a></td>
+<td><a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/index.html">系列说明</a></td>
+<td>串联 <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">所有内容串联.md</a>；正文如 <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.html">Vectors.md</a>、<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.html">Linear_Combinations_Span_Bases.md</a></td>
+</tr>
+<tr>
+<td><strong>② 中</strong></td>
+<td><strong>18.06SC Linear Algebra</strong>（线性代数，Fall 2011）</td>
+<td><code>MIT_18.06SC_Linear Algebra_线性代数/</code></td>
+<td><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/">MIT OCW 18.06SC</a></td>
+<td><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/lecture-notes/">课程视频与讲义</a>、<a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/instructor-insights/">教师见解</a></td>
+</tr>
+<tr>
+<td><strong>③ 后</strong></td>
+<td><strong>18.065 Matrix Methods</strong>（数据分析、信号处理与机器学习中的矩阵方法，Spring 2018）</td>
+<td><code>MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/</code></td>
+<td><a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/">MIT OCW 18.065</a></td>
+<td><a href="https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/pages/lecture-notes/">课程视频与讲义</a></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>说明：18.06SC 本地文件夹名里的 "Spring 2005" 是历史标注，实际课程是 Fall 2011，以上面官方链接为准。<br />
+3Blue1Brown 目录写法（串联脊柱 vs 章节正文）见 <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/index.html">3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md</a>。它<strong>不是</strong> 18.06 的习题替代，而是进入课堂体系前的几何地基。</p>
+</blockquote>
+<h2 id="_2">二、课程内容介绍<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>学习路径一句话：<strong>先 3B1B 看懂「空间里发生了什么」→ 再 18.06SC 学会「矩阵为何如此定义、如何证明」→ 再 18.065 学会「这些方法怎么用在数据上」。</strong></p>
+<h3 id="1-3blue1brown-1806sc">① 3Blue1Brown《线性代数的本质》—— 18.06SC 之前的几何思想体系<a class="headerlink" href="#1-3blue1brown-1806sc" title="Permanent link">&para;</a></h3>
+<p>目录：<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/"><code>3Blue1Brown_The_Essence_Of_Linear_Algebra/</code></a></p>
+<p>在正式啃 18.06SC 的符号与证明之前，用这一条线把<strong>向量、线性组合、张成、基、线性变换</strong>先在脑子里立成可操作的几何图景。目标不是刷题，而是建立「为什么后面那些定义说得通」的直觉底座；与 18.06SC <strong>同主题对照</strong>时，这里负责「看见」，课堂线负责「写严谨」。</p>
+<ul>
+<li>向量两种看法与数乘/加法的几何含义  </li>
+<li>线性组合、张成（span）、线性相关/无关、基与坐标  </li>
+<li>矩阵即变换、行列式的面积/体积直观（后续章）  </li>
+<li>特征与高维几何的铺垫（后续章）  </li>
+</ul>
+<p><strong>本仓入口与进度</strong></p>
+<ul>
+<li><strong>串联脊柱</strong>（复习扫读）：<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">所有内容串联.md</a>  </li>
+<li><strong>章节正文</strong>（完整讲解 + 图示/互动）：<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.html">Vectors.md</a>（Ch1 已齐）、<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.html">Linear_Combinations_Span_Bases.md</a>（Ch2 已齐）；Ch3–10 待建  </li>
+<li><strong>呈现</strong>：GitHub 用 <a href="https://xxzy0626.github.io/Linear_Algebra/">Pages 互动</a> + 笔记内 PNG；Obsidian 用 <code>html-embed</code>（须先跑仓库根 <code>python tool/obsidian_vault_setup/setup.py</code>）  </li>
+<li>写法细则：<a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/index.html">3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md</a></li>
+</ul>
+<h3 id="2-1806sc">② 18.06SC —— 矩阵为什么这样定义<a class="headerlink" href="#2-1806sc" title="Permanent link">&para;</a></h3>
+<p>在 3B1B 几何直觉之上，从向量空间出发讲透线性代数的<strong>核心结构与推导</strong>，是课堂与习题的主体系。</p>
+<ul>
+<li>向量空间、线性映射、四个基本子空间  </li>
+<li>矩阵分解：LU / QR / 特征值 / SVD  </li>
+<li>最小二乘与正交投影  </li>
+<li>行列式、特征值与对角化  </li>
+</ul>
+<h3 id="3-18065">③ 18.065 —— 这些矩阵方法怎么用在数据上<a class="headerlink" href="#3-18065" title="Permanent link">&para;</a></h3>
+<p>把 18.06SC 的理论接到数据与机器学习，是「数学 → 应用」的桥。</p>
+<ul>
+<li>低秩近似与 SVD  </li>
+<li>最小二乘与回归  </li>
+<li>PCA 与降维  </li>
+<li>优化与机器学习中的矩阵方法  </li>
+</ul>
+<p>18.06SC 与 18.065 共享 <strong>SVD / 最小二乘 / 低秩</strong>：前者偏定义与推导，后者偏用法与场景。知识点目录里可把同主题的 MIT 笔记与 3B1B 对应章对照排列。</p>
+<h2 id="_3">三、作业与源文件放哪<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p><strong>作业、讲义 PDF、数据集、作业源码等大文件只放本机，不进 git、不进 <code>assets/</code>。</strong></p>
+<p>本机的本地资料根目录：</p>
+<div class="highlight"><pre><span></span><code>&lt;仓库根&gt;/.local/
+├── assets/          大图、公式截图、GIF、视频
+├── courseware/      讲座 PPT、讲义 PDF
+├── homework/        作业 PDF / Word / 图片
+├── homework_src/    作业原始代码（.py / .ipynb / .m）
+├── datasets/        原始数据集
+└── manifest.csv     本地资料清单（不入库）：id, 相对路径, 来源, 用途, 对应笔记
+</code></pre></div>
+<p><code>.local/</code> 已被 <code>.gitignore</code> 忽略，clone 到别的机器不会带过去；换机器要自己把资料放回来。</p>
+<p><strong>笔记里怎么引用</strong>：正文不写本机绝对路径，只写"资料 id + 结论转述"，例如 <code>（来源：mit1806-lecture01，见 .local/manifest.csv）</code>。图示用小图放 <code>assets/</code> 并用相对路径引用（从课程目录出发是 <code>../../assets/figures/xxx.png</code>）；大图放 <code>.local/assets/</code>。</p>
+<p>若某份资料以后要公开，再单独移到 <code>assets/</code> 或改成外链；默认不外发。</p>
+<h2 id="_4">四、怎么学一个知识点（推荐步骤）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>以一个主题为例（新概念建议 <strong>先扫 3B1B 同主题章</strong>，再进 18.06SC）：</p>
+<ol>
+<li><strong>看目录定位</strong>：打开 <a href="%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9B%AE%E5%BD%95.html">线性代数目录.md</a>，看清它属于哪条线、前置是什么。  </li>
+<li><strong>（若有）先读 3B1B 几何章</strong>：在 <a href="3Blue1Brown_The_Essence_Of_Linear_Algebra/"><code>3Blue1Brown_The_Essence_Of_Linear_Algebra/</code></a> 建立空间直觉。  </li>
+<li><strong>读 18.06SC / 18.065 理论 md</strong>：定义、推导、易错点。  </li>
+<li><strong>跑 ipynb 验证</strong>：点笔记里的 <code>.ipynb</code>，把公式变成可观察结果。  </li>
+<li><strong>对照其它线</strong>：共享主题（SVD / 最小二乘 / 低秩）对照另一门 MIT；几何再回看 3B1B。  </li>
+<li><strong>做作业巩固</strong>：作业 PDF 与源码在 <code>.local/homework/</code>、<code>.local/homework_src/</code>；做完把关键结论转述进笔记，不把原始文件塞进仓库。  </li>
+<li><strong>连到全局</strong>：在 Obsidian 图谱里悬停这个知识点，看它和哪些笔记相连；补上 <code>up</code> / <code>related</code> / <code>used_by</code> 字段，让它进入知识网络。  </li>
+</ol>
+<p>每篇笔记遵循同一节奏：<strong>问题定义 → 数学推导 → 代码验证 → 图形解释 → 小结</strong>。</p>
+<h2 id="_5">五、写代码与互跳<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>从仓库根目录启动 Jupyter，保证相对链接基准一致：</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>&lt;仓库根目录&gt;
+jupyter<span class="w"> </span>lab
+</code></pre></div>
+<ul>
+<li>同课程笔记互跳：<code>01_vectors_and_spaces.ipynb</code>（同目录，最短）</li>
+<li>跨课程：<code>../MIT_18.065 .../00_course_overview.ipynb</code></li>
+<li>回本指南：<code>../README.md</code></li>
+<li>md 跳 ipynb 用标准 Markdown 链接 + 相对路径，<strong>不要用 <code>[[双链]]</code></strong>（ipynb 是附件，双链不生效）；md 跳 md 才用 <code>[[双链]]</code>，这样能进图谱。</li>
+<li>不能稳定跳到 ipynb 的某个 cell；需要定位时，在链接文字里带搜索词，打开后 <code>Ctrl+F</code>。</li>
+</ul>
+<h2 id="_6">六、规范变更记录<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>变更</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-01</td>
+<td>v0：确定两门课目录、大文件只存 <code>.local/</code>、相对路径互跳</td>
+<td>先跑起来再磨合</td>
+</tr>
+<tr>
+<td>2026-12-05</td>
+<td>重构为「课程指南」：视频链接、作业位置、内容介绍、学习步骤；知识点清单移到 <code>线性代数目录.md</code></td>
+<td>区分课程指南与知识点目录，避免内容混杂</td>
+</tr>
+<tr>
+<td>2026-12-08</td>
+<td>增加 3Blue1Brown 辅线目录；约定「所有内容串联」= 精炼复习脊柱、各章独立 md = 图谱正文</td>
+<td>避免串联与正文长文重复；支持分屏与密网双链</td>
+</tr>
+<tr>
+<td>2026-12-19</td>
+<td>课程内容介绍补 3B1B；文首指向 <code>tool/obsidian_vault_setup</code>（信任插件、勿点社区更新）</td>
+<td>clone 后 Agent/协作者可复现笔记呈现</td>
+</tr>
+<tr>
+<td>2026-12-19</td>
+<td>将 3B1B 提到「二、课程内容介绍」<strong>第一节</strong>，明确为 18.06SC 之前的几何思想体系</td>
+<td>推荐路径：几何地基 → 课堂体系 → 数据应用</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.sections", "navigation.top", "toc.follow", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

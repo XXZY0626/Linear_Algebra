@@ -1,0 +1,1136 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="正文、公式与可拖拽 Plotly 3D 滑条同页呈现（与本地 Obsidian 同源）">
+      
+      
+      
+      
+        <link rel="prev" href="Vectors.html">
+      
+      
+        <link rel="next" href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Ch2 Linear Combinations, Span & Bases（含 3D 交互） - Linear Algebra · 线性代数知识库</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../index.html" title="Linear Algebra · 线性代数知识库" class="md-header__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Linear Algebra · 线性代数知识库
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Ch2 Linear Combinations, Span & Bases（含 3D 交互）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Linear Algebra · 线性代数知识库" class="md-nav__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Linear Algebra · 线性代数知识库
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程导读
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Vectors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch1 Vectors（向量）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch2 Linear Combinations, Span & Bases（含 3D 交互）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="Linear_Combinations_Span_Bases.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch2 Linear Combinations, Span & Bases（含 3D 交互）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 从上一章接过来：坐标 = 对基向量数乘再相加
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 换一组基：仍能互译，但「配方」不同
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-linear-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 线性组合（linear combination）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 张成（span）：二维三种情形
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 技巧：把向量看作点
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 张成（span）：三维
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 张成（span）：三维">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        两个向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        再加上第三个向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 线性相关与线性无关
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 基（basis）的严格说法
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学完后面章节再回来看
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与谁相连
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    所有内容串联
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9B%AE%E5%BD%95.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 从上一章接过来：坐标 = 对基向量数乘再相加
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 换一组基：仍能互译，但「配方」不同
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-linear-combination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 线性组合（linear combination）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 张成（span）：二维三种情形
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 技巧：把向量看作点
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-span" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 张成（span）：三维
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. 张成（span）：三维">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        两个向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        再加上第三个向量
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 线性相关与线性无关
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. 基（basis）的严格说法
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学完后面章节再回来看
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与谁相连
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<blockquote>
+<p>该篇笔记对应 3Blue1Brown《线性代数的本质》第 2 章「Linear combinations, span and bases」。课程视频：<a href="https://www.bilibili.com/video/BV1ys411472E?p=3">02 - 线性组合、张成空间与基</a>。图示与代码：<a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a>。课程脊柱（精炼复习）：<a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">所有内容串联</a>。分工说明：<a href="index.html">README.md</a></p>
+</blockquote>
+<h1 id="_1">线性组合、张成与基<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>上一章把向量说成「箭头」和「数字列表」，并强调线代围着<strong>加法</strong>与<strong>数乘</strong>转。本章问三件事：1</p>
+<ol>
+<li>几个向量怎样用加法和数乘合在一起？→ <strong>线性组合</strong>「linear combination」</li>
+<li>这样能到达哪些向量？→ <strong>张成</strong>「span」</li>
+<li>怎样选一组「刚好够用、又不浪费」的向量当尺子？→ <strong>基</strong>「basis」</li>
+</ol>
+<p>主要用<strong>二维</strong>把概念钉牢，再用<strong>三维</strong>看清「平面 / 全空间」和「多余的向量」。互动与重导图见同名 <a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a>。</p>
+<hr />
+<h2 id="1">1. 从上一章接过来：坐标 = 对基向量数乘再相加<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>选定平面坐标系后，有两个特别的单位向量：</p>
+<ul>
+<li><span class="arithmatex">\(\hat{\mathrm{i}}\)</span>「i-hat」：沿 <span class="arithmatex">\(x\)</span> 轴正方向，长度 <span class="arithmatex">\(1\)</span>；  </li>
+<li><span class="arithmatex">\(\hat{\mathrm{j}}\)</span>「j-hat」：沿 <span class="arithmatex">\(y\)</span> 轴正方向，长度 <span class="arithmatex">\(1\)</span>。</li>
+</ul>
+<p>于是数字列表里的每个分量，都可以看成<strong>缩放其中一个单位向量的标量</strong>。例如</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix} = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
+\]</div>
+<p>先把 <span class="arithmatex">\(\hat{\mathrm{i}}\)</span> 拉长到 <span class="arithmatex">\(3\)</span>，再把 <span class="arithmatex">\(\hat{\mathrm{j}}\)</span> 反向缩放到长度为 <span class="arithmatex">\(2\)</span>，尖接尾后得到目标箭头。这与 <a href="Vectors.html">Vectors</a> 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。</p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_std_basis_combo.png" width="400" alt="标准基下 3 i-hat 加 -2 j-hat">
+</p>
+
+<blockquote>
+<p>图由 <a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a> 生成。</p>
+</blockquote>
+<p><span class="arithmatex">\(\hat{\mathrm{i}}\)</span> 与 <span class="arithmatex">\(\hat{\mathrm{j}}\)</span> 合起来，叫做这个坐标系的<strong>基向量</strong>（basis vectors）。<br />
+<strong>每当我们用一对数描述平面向量，都默认依赖当前正在使用的那一组基。</strong></p>
+<hr />
+<h2 id="2">2. 换一组基：仍能互译，但「配方」不同<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>不一定非用 <span class="arithmatex">\(\hat{\mathrm{i}}, \hat{\mathrm{j}}\)</span>。另选两个不共线的向量当基，例如</p>
+<div class="arithmatex">\[
+\vec{v}₁ = \begin{bmatrix}
+1\\
+1
+\end{bmatrix},\quad \vec{v}₂ = \begin{bmatrix}
+1\\
+-1
+\end{bmatrix}.
+\]</div>
+<p>上一节那根<strong>同一个</strong>几何箭头——尖端仍在 <span class="arithmatex">\((3,-2)\)</span>——现在可以改写成</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix} = \frac{1}{2}\vec{v}₁ + \frac{5}{2}\vec{v}₂,
+\]</div>
+<p>因为 <span class="arithmatex">\(\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)\)</span>。<br />
+于是：在标准基下，它的坐标是 </p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+3\\
+-2
+\end{bmatrix}
+\]</div>
+<p>；在 ｛ <span class="arithmatex">\(\vec{v}₁\)</span>, <span class="arithmatex">\(\vec{v}₂\)</span> ｝ 这组新基下，坐标变成 </p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+\frac{1}{2}\\
+\frac{5}{2}
+\end{bmatrix}
+\]</div>
+<p>。箭头没变，<strong>数对变了</strong>。</p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_alt_basis_combo.png" width="400" alt="同一向量 [3,-2] 在另一组基下的线性组合">
+</p>
+
+<blockquote>
+<p>图由 <a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a> 生成。</p>
+</blockquote>
+<p>新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 <span class="arithmatex">\(x\vec{v}₁, y\vec{v}₂\)</span> 」，不再是标准基下的</p>
+<div class="arithmatex">\[
+3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}.
+\]</div>
+<p>两套坐标之间怎样<strong>精确换算</strong>（怎样从 <span class="arithmatex">\((3,-2)\)</span> 系统地得到 <span class="arithmatex">\(\left(\frac{1}{2},\frac{5}{2}\right)\)</span>，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html#chapter-3-matrices-as-linear-transformations">所有内容串联</a>）。本章只立牌：换基 = 换一套系数的含义。</p>
+<hr />
+<h2 id="3-linear-combination">3. 线性组合（linear combination）<a class="headerlink" href="#3-linear-combination" title="Permanent link">&para;</a></h2>
+<p>把上面的手续说成定义：</p>
+<blockquote>
+<p>若干向量各自乘上一个标量，再全部加起来，得到的新向量叫做这些向量的一个<strong>线性组合</strong>。</p>
+</blockquote>
+<p>二维两个向量时：</p>
+<div class="arithmatex">\[
+a\vec{v} + b\vec{w}.
+\]</div>
+<p>三维三个向量时：</p>
+<div class="arithmatex">\[
+a\vec{v} + b\vec{w} + c\vec{u}.
+\]</div>
+<p>这正是 <a href="Vectors.html">Vectors</a> 里两种运算的合用：先数乘，再加法。后面「张成」「基」都建立在线性组合之上。</p>
+<hr />
+<h2 id="4-span">4. 张成（span）：二维三种情形<a class="headerlink" href="#4-span" title="Permanent link">&para;</a></h2>
+<p>固定一个标量、让另一个自由变化时，线性组合的终点往往扫出一条<strong>过原点的直线</strong>。<br />
+若让两个标量<strong>同时</strong>自由变化，看「所有可能得到的向量」，二维里常见三种结局：</p>
+<table>
+<thead>
+<tr>
+<th>初始两个向量</th>
+<th>张成出来的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方向不同（不共线）</td>
+<td>整个二维平面上的全部向量</td>
+</tr>
+<tr>
+<td>共线（含其中一个为零、另一个非零）</td>
+<td>一条过原点的直线上的全部向量</td>
+</tr>
+<tr>
+<td>都是零向量</td>
+<td>只剩原点那一个向量</td>
+</tr>
+</tbody>
+</table>
+<p><strong>定义</strong>：所有能写成给定向量之线性组合的向量，组成的集合，叫做这些向量的<strong>张成空间</strong>（span）。</p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_span_2d_cases.png" width="520" alt="二维张成：整平面与共线成直线">
+</p>
+
+<blockquote>
+<p>图由 <a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a> 生成。</p>
+</blockquote>
+<p>一句话接回上一章：两个向量的张成，其实是在问——<strong>只用加法和数乘，你能从它们出发到达哪些向量？</strong></p>
+<hr />
+<h2 id="5">5. 技巧：把向量看作点<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>若只盯一根箭头，画成箭头很自然。<br />
+若要同时想象「一整条直线 / 整个平面上的全部向量」，箭头会挤成一团。习惯做法是：</p>
+<ul>
+<li>仍规定起点在原点；  </li>
+<li>只用<strong>终点</strong>代表该向量（把向量看作点）。</li>
+</ul>
+<p>于是：「落在某直线上的全部向量」≈ 看那条直线本身；「全部二维向量」≈ 看整个平面。下面三维张成也靠这个画法。</p>
+<hr />
+<h2 id="6-span">6. 张成（span）：三维<a class="headerlink" href="#6-span" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>双端显示方案</strong>（无需额外新插件）：
+- <strong>GitHub 笔记页内预览（零点击）</strong>：下方直接内联<strong>彩色动态 3D GIF</strong>（自动旋转视角 + 标量变化动画）。注：GitHub 出于安全策略禁止 <code>.md</code> 页面执行 JS / <code>&lt;iframe&gt;</code> / WebGL，<strong>笔记正文内无法直接运行鼠标拖拽滑条</strong>，因此已移除观感较差的粗网格 <code>.stl</code> 查看器。
+- <strong>本地 Obsidian 阅读视图</strong>：下方 <code>html-embed</code>（包内 <code>HTML Embed 1.0.3</code>）提供完整拖拽与 <span class="arithmatex">\(a,b,c\)</span> 滑条交互。</p>
+</blockquote>
+<h3 id="_2">两个向量<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>在三维空间里取两个指向不同方向的向量，它们的全体线性组合，一般填满某个<strong>过原点的平面</strong>——所有终点落在这个平面上的向量，就是这两个向量的张成。</p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_span_3d_plane_orbit.gif" width="520" alt="三维中两向量张成过原点的平面（动态旋转与 a,b 变化）">
+</p>
+
+<blockquote>
+<p>静态参考图：<a href="../../assets/figures/3b1b_ch02_span_3d_plane.png">3b1b_ch02_span_3d_plane.png</a> ｜ 如需网页手动拖拽调参（可选）：<a href="https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html">GitHub Pages · 两向量张成平面</a></p>
+</blockquote>
+<div class="la-3d-embed" style="width:100%;margin:1rem 0;">
+  <iframe src="../../assets/figures/3b1b_ch02_span_3d_plane_interactive.html" width="100%" height="720" style="border:1px solid #d8dee4;border-radius:8px;background:#fff;" loading="lazy" allowfullscreen></iframe>
+</div>
+
+<h3 id="_3">再加上第三个向量<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<p>三个向量的线性组合：</p>
+<div class="arithmatex">\[
+a\vec{v} + b\vec{w} + c\vec{u}.
+\]</div>
+<ul>
+<li>若第三个向量<strong>已经落在</strong>前两个所张成的平面上，再怎么调 <span class="arithmatex">\(c\)</span>，也离不开这个平面 → <strong>张成不变</strong>（第三个是「多余」的）。  </li>
+<li>若第三个指向平面外，缩放它会把那张平面沿其方向来回平移，从而<strong>扫过整个三维空间</strong> → 张成变成全部三维向量。</li>
+</ul>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_span_3d_sweep_orbit.gif" width="680" alt="第三向量在平面上或穿出平面动态对比：左 u 在平面，右 u 穿出并扫过全空间">
+</p>
+
+<ul>
+<li><strong>左</strong>：<code>u in plane → span unchanged</code> —— <span class="arithmatex">\(u\)</span> 落在 <span class="arithmatex">\(\mathrm{span}\)</span>｛ <span class="arithmatex">\(v\)</span>, <span class="arithmatex">\(w\)</span> ｝上，调 <span class="arithmatex">\(c\)</span> 仍留在原平面。  </li>
+<li><strong>右</strong>：<code>u out of plane → sweeps R³</code> —— <span class="arithmatex">\(u\)</span> 穿出平面，调 <span class="arithmatex">\(c\)</span> 会把平面平移并扫过全空间。</li>
+</ul>
+<blockquote>
+<p>静态参考图：<a href="../../assets/figures/3b1b_ch02_span_3d_third.png">3b1b_ch02_span_3d_third.png</a> ｜ 如需网页手动拖拽调参（可选）：<a href="https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html">GitHub Pages · 第三向量扫空间</a></p>
+</blockquote>
+<div class="la-3d-embed" style="width:100%;margin:1rem 0;">
+  <iframe src="../../assets/figures/3b1b_ch02_span_3d_sweep_interactive.html" width="100%" height="720" style="border:1px solid #d8dee4;border-radius:8px;background:#fff;" loading="lazy" allowfullscreen></iframe>
+</div>
+
+<hr />
+<h2 id="7">7. 线性相关与线性无关<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>用语：</p>
+<ul>
+<li><strong>线性相关</strong>（linearly dependent）：这组向量里至少有一个是多余的——去掉它，张成不缩小；等价说法：其中一个可以写成其余向量的线性组合（它已落在其余向量的张成里）。  </li>
+<li><strong>线性无关</strong>（linearly independent）：每个向量都给张成贡献了新的方向；去掉任何一个，张成都会变小。</li>
+</ul>
+<p>二维里：两个共线向量相关；两个不共线向量无关。<br />
+三维里：落在前两个张成平面上的第三个向量，与前两个相关；穿出平面的第三个，与前两个无关（三者一起可无关地张成全空间）。</p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch02_dependent_independent.png" width="520" alt="线性相关与线性无关示意">
+</p>
+
+<blockquote>
+<p>图由 <a href="Linear_Combinations_Span_Bases.ipynb">Linear_Combinations_Span_Bases.ipynb</a> 生成。</p>
+</blockquote>
+<hr />
+<h2 id="8-basis">8. 基（basis）的严格说法<a class="headerlink" href="#8-basis" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>向量空间的一组<strong>基</strong>，是<strong>张成该空间</strong>、并且<strong>线性无关</strong>的一组向量。</p>
+</blockquote>
+<p>为何合乎情理？</p>
+<ul>
+<li><strong>张成</strong>：尺子要够用——目标空间里每个向量都能写成它们的线性组合（都有坐标）。  </li>
+<li><strong>线性无关</strong>：尺子不浪费——没有多余向量；坐标在这组基下是唯一的。</li>
+</ul>
+<p>标准基 ｛ <span class="arithmatex">\(\hat{\mathrm{i}}\)</span>, <span class="arithmatex">\(\hat{\mathrm{j}}\)</span> ｝ 张成全平面且无关，所以是 <span class="arithmatex">\(\mathbb{R}^2\)</span> 的一组基。<br />
+任意两个不共线的平面向量，同样是 <span class="arithmatex">\(\mathbb{R}^2\)</span> 的一组基——只是坐标数值与标准基下不同（换算见后文矩阵章）。</p>
+<hr />
+<h2 id="_4">学完后面章节再回来看<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>不同坐标系（不同基）之间的确切换算</strong> → 矩阵把「新坐标」映成「标准坐标」等；见 <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html#chapter-3-matrices-as-linear-transformations">所有内容串联</a> 及后续复合、换基相关章。  </li>
+<li><strong>列空间 / 零空间</strong> 会把「张成」「相关」说成矩阵语言；见脊柱 Chapter 6 一带。  </li>
+<li><strong>抽象向量空间</strong>里，「基」的定义形式不变，对象可以不再是箭头；见系列末章接口。</li>
+</ol>
+<hr />
+<h2 id="_5">与谁相连<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<ul>
+<li>前置（up）：<a href="Vectors.html">Vectors</a>（对象 + 加法 / 数乘 + 从原点出发的坐标）。  </li>
+<li>下级（down）：Chapter 3「矩阵与线性变换」（正文待建；路径见 <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">所有内容串联</a>）。  </li>
+<li>联想（related）：可与 MIT 18.06SC 中线性无关 / 基 / 维数条目对照（有笔记后补链）。  </li>
+<li>被用于（used_by）：矩阵列的张成、维数、特征问题等后续几乎所有主题。</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.sections", "navigation.top", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

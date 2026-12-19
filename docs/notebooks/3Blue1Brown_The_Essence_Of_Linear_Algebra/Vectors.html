@@ -1,0 +1,1202 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="正文、公式与可拖拽 Plotly 3D 滑条同页呈现（与本地 Obsidian 同源）">
+      
+      
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="Linear_Combinations_Span_Bases.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Ch1 Vectors（向量） - Linear Algebra · 线性代数知识库</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../index.html" title="Linear Algebra · 线性代数知识库" class="md-header__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Linear Algebra · 线性代数知识库
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Ch1 Vectors（向量）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Linear Algebra · 线性代数知识库" class="md-nav__button md-logo" aria-label="Linear Algebra · 线性代数知识库" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Linear Algebra · 线性代数知识库
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3Blue1Brown《线性代数的本质》
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程导读
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch1 Vectors（向量）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="Vectors.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch1 Vectors（向量）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法一 · 向量是空间中的箭头
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法二 · 向量是有序的数字列表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        数学家视角（本章只点到为止）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        两种说法怎么对上号：坐标系 + 从原点出发
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="两种说法怎么对上号：坐标系 + 从原点出发">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 先有坐标系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 再把箭头画成从原点出发
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 一一对应
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 「从原点出发」是画法约定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 两种说法怎么分工
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        向量加法（两种语言）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="向量加法（两种语言）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法一（箭头）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法二（数字列表）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        向量数乘（缩放）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学完后面章节再回来看
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与谁相连
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="Linear_Combinations_Span_Bases.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ch2 Linear Combinations, Span & Bases（含 3D 交互）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    所有内容串联
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--草稿"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E7%9B%AE%E5%BD%95.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    线性代数目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法一 · 向量是空间中的箭头
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法二 · 向量是有序的数字列表
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        数学家视角（本章只点到为止）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        两种说法怎么对上号：坐标系 + 从原点出发
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="两种说法怎么对上号：坐标系 + 从原点出发">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 先有坐标系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 再把箭头画成从原点出发
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 一一对应
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 「从原点出发」是画法约定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 两种说法怎么分工
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        向量加法（两种语言）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="向量加法（两种语言）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法一（箭头）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        说法二（数字列表）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        向量数乘（缩放）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        学完后面章节再回来看
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        与谁相连
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<blockquote>
+<p>该篇笔记对应 3Blue1Brown《线性代数的本质》第 1 章「Vectors, what even are they?」。课程视频：<a href="https://www.bilibili.com/video/BV1ys411472E?p=2">01 - 向量究竟是什么？</a>。图示与代码：<a href="Vectors.ipynb">Vectors.ipynb</a>。课程脊柱（精炼复习）：<a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html">所有内容串联</a>。分工说明：<a href="index.html">README.md</a></p>
+</blockquote>
+<h1 id="_1">向量究竟是什么？<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>线性代数中最基础、最根源的对象就是<strong>向量</strong>「Vector」。不同学科默认看法不同，但真正有力量的，不是站队某一种定义，而是<strong>能在这些观点之间来回翻译</strong>。</p>
+<p>先快速扫一眼三种常见说法，再分两节展开，最后说明：怎样用「坐标系 + 从原点出发」让两种说法对得上号。</p>
+<table>
+<thead>
+<tr>
+<th>视角</th>
+<th>默认把向量看成</th>
+<th>本章怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物理学</td>
+<td>空间中的箭头</td>
+<td>下文「说法一」</td>
+</tr>
+<tr>
+<td>计算机</td>
+<td>有序的数字列表</td>
+<td>下文「说法二」</td>
+</tr>
+<tr>
+<td>数学</td>
+<td>任何「加法、数乘有意义」的东西</td>
+<td>轻点；细节见 <a href="#学完后面章节再回来看">学完后面章节再回来看</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_2">说法一 · 向量是空间中的箭头<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>在物理默认视角下，向量是空间里的一根<strong>箭头</strong>：</p>
+<ul>
+<li>决定它的是<strong>长度</strong>与<strong>方向</strong>；</li>
+<li>只要这两点不变，就可以把箭头平移到别处，仍视为同一个向量；</li>
+<li>落在平面上的是二维向量；生活在三维空间里的是三维向量。</li>
+</ul>
+<p>这一视角给出直觉：向量描述「往哪推、推多猛」。</p>
+<hr />
+<h2 id="_3">说法二 · 向量是有序的数字列表<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>在计算机默认视角下，向量是一串<strong>有序</strong>数字。例如用二维向量给房屋建模：</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+\textcolor{red}{2{,}600 \text{（面积 ft}^2\text{）}}\\
+\textcolor{green}{＄300{,}000 \text{（价格美元）}}
+\end{bmatrix}
+\]</div>
+<p>顺序不能颠倒，否则含义全变：</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+\textcolor{red}{2{,}600  \text{ft}^2}\\
+\textcolor{green}{＄300{,}000}
+\end{bmatrix} \neq \begin{bmatrix}
+\textcolor{red}{300{,}000  \text{ft}^2}\\
+\textcolor{green}{＄2{,}600}
+\end{bmatrix}
+\]</div>
+<p>这一视角给出计算：向量就是可存储、可运算的数据。</p>
+<hr />
+<h2 id="_4">数学家视角（本章只点到为止）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>数学家眼中，向量可以是「任何东西」，只要<strong>两个向量相加</strong>以及<strong>数与向量相乘</strong>说得通。3Blue1Brown 明确把这一层留到系列<strong>最后一章</strong>再展开。</p>
+<p>本章只需记住一个事实：<strong>向量加法</strong>与<strong>向量数乘</strong>贯穿线性代数始终。更抽象的「为何只抽象这两种运算、对象可以换成别的」→ 见下文 <a href="#学完后面章节再回来看">学完后面章节再回来看</a>。</p>
+<hr />
+<h2 id="_5">两种说法怎么对上号：坐标系 + 从原点出发<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>「说法一」的箭头和「说法二」的数字列表要对得上号，需要先选定一套<strong>坐标系</strong>，再采用线性代数里的画法习惯。</p>
+<h3 id="1">1. 先有坐标系<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<p>在二维空间中：</p>
+<ul>
+<li><span class="arithmatex">\(x\)</span> 轴、 <span class="arithmatex">\(y\)</span> 轴的交点是<strong>原点</strong>——整个空间的中心，也是向量叙述的共同起点；</li>
+<li>轴上标出长度为 <span class="arithmatex">\(1\)</span> 的刻度。</li>
+</ul>
+<p>没有「原点 + 轴」，只有箭头或只有数字，都无法稳定地互相翻译。</p>
+<h3 id="2">2. 再把箭头画成从原点出发<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
+<p>线性代数里，向量常常画成<strong>以原点为起点</strong>的箭头。一组有序数告诉你：从原点出发，沿各轴走多远，才能到达箭头尖端。</p>
+<p>例如 <span class="arithmatex">\(\left[2\atop 1\right]\)</span> 对应：沿 <span class="arithmatex">\(x\)</span> 正方向走 <span class="arithmatex">\(2\)</span>，沿 <span class="arithmatex">\(y\)</span> 正方向走 <span class="arithmatex">\(1\)</span>，尖端落在点 <span class="arithmatex">\((2,1)\)</span></p>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch01_origin_arrow.png" width="360" alt="从原点出发的箭头与坐标 [2, 1] 对应">
+</p>
+
+<blockquote>
+<p>图由 <a href="Vectors.ipynb">Vectors.ipynb</a> 生成（<code>assets/figures/3b1b_ch01_origin_arrow.png</code>）。</p>
+</blockquote>
+<p>习惯上把数<strong>竖着写进方括号</strong>，用来强调「这是向量」，并与平面上的<strong>点</strong>区分开。</p>
+<p>换个说法（为下一章铺路）：沿 <span class="arithmatex">\(x, y\)</span> 轴的单位步长分别记作 <span class="arithmatex">\(\hat{\mathrm{i}}, \hat{\mathrm{j}}\)</span>，则</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+2\\
+1
+\end{bmatrix} = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
+\]</div>
+<p>也就是说，坐标里的每个数都是<strong>缩放对应基向量的标量</strong>，再相加得到箭头。完整展开见 <a href="Linear_Combinations_Span_Bases.html">Linear_Combinations_Span_Bases</a>。</p>
+<h3 id="3">3. 一一对应<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<p>在选定坐标系、且箭头从原点出发的前提下：</p>
+<ul>
+<li>每一组有序数 ↔ 唯一一根从原点指出的箭头；</li>
+<li>每一根这样的箭头 ↔ 唯一一组有序数。</li>
+</ul>
+<h3 id="4">4. 「从原点出发」是画法约定<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
+<p>物理上，箭头仍可平移（长度、方向不变即同一向量）。线性代数把它<strong>画</strong>成从原点出发，是为了让数字列表与几何箭头<strong>一一对应、方便互相翻译</strong>——不是否认物理上的可平移性。</p>
+<p>若不把箭头钉在原点，会立刻出问题「eg.列向量 <span class="arithmatex">\(\left[2\atop 1\right]\)</span> 」：</p>
+<ul>
+<li><strong>一对多，对不上号。</strong> 它可以对应无数根互相平行、等长的箭头（随便平移起点）。看见数字，不知道该指哪一根；看见一根随便画的箭头，也不能唯一读出那组数。  </li>
+<li><strong>尖端坐标不再等于那串数。</strong> 只有起点在原点时，尖端的坐标才正好是各分量。起点若在别处，尖端落在哪儿取决于「从哪儿出发」，不能再把「尖端读数」直接当成向量的数字列表。  </li>
+<li><strong>比较与运算容易说糊。</strong> 判断「是不是同一个向量」「加起来是什么」时，应看长度与方向（或各分量是否对应相等），而不是看箭头画在纸面的哪里、尖端落在哪个格子。若每人把同一根箭头平移到不同位置，却只盯着尖端或画面摆放，就会把<strong>画图时的位置</strong>误当成<strong>向量本身</strong>；钉在原点后，大家比的是同一套「从原点指出去」的箭头，数字列表的分量运算才有清晰的几何对照。</li>
+</ul>
+<blockquote>
+<p>例外仍成立：讲<strong>加法</strong>时，允许把其中一个箭头暂时平移去尖接尾（见下一节）；那是为了看「接龙」的几何意义。对照数字、或把结果画回去时，和向量通常仍以原点为起点。</p>
+</blockquote>
+<h3 id="5">5. 两种说法怎么分工<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
+<p>箭头和数字列表不是两套互相打架的定义，而是同一对象的两种用法：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>箭头（说法一）</th>
+<th>数字列表（说法二）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要给你什么</td>
+<td>几何直观：往哪走、多远、怎么尖接尾、怎么缩放</td>
+<td>可动手算：向量的对应分量加减、数乘，以及后面的矩阵运算</td>
+</tr>
+<tr>
+<td>一句话</td>
+<td>让你<strong>懂它在干什么</strong>（意义）</td>
+<td>让你<strong>算得出来</strong>（计算）</td>
+</tr>
+</tbody>
+</table>
+<p>例如：</p>
+<div class="arithmatex">\[
+a=\begin{bmatrix}
+1\\
+2
+\end{bmatrix},\quad
+b=\begin{bmatrix}
+3\\
+-1
+\end{bmatrix},\quad
+a+b=\begin{bmatrix}
+4\\
+1
+\end{bmatrix}.
+\]</div>
+<ul>
+<li><strong>几何（箭头）</strong>：尖接尾想成「先走 <span class="arithmatex">\(a\)</span> 再走 <span class="arithmatex">\(b\)</span> 」。  </li>
+<li><strong>计算（数组）</strong>： <span class="arithmatex">\(a+b\)</span> 由 <span class="arithmatex">\(a, b\)</span> 的对应分量分别相加得到。  </li>
+</ul>
+<blockquote>
+<p>注：图示见下一节「向量加法」</p>
+</blockquote>
+<p>一句话：<strong>箭头给意义，数组给计算；选定坐标系并把箭头画成从原点出发，两边才能稳定对上号。</strong></p>
+<hr />
+<h2 id="_6">向量加法（两种语言）<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h3 id="_7">说法一（箭头）<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>把一个向量平移，使它的起点落在另一个向量的终点上，再从第一个起点连到新终点——得到的和向量，等于「先按第一个箭头运动，再按第二个箭头运动」的总效果。</p>
+<blockquote>
+<p>注：叙述加法时允许箭头暂时离开原点，这是线性代数里少数这样的情况；最终的和向量仍常画回以原点为起点</p>
+</blockquote>
+<h3 id="_8">说法二（数字列表）<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>对应分量相加。例如</p>
+<div class="arithmatex">\[
+\begin{bmatrix}
+1\\
+2
+\end{bmatrix} + \begin{bmatrix}
+3\\
+-1
+\end{bmatrix} = \begin{bmatrix}
+4\\
+1
+\end{bmatrix}.
+\]</div>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch01_vector_add.png" width="360" alt="向量加法：尖接尾与坐标对应相加">
+</p>
+
+<blockquote>
+<p>图由 <a href="Vectors.ipynb">Vectors.ipynb</a> 生成（<code>assets/figures/3b1b_ch01_vector_add.png</code>）。</p>
+</blockquote>
+<hr />
+<h2 id="_9">向量数乘（缩放）<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<p>把向量拉长、压短，有时还会反向——合称<strong>缩放</strong>「scaling」。用来缩放的那个数叫<strong>标量</strong>「scalar」。</p>
+<ul>
+<li><strong>说法一</strong>：箭头长度按 <span class="arithmatex">\(|c|\)</span> 变化； <span class="arithmatex">\(c \lt 0\)</span> 时方向反转。  </li>
+<li><strong>说法二</strong>：每个分量都乘上同一个标量 <span class="arithmatex">\(c\)</span>。</li>
+</ul>
+<p align="center">
+<img src="../../assets/figures/3b1b_ch01_scalar_mul.png" width="360" alt="向量数乘：缩放与反向">
+</p>
+
+<blockquote>
+<p>图由 <a href="Vectors.ipynb">Vectors.ipynb</a> 生成（<code>assets/figures/3b1b_ch01_scalar_mul.png</code>）。</p>
+</blockquote>
+<p>加法和数乘是后文线性组合、矩阵变换的运算底座；<strong>为何数学上特别看重这两种运算</strong>，留到全书后再收束。</p>
+<hr />
+<h2 id="_10">学完后面章节再回来看<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<p>下列问题本章只立牌，不假装已经讲完：</p>
+<ol>
+<li><strong>「向量可以是任何东西」</strong>——只要加法和数乘有意义。完整叙述见系列末章：<a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html#chapter-10-abstract-vector-spaces">所有内容串联</a>（正文文件待建）。  </li>
+<li><strong>为何线性代数主要只抽象「加法 + 数乘」</strong>——与上同一处收束；也可对照脊柱文末 <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html#遗留问题的解答">所有内容串联</a>。  </li>
+<li><strong>下一章接口</strong>：有了「对象 + 两种运算」，才能谈多个向量如何组合、张成空间、什么叫基 → 正文 <a href="Linear_Combinations_Span_Bases.html">Linear_Combinations_Span_Bases</a>（脊柱锚点见 <a href="%E6%89%80%E6%9C%89%E5%86%85%E5%AE%B9%E4%B8%B2%E8%81%94.html#chapter-2-linear-combinations-span-and-bases">所有内容串联</a>）。</li>
+</ol>
+<hr />
+<h2 id="_11">与谁相连<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<ul>
+<li>前置（up）：无——本辅线从向量对象讲起。  </li>
+<li>下级（down）：<a href="Linear_Combinations_Span_Bases.html">Linear_Combinations_Span_Bases</a>（线性组合、张成与基）。  </li>
+<li>联想（related）：可与 MIT 18.06SC 中向量 / 空间条目对照（有笔记后补链）。  </li>
+<li>被用于（used_by）：后续几乎所有线代主题（矩阵、变换、特征等）。</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.sections", "navigation.top", "toc.follow", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
