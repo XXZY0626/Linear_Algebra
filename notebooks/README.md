@@ -123,6 +123,8 @@ jupyter lab
 
 | 日期 | 变更 | 原因 |
 | --- | --- | --- |
+| 2026-12-20 | Ch2 正名 `Linear_Combinations_Span_Basis`（弃用 `…_Bases`）；§6 静图 PNG；项目级 [`CHANGELOG.md`](../CHANGELOG.md) | 对齐 basis / 3B1B 标题；github.io 已承载互动，笔记不再依赖 orbit GIF 与冗长发布说明 |
+| 2026-12-19 | 根 README：github.io 为主查阅入口；`docs/`=构建产物；[`tool/pages_site/MAINTENANCE.md`](../tool/pages_site/MAINTENANCE.md) | 读站 vs 改源分工；给 Agent 可维护的站点准则 |
 | 2026-12-01 | v0：确定两门课目录、大文件只存 `.local/`、相对路径互跳 | 先跑起来再磨合 |
 | 2026-12-05 | 重构为「课程指南」：视频链接、作业位置、内容介绍、学习步骤；知识点清单移到 `线性代数目录.md` | 区分课程指南与知识点目录，避免内容混杂 |
 | 2026-12-08 | 增加 3Blue1Brown 辅线目录；约定「所有内容串联」= 精炼复习脊柱、各章独立 md = 图谱正文 | 避免串联与正文长文重复；支持分屏与密网双链 |

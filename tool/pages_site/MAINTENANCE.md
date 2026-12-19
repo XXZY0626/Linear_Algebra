@@ -71,4 +71,5 @@ nav:
 
 | 日期 | 现象 / 需求 | 处理与结论 | 涉及路径 |
 | --- | --- | --- | --- |
+| 2026-12-20 | Ch2 正名 Bases→Basis；§6 GIF 改静图；需 Agent 可续读的项目日志 | 文件与 nav 全仓改 `Linear_Combinations_Span_Basis`；§6 用 `plane.png`/`third.png` + `html-embed`；commit `823cb82`，Actions 验收站侧栏/插图；新增根 [`CHANGELOG.md`](../../CHANGELOG.md) 汇总 12-19～12-20 | `notebooks/.../Linear_Combinations_Span_Basis.md`、`mkdocs.yml`、`CHANGELOG.md` |
 | 2026-12-19 | 需要可随版本更新的日常维护准则，供开发者与 Agent 续读 | 新建本文件；四类：只改源头、`nav`、发布 A/B、推送前检查；根 README 短链至此 | `tool/pages_site/MAINTENANCE.md` |

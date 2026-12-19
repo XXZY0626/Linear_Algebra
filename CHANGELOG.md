@@ -1,0 +1,45 @@
+# 项目更新日志（给人与 Agent）
+
+按日期倒序记录**已合入 `main`、影响后续协作**的工作。细节以所列路径与 commit 为准；本地-only 草稿不写在此。
+
+日常改站流程 → [`tool/pages_site/MAINTENANCE.md`](tool/pages_site/MAINTENANCE.md)。  
+课程规范变更表 → [`notebooks/README.md`](notebooks/README.md)「六、规范变更记录」。  
+3B1B 章文件名约定 → [`notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md`](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)。
+
+---
+
+## 2026-12-20
+
+### Ch2 正名：`Linear_Combinations_Span_Basis`（弃用 `…_Bases`）
+
+- **定名**：正文文件与 notebook 统一为 `Linear_Combinations_Span_Basis.md` / `.ipynb`（`Basis` 单数）。对齐笔记「一组基 / basis」与 3Blue1Brown 官网标题 *Linear combinations, span, and basis vectors*；旧名 `Linear_Combinations_Span_Bases` 不再使用、勿新建外链。
+- **联动更新**：`Vectors.md`、`所有内容串联.md`、`notebooks/README.md`、3B1B `README.md`、`tool/pages_site/mkdocs.yml`、`build_site.py`、ch02 生成器脚注文案、`tool/obsidian_*` README 中的路径与导航文案。
+- **§6 插图**：两处 orbit **GIF 改回静图** `3b1b_ch02_span_3d_plane.png`、`3b1b_ch02_span_3d_third.png`；保留 Obsidian / 站点用的 `html-embed`；去掉因 github.io 已可互动而不再需要的 Pages/STL 长说明。
+- **发布**：commit `823cb82` → `main`；Pages Actions 重建后验收通过：
+  - Blob：[`…/Linear_Combinations_Span_Basis.md`](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md)（旧 `…_Bases.md` 404）
+  - 站：[`…/Linear_Combinations_Span_Basis.html`](https://xxzy0626.github.io/Linear_Algebra/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.html)（导航 Basis、静图 PNG、iframe 互动仍在）
+- **Agent 注意**：改 Ch2 或写链接时只用 **Basis**；`docs/` 为构建产物，勿手改当正文（由 `.github/workflows/pages.yml` 从 `notebooks/` + `assets/` 生成）。
+
+---
+
+## 2026-12-19
+
+### 阅读入口与站点维护准则
+
+- **查阅主入口**：根 [`README.md`](README.md) 明确 **读笔记 → [github.io](https://xxzy0626.github.io/Linear_Algebra/)**；仓库存源码 / Obsidian；`github.com` blob **不能**跑 JS/`iframe`，无法嵌滑条。
+- **`docs/` 定位**：GitHub Pages 构建产物，**不是**第二套手写笔记；勿合并进 `notebooks/` / `assets/`（commits `46b9aca`、`030429b` 一带）。
+- **维护活文档**：新增 [`tool/pages_site/MAINTENANCE.md`](tool/pages_site/MAINTENANCE.md)（只改源头、`mkdocs.yml` nav、发布方式 A=Actions / B=`/docs` 手同步、推送前检查 + 问题留痕表）；[`tool/pages_site/README.md`](tool/pages_site/README.md) 去本机绝对路径并链到 MAINTENANCE（`9e422fb`…`d152438`）。
+- **推荐发布**：Settings → Pages → Source = **GitHub Actions**（`.github/workflows/pages.yml`）。
+
+### 公式适配与 Ch2 互动（同日及稍早合入、供续读）
+
+- **`adapt_md` 1.0.0–1.0.4**：GitHub blob 公式硬化（行内/整行矩阵、`\atop`、保留 `\textcolor` 等）；修改历史见 [`tool/obsidian_github_md/README.md`](tool/obsidian_github_md/README.md)。
+- **Ch2 三维**：Plotly 互动站 + 数值输入框；笔记侧 STL 降级；曾短暂用 orbit GIF 补 blob 动效，**已被 2026-12-20 静图方案取代**（互动仍靠 github.io / `html-embed`）。
+
+---
+
+## 如何续写本文件
+
+1. 新在上；写清**为何**、**改了哪些相对路径**、**关键 commit / 验收 URL**。  
+2. 站点故障与发布踩坑可同时追加一行到 `tool/pages_site/MAINTENANCE.md`「问题与版本记录」。  
+3. 不把本机绝对路径、token、个人会话态写进本日志。

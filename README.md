@@ -23,6 +23,7 @@
 | **图、互动 HTML、Plotly** | [`assets/figures/`](assets/figures/) |
 | **站点构建脚本** | [`tool/pages_site/`](tool/pages_site/)（由 `notebooks/` + `assets/` 生成网站） |
 | **网站日常维护** | [`tool/pages_site/MAINTENANCE.md`](tool/pages_site/MAINTENANCE.md)（只改源头、导航、发布 A/B、推送前检查；问题留痕） |
+| **项目更新日志（Agent）** | [`CHANGELOG.md`](CHANGELOG.md)（已合入 `main` 的协作要点；按日倒序） |
 | **Pages 生成站（勿当笔记源、勿手改当正文）** | [`docs/`](docs/) — 构建产物，不是第二套手写笔记 |
 | **Obsidian 开箱呈现** | [`tool/obsidian_vault_setup/`](tool/obsidian_vault_setup/) |
 
