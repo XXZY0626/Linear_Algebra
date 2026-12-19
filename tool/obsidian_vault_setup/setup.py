@@ -112,11 +112,15 @@ def install(repo: Path) -> int:
     print("  reset in-file-nav-history data.json (empty history)")
 
     print("==> done")
-    print("Next:")
-    print("  1. Obsidian → Open folder as vault → this repo root")
-    print("  2. Trust author / enable community plugins if prompted")
-    print("  3. Ctrl+G: red root「线性代数知识库」; Ch2 §6: html-embed interactive")
+    print("Next (humans and agents):")
+    print("  1. Obsidian → Open folder as vault → THIS REPO ROOT")
+    print("     (must contain notebooks/, assets/, tool/ — not a course subfolder)")
+    print("  2. Trust author + enable community plugins when prompted")
+    print("  3. Confirm enabled: folders2graph, html-embed, dataview, breadcrumbs,")
+    print("     obsidian-hover-editor, in-file-nav-history")
     print("  4. Do NOT click community Update on Folders to Graph or HTML Embed")
+    print("  5. Accept: Ctrl+G red root「线性代数知识库」; Ch2 §6 html-embed draggable")
+    print("  Details: tool/obsidian_vault_setup/README.md")
     return 0
 
 

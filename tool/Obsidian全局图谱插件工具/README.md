@@ -21,7 +21,8 @@ python apply.py --out %TEMP%\f2g-la.js
 node test_patch.js %TEMP%\f2g-la.js
 ```
 
-改完后：**禁用/启用插件或重启 Obsidian**。不要点社区插件「更新」。
+改完后：**禁用/启用插件或重启 Obsidian**。  
+**不要**点 Folders to Graph 的社区插件「更新」（会冲掉 `block.*`）。协作者请走 `obsidian_vault_setup/setup.py`，不要只手拷 `main.js`。
 
 ## 修改历史
 

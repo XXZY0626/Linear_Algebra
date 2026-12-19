@@ -1,10 +1,12 @@
-# 课程指南：两门 MIT 线性代数课
+# 课程指南：MIT 两门课 + 3Blue1Brown 几何辅线
 
-> 本文件只讲**课程本身**：视频在哪、作业在哪、课程讲什么、怎么学一个知识点。
-> 有哪些知识点、怎么跳转 → [线性代数目录.md](线性代数目录.md)（知识点目录）
-> 项目是什么、怎么用 Obsidian → 仓库根目录 `README.md`
+> 本文件只讲**课程本身**：视频在哪、作业在哪、课程讲什么、怎么学一个知识点。  
+> 有哪些知识点、怎么跳转 → [线性代数目录.md](线性代数目录.md)（知识点目录）  
+> 项目 / Obsidian 同款呈现 → 仓库根 [README.md](../README.md)；细则 [`tool/obsidian_vault_setup/README.md`](../tool/obsidian_vault_setup/README.md)
 
-本目录存放两门线性代数课程的内容：**MIT 18.06SC**（基础）与 **MIT 18.065**（矩阵方法在数据与机器学习中的应用）。
+本目录三条学习线：**MIT 18.06SC**（基础）、**MIT 18.065**（矩阵方法在数据与机器学习中的应用）、**3Blue1Brown《线性代数的本质》**（几何直观辅线，与 MIT 互补、不互相替代）。
+
+**Clone 后要用 Obsidian 复现笔记效果（给人 / Agent）：** 在仓库根执行 `python tool/obsidian_vault_setup/setup.py` 与 `--check` → 用 Obsidian **打开仓库根** → 信任并启用社区插件 → **不要**点 Folders to Graph / HTML Embed 的社区「更新」。
 
 ---
 
@@ -39,7 +41,16 @@
 - PCA 与降维
 - 优化与机器学习中的矩阵方法
 
-两门课共享 **SVD / 最小二乘 / 低秩** 三个主题——18.06SC 讲定义与推导，18.065 讲用法与场景。知识点目录里把同主题的两门课笔记对照排列。
+### 3Blue1Brown《线性代数的本质》—— 为什么可以这样想（几何）
+
+用动画级几何直觉串起向量、线性组合、张成、基与变换，适合与 18.06SC 同主题对照；**不替代**课堂习题节奏。目录与写法见 [3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)。
+
+- **串联脊柱**：[所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)（章间精炼段，复习扫读）
+- **章节正文**：如 [Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)、[Linear_Combinations_Span_Bases.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)（完整讲解 + 图示 / 互动）
+- **当前进度**：Ch1 Vectors、Ch2 Linear combinations / span / bases **已齐**；Ch3–10 待建
+- **呈现**：GitHub 预览用 `stl` 可拖三维；Obsidian 用 `html-embed`（先跑仓库根 `python tool/obsidian_vault_setup/setup.py`）
+
+MIT 两门课共享 **SVD / 最小二乘 / 低秩**——18.06SC 讲定义与推导，18.065 讲用法与场景。3B1B 线侧重「几何为什么」；知识点目录里可把同主题的 MIT 笔记与 3B1B 章对照排列。
 
 ## 三、作业与源文件放哪
 
@@ -70,7 +81,7 @@
 1. **看目录定位**：打开 [线性代数目录.md](线性代数目录.md)，找到这个知识点，看清它属于哪门课、前置是什么。
 2. **读理论 md**：打开对应的 `.md` 知识点笔记，读懂定义、直觉、公式和易错点。
 3. **跑 ipynb 验证**：点笔记里的 `.ipynb` 链接，在 JupyterLab 里跑代码、看作图，把抽象公式变成可观察的结果。
-4. **对照另一门课**：如果是共享主题（SVD / 最小二乘 / 低秩），再看另一门课的同主题笔记，理解"定义"与"应用"两侧。
+4. **对照其它线**：共享主题（SVD / 最小二乘 / 低秩）对照另一门 MIT；几何直觉可对照 3B1B 同主题章（若已有正文）。
 5. **做作业巩固**：作业 PDF 与源码在 `.local/homework/`、`.local/homework_src/`；做完把关键结论转述进笔记，不把原始文件塞进仓库。
 6. **连到全局**：在 Obsidian 图谱里悬停这个知识点，看它和哪些笔记相连；补上 `up` / `related` / `used_by` 字段，让它进入知识网络。
 
@@ -98,3 +109,4 @@ jupyter lab
 | 2026-12-01 | v0：确定两门课目录、大文件只存 `.local/`、相对路径互跳 | 先跑起来再磨合 |
 | 2026-12-05 | 重构为「课程指南」：视频链接、作业位置、内容介绍、学习步骤；知识点清单移到 `线性代数目录.md` | 区分课程指南与知识点目录，避免内容混杂 |
 | 2026-12-08 | 增加 3Blue1Brown 辅线目录；约定「所有内容串联」= 精炼复习脊柱、各章独立 md = 图谱正文 | 避免串联与正文长文重复；支持分屏与密网双链 |
+| 2026-12-19 | 课程内容介绍补 3B1B；文首指向 `tool/obsidian_vault_setup`（信任插件、勿点社区更新） | clone 后 Agent/协作者可复现笔记呈现 |

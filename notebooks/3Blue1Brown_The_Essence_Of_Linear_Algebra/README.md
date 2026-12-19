@@ -49,7 +49,8 @@
 - **GitHub 网页验收**：推送后打开  
   `https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md`  
   正文 §6 两个 **`stl`** 块应为可拖 3D Viewer（不是纯文本）。网格源：`assets/figures/3b1b_ch02_span_3d_u_*.stl`。  
-- **本地 Obsidian 验收**：仓库根执行 `python tool/obsidian_vault_setup/setup.py` → vault 根 = 本仓库 → 阅读视图打开该笔记 §6 → 拖 **`html-embed`**（包内 1.0.3 loopback；需已有 `assets/figures/*_interactive.html` 与 `vendor/plotly-*.min.js`）。  
+- **本地 Obsidian 验收（Agent 同序）**：仓库根 `python tool/obsidian_vault_setup/setup.py` 与 `--check` → Obsidian **打开仓库根** → 信任并启用社区插件 → **不要**更新 Folders to Graph / HTML Embed → 阅读视图打开该笔记 §6 → 拖 **`html-embed`**（包内 1.0.3 loopback；需 `assets/figures/*_interactive.html` 与 `vendor/plotly-*.min.js`）。细则见 [`tool/obsidian_vault_setup/README.md`](../../tool/obsidian_vault_setup/README.md)。  
+
 - 重导（脚本在 `tool/ch02_figure_generators/`，不在本目录）：  
   `python tool/ch02_figure_generators/_gen_ch02_stl.py` ·  
   `python tool/ch02_figure_generators/_gen_ch02_interactive_html.py`。  

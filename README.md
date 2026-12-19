@@ -3,10 +3,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](requirements.txt)
 
-以 **MIT 18.06SC** 与 **MIT 18.065** 为主线，用「一篇笔记一个知识点」沉淀线性代数的**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
+以 **MIT 18.06SC**、**MIT 18.065** 为主线，辅以 **3Blue1Brown《线性代数的本质》** 几何直观线，用「一篇笔记一个知识点」沉淀线性代数的**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
 
 > 课程怎么学 → [notebooks/README.md](notebooks/README.md)  
-> 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)
+> 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)  
+> 3B1B 辅线 → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 
 ---
 
@@ -20,7 +21,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 课程主线 | 18.06SC 向量与空间等；18.065 数据/信号/ML 中的矩阵方法 |
+| 课程主线 | 18.06SC 向量与空间等；18.065 数据/信号/ML 中的矩阵方法；3Blue1Brown 几何直观辅线（与 MIT 互补） |
 | 知识节点 | 课内 md 进图谱；ipynb / 图片 / 讲义作附件不占图 |
 | 可复用代码 | 从 notebook 提炼到 `src/`，带类型与文档字符串 |
 | 补丁可审计 | 图谱补丁源码在 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)，版本线与主项目分治 |
@@ -52,21 +53,23 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-**Obsidian（复现维护者同款笔记呈现）**
+**Obsidian（复现维护者同款笔记呈现 · 给人与 Agent）**
 
-clone 后**必须先跑**共享呈现安装（Agent 与人手同一条命令）：
+`.obsidian/` **不入库**；clone 后必须用共享包生成，否则图谱补丁、HTML Embed 1.0.3、Dataview 等都不会出现。
 
 ```bash
 python tool/obsidian_vault_setup/setup.py
-python tool/obsidian_vault_setup/setup.py --check
+python tool/obsidian_vault_setup/setup.py --check   # 应打印 CHECK OK
 ```
 
-1. Obsidian → 打开文件夹作为库 → 选中**本仓库根**（含 `notebooks/`、`assets/`）。  
-2. 信任作者并启用社区插件。  
-3. `Ctrl + G`：红色「线性代数知识库」→ `notebooks` → 课夹 → 知识点。  
-4. **不要**点 Folders to Graph / HTML Embed 的社区「更新」（会冲掉 `block.*` 补丁与 1.0.3 loopback）。  
+然后：
 
-说明与插件清单见 [`tool/obsidian_vault_setup/README.md`](tool/obsidian_vault_setup/README.md)。`.obsidian/` 仍 gitignore（不含个人 `workspace`/`graph`）；可复现源在 `tool/obsidian_vault_setup/`。
+1. 用 **Obsidian 打开本仓库根**（必须含 `notebooks/`、`assets/`、`tool/` 的那一层，不要只打开某个课夹）。  
+2. 弹窗提示 **信任作者 / 启用社区插件** → 一律允许；设置里确认社区插件已开，且已启用：`folders2graph`、`html-embed`、`dataview`、`breadcrumbs`、`obsidian-hover-editor`、`in-file-nav-history`。  
+3. **禁止**在社区插件市场点 Folders to Graph 或 HTML Embed 的「更新」——会冲掉本仓 `1.2.0+block.*` 补丁与 **HTML Embed 1.0.3 loopback**（WebGL 又会空白）。  
+4. 验收：`Ctrl+G` 见红色根「线性代数知识库」；打开 Ch2 笔记 §6，阅读视图里 `html-embed` 可拖（白屏则用 embed 下方 Open in browser）。  
+
+完整清单与维护约定：[`tool/obsidian_vault_setup/README.md`](tool/obsidian_vault_setup/README.md)。
 
 ### 三维互动（写在 `.md` 里直接拖）
 
@@ -119,8 +122,9 @@ Linear_Algebra/
 
 ## Learning entry
 
-- [notebooks/README.md](notebooks/README.md) — 视频、作业、学习步骤  
+- [notebooks/README.md](notebooks/README.md) — 三门/三条线：视频、作业、课程内容介绍与学习步骤  
 - [notebooks/线性代数目录.md](notebooks/线性代数目录.md) — 知识点清单与跳转  
+- [3Blue1Brown《线性代数的本质》](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) — 几何辅线：串联脊柱 + 章节正文（Ch1–2 已齐）  
 
 ## Related projects
 
@@ -128,4 +132,4 @@ Linear_Algebra/
 
 ## License & Acknowledgements
 
-MIT（见 [LICENSE](LICENSE)）。知识来源：MIT OpenCourseWare **18.06SC Linear Algebra**、**18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning**。
+MIT（见 [LICENSE](LICENSE)）。知识来源：MIT OpenCourseWare **18.06SC Linear Algebra**、**18.065 Matrix Methods in Data Analysis, Signal Processing, and Machine Learning**；几何直观辅线参考 [3Blue1Brown — Essence of Linear Algebra](https://www.3blue1brown.com/topics/linear-algebra)。
