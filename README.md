@@ -3,11 +3,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](requirements.txt)
 
-以 **MIT 18.06SC**、**MIT 18.065** 为主线，辅以 **3Blue1Brown《线性代数的本质》** 几何直观线，用「一篇笔记一个知识点」沉淀线性代数的**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
+学习顺序：**3Blue1Brown《线性代数的本质》**（几何思想与基础直觉）→ **MIT 18.06SC**（正式体系）→ **MIT 18.065**（数据与 ML 中的矩阵方法）。用「一篇笔记一个知识点」沉淀**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
 
-> 课程怎么学 → [notebooks/README.md](notebooks/README.md)  
+> 课程怎么学 / 内容介绍 → [notebooks/README.md](notebooks/README.md)  
 > 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)  
-> 3B1B 辅线 → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
+> 3B1B 几何基础 → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 
 ---
 
@@ -21,7 +21,7 @@
 
 | 能力 | 说明 |
 | --- | --- |
-| 课程主线 | 18.06SC 向量与空间等；18.065 数据/信号/ML 中的矩阵方法；3Blue1Brown 几何直观辅线（与 MIT 互补） |
+| 课程主线 | 先 3Blue1Brown 建几何直觉 → 18.06SC 向量与空间等 → 18.065 数据/信号/ML 中的矩阵方法 |
 | 知识节点 | 课内 md 进图谱；ipynb / 图片 / 讲义作附件不占图 |
 | 可复用代码 | 从 notebook 提炼到 `src/`，带类型与文档字符串 |
 | 补丁可审计 | 图谱补丁源码在 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)，版本线与主项目分治 |
@@ -122,9 +122,9 @@ Linear_Algebra/
 
 ## Learning entry
 
-- [notebooks/README.md](notebooks/README.md) — 三门/三条线：视频、作业、课程内容介绍与学习步骤  
+- [notebooks/README.md](notebooks/README.md) — 三条线（3B1B → 18.06SC → 18.065）：视频、作业、**课程内容介绍**与学习步骤  
 - [notebooks/线性代数目录.md](notebooks/线性代数目录.md) — 知识点清单与跳转  
-- [3Blue1Brown《线性代数的本质》](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) — 几何辅线：串联脊柱 + 章节正文（Ch1–2 已齐）  
+- [3Blue1Brown《线性代数的本质》](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) — **18.06SC 之前的几何基础**：串联脊柱 + 章节正文（Ch1–2 已齐）  
 
 ## Related projects
 
