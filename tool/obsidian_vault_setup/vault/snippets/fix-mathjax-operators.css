@@ -1,0 +1,32 @@
+/* 4K / 高 DPI 下 MathJax CHTML 细线字形（±−+≤≥ 及 cases 大括号）常被光栅化吃掉，
+   表现为「有空位但看不见」或大括号残缺。本片段强制描边 + 略放大公式。
+   仅影响 mjx-container，不影响正文。 */
+
+mjx-container[jax="CHTML"] {
+  font-size: 1.12em !important;
+  text-rendering: geometricPrecision;
+}
+
+/* 所有 CHTML 字形加极细描边，避免细横线/竖线在非整数缩放下消失 */
+mjx-container[jax="CHTML"] mjx-c {
+  -webkit-text-stroke: 0.55px currentColor;
+  paint-order: stroke fill;
+}
+
+/* 运算符再略加重（U+2212 −、+、±、×、÷、≤、≥） */
+mjx-container[jax="CHTML"] mjx-c.mjx-c2212,
+mjx-container[jax="CHTML"] mjx-c.mjx-c2B,
+mjx-container[jax="CHTML"] mjx-c.mjx-c2213,
+mjx-container[jax="CHTML"] mjx-c.mjx-c00D7,
+mjx-container[jax="CHTML"] mjx-c.mjx-c00F7,
+mjx-container[jax="CHTML"] mjx-c.mjx-c2264,
+mjx-container[jax="CHTML"] mjx-c.mjx-c2265 {
+  -webkit-text-stroke: 0.7px currentColor;
+}
+
+/* cases / 围栏大括号等 stretchy 定界符 */
+mjx-container[jax="CHTML"] mjx-stretchy-v,
+mjx-container[jax="CHTML"] mjx-stretchy-h,
+mjx-container[jax="CHTML"] mjx-mo {
+  -webkit-text-stroke: 0.5px currentColor;
+}

@@ -2,7 +2,8 @@
 
 - 上游：[Folders to Graph](https://github.com/ratibus11/folders2graph) 1.2.0，MIT
 - 本线：从主项目 `layered.23` **分叉**，专供本块仓库；与 PML 的 `layered.*` **分治**，勿混用版本号
-- 位置：`tool/Obsidian全局图谱插件工具/` → `apply.py` 写入仓库根 `.obsidian/plugins/folders2graph/main.js`（`.obsidian/` 不入库）
+- 位置：`tool/Obsidian全局图谱插件工具/` → `apply.py` 写入仓库根 `.obsidian/plugins/folders2graph/main.js`  
+- **协作者 / Agent**：优先跑 [`../obsidian_vault_setup/setup.py`](../obsidian_vault_setup/README.md)（会调用本 `apply.py`，并安装 `data.json` 与其它插件）
 
 ## 块内目标
 

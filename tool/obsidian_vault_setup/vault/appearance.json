@@ -1,0 +1,6 @@
+{
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "fix-mathjax-operators"
+  ]
+}

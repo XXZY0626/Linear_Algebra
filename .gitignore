@@ -239,14 +239,12 @@ notebooks/.tmp/
 .idea/
 
 # ============================================================
-# Obsidian 阅读配置：仅本仓库本地使用，不提交到 Linear_Algebra 仓库
+# Obsidian：本地生成的 .obsidian/ 不入库（含个人 workspace/graph 会话态）
 # ------------------------------------------------------------
-# 本目录是同一上游仓库（XXZY0626/Linear_Algebra）的本地备份/独立查阅副本。
-# 这里的 .obsidian/ 是「线性代数知识库」小项目专用配置（根节点名、图谱参数），
-# 与 PML 主项目里作为 submodule 的那份用途不同。
-# 若提交上去，PML 的 submodule 更新后会带上这份配置，造成两处混淆。
-# 所以：内容（笔记/ipynb/参考资料）走远端统一更新；阅读配置各管各的。
-# 补丁源码在 tool/Obsidian全局图谱插件工具/（入库）；生成结果只在 .obsidian/。
+# 共享呈现（插件清单、folders2graph data.json、HTML Embed 1.0.3、补丁）
+# 入库在 tool/obsidian_vault_setup/ + tool/Obsidian全局图谱插件工具/。
+# clone 后运行：python tool/obsidian_vault_setup/setup.py
+# 勿把 workspace.json / graph.json / cache 拷进 tool/ 分发目录。
 # ============================================================
 .obsidian/
 

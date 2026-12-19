@@ -35,7 +35,7 @@
 | 正文 / 代码 / 目录 | **相同**（同一上游，git 同步） | **相同** |
 | 知识关联 | 课内、跨课可**密** | 与概率、优化、模型等跨主题，图宜**疏** |
 | 图谱与插件 | 打开**本目录**为 vault；补丁 `block.*` | 打开**主仓根**为 vault；补丁 `layered.*`；过滤本仓 `tool/` 等工程夹 |
-| 配置 | `.obsidian/` **不入库** | 主仓 `.obsidian/` 可随环境说明分发 |
+| 配置 | `.obsidian/` **不入库**（个人会话）；共享呈现由 [`tool/obsidian_vault_setup/`](tool/obsidian_vault_setup/README.md) 一键生成 | 主仓 `.obsidian/` 可随环境说明分发 |
 
 一句话：**内容一份，呈现两套。** 改笔记推本仓即可两边更新；改图谱观感只影响当前打开的 vault。
 
@@ -52,21 +52,30 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-**Obsidian（块内密网）**
+**Obsidian（复现维护者同款笔记呈现）**
 
-1. 「打开本地仓库文件夹」选中本仓库根目录，信任作者并启用插件。  
-2. 若尚无补丁产物：`cd tool/Obsidian全局图谱插件工具 && python apply.py`  
+clone 后**必须先跑**共享呈现安装（Agent 与人手同一条命令）：
+
+```bash
+python tool/obsidian_vault_setup/setup.py
+python tool/obsidian_vault_setup/setup.py --check
+```
+
+1. Obsidian → 打开文件夹作为库 → 选中**本仓库根**（含 `notebooks/`、`assets/`）。  
+2. 信任作者并启用社区插件。  
 3. `Ctrl + G`：红色「线性代数知识库」→ `notebooks` → 课夹 → 知识点。  
-4. **不要**点 Folders to Graph 的社区「更新」。
+4. **不要**点 Folders to Graph / HTML Embed 的社区「更新」（会冲掉 `block.*` 补丁与 1.0.3 loopback）。  
+
+说明与插件清单见 [`tool/obsidian_vault_setup/README.md`](tool/obsidian_vault_setup/README.md)。`.obsidian/` 仍 gitignore（不含个人 `workspace`/`graph`）；可复现源在 `tool/obsidian_vault_setup/`。
 
 ### 三维互动（写在 `.md` 里直接拖）
 
-GitHub 的 md 预览**不能跑任意 JS/Plotly**，但官方支持 **` ```stl ` ASCII 三维块**在网页预览里直接拖转。Obsidian 用 **HTML Embed** 内嵌自包含 Plotly。同一几何、两套呈现，**无需外链**：
+GitHub 的 md 预览**不能跑任意 JS/Plotly**，但官方支持 **` ```stl ` ASCII 三维块**在网页预览里直接拖转。Obsidian 用包内 **HTML Embed 1.0.3（loopback）** 内嵌 Plotly。同一几何、两套呈现，**无需外链**：
 
 | 场景 | 验收方式 |
 | --- | --- |
 | **GitHub** | 打开 [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 预览 → §6 两个 `stl` 块可鼠标拖转。 |
-| **Obsidian** | vault 根 = 本仓库 → 安装启用 [HTML Embed](https://community.obsidian.md/plugins/html-embed) → 阅读视图打开同上笔记 → 拖 `html-embed`（需 `assets/figures/*_interactive.html` + `vendor/plotly-*.min.js`）。 |
+| **Obsidian** | 先跑上面的 `setup.py` → 阅读视图打开同上笔记 §6 → `html-embed` 可拖（需 `assets/figures/*_interactive.html` + `vendor/plotly-*.min.js`，已入库）。 |
 | 静帧 | PNG 两边都能看。 |
 
 ```bash
@@ -96,7 +105,7 @@ Linear_Algebra/
 ├── src/                      # 可复用 Python 模块
 ├── assets/                   # 图示、*.stl、figures/vendor/Plotly
 ├── references/               # 讲义、论文、作业（大文件见 .local/）
-├── tool/                     # 图谱补丁、图示生成、md 适配、密钥扫描
+├── tool/                     # Obsidian 呈现包、图谱补丁、图示生成、md 适配、密钥扫描
 ├── requirements.txt
 └── LICENSE
 ```
