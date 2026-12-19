@@ -12,14 +12,25 @@
 | **本仓库** | 源码与工程：`notebooks/`、`assets/`、`tool/`、站点构建脚本等；clone 后可本地 Obsidian / Jupyter 复现 |
 | **github.com 源码预览** | `…/blob/main/….md` 仅适合看源文件；GitHub 安全策略在该页**禁用 JS 与 `<iframe>`**，**无法**嵌入可拖滑条，也**无法**与 github.io 合并成同一预览页 |
 
-一句话：**读笔记 → github.io；改实现 / 存文件 → 本仓库。**
+一句话：**读笔记 → [github.io](https://xxzy0626.github.io/Linear_Algebra/)；改实现 / 存 Obsidian 与工程文件 → 本仓库。**
+
+### 仓库里去哪找文件
+
+| 你想找… | 打开 |
+| --- | --- |
+| **在线读笔记 / 拖 3D、调参** | [https://xxzy0626.github.io/Linear_Algebra/](https://xxzy0626.github.io/Linear_Algebra/) |
+| **Obsidian 正文源（手改笔记）** | [`notebooks/`](notebooks/)（如 [`notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/`](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/)） |
+| **图、互动 HTML、Plotly** | [`assets/figures/`](assets/figures/) |
+| **站点构建脚本** | [`tool/pages_site/`](tool/pages_site/)（由 `notebooks/` + `assets/` 生成网站） |
+| **Pages 生成站（勿当笔记源、勿手改当正文）** | [`docs/`](docs/) — 构建产物，不是第二套手写笔记 |
+| **Obsidian 开箱呈现** | [`tool/obsidian_vault_setup/`](tool/obsidian_vault_setup/) |
 
 学习顺序：**3Blue1Brown《线性代数的本质》**（几何思想与基础直觉）→ **MIT 18.06SC**（正式体系）→ **MIT 18.065**（数据与 ML 中的矩阵方法）。用「一篇笔记一个知识点」沉淀**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
 
-> 在线站首页 → [xxzy0626.github.io/Linear_Algebra](https://xxzy0626.github.io/Linear_Algebra/)  
-> 课程怎么学 / 内容介绍 → [notebooks/README.md](notebooks/README.md)  
+> **先打开网站读** → [xxzy0626.github.io/Linear_Algebra](https://xxzy0626.github.io/Linear_Algebra/)  
+> 仓库内课程导航 → [notebooks/README.md](notebooks/README.md)  
 > 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)  
-> 3B1B 几何基础 → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
+> 3B1B 几何基础（源文件） → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 
 ---
 
@@ -125,23 +136,25 @@ python tool/check_secrets.py
 Linear_Algebra/
 ├── README.md                 # 本文件（公众说明；阅读主入口见 github.io）
 ├── notebooks/                # 课程笔记：md 理论 + ipynb 实验（站点正文源）
-├── docs/                     # GitHub Pages 构建产物（MkDocs 站点）
+├── docs/                     # Pages 构建产物（HTML 站）；勿合并进 notebooks/，勿当 Obsidian 源
 ├── src/                      # 可复用 Python 模块
-├── assets/                   # 图示、互动 HTML、vendor/Plotly 等
+├── assets/                   # 图示、互动 HTML、vendor/Plotly 等（站点资源源）
 ├── references/               # 讲义、论文、作业（大文件见 .local/）
 ├── tool/
-│   ├── pages_site/           # MkDocs 构建（mkdocs.yml、build_site.py）
+│   ├── pages_site/           # MkDocs 构建源（mkdocs.yml、build_site.py）→ 产出网站
 │   ├── obsidian_vault_setup/ # Obsidian 开箱呈现
 │   └── …                     # 图谱补丁、图示生成、md 适配、密钥扫描
-├── .github/workflows/        # 含 Pages 部署
+├── .github/workflows/        # 含 Pages 自动部署
 ├── requirements.txt
 └── LICENSE
 ```
 
+**`docs/` 说明**：由 `tool/pages_site/` 从 `notebooks/` + `assets/` 生成，供 github.io 托管。它与 `notebooks/` 不是并列的两套手写正文；**不要**把 `docs/` 里的 HTML「合并回」`notebooks/` 或 `assets/`。
+
 | 路径 | 图谱 |
 | --- | --- |
 | `notebooks/**/*.md`（非目录/串联类） | 显示为知识点 |
-| `notebooks/**/*.ipynb`、`src/`、`assets/`、`references/`、`tool/` | 默认不显示或整夹排除 |
+| `notebooks/**/*.ipynb`、`src/`、`assets/`、`references/`、`tool/`、`docs/` | 默认不显示或整夹排除 |
 
 引用一律相对路径，禁止机器绝对路径。
 
