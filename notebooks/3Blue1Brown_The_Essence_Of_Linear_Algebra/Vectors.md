@@ -43,8 +43,8 @@ used_by: []
 
 $$
 \begin{bmatrix}
-2{,}600 \text{（面积 ft}^2\text{）}\\\\
-＄300{,}000 \text{（价格美元）}
+\textcolor{red}{2{,}600 \text{（面积 ft}^2\text{）}}\\\\
+\textcolor{green}{＄300{,}000 \text{（价格美元）}}
 \end{bmatrix}
 $$
 
@@ -52,11 +52,11 @@ $$
 
 $$
 \begin{bmatrix}
-{2{,}600  \text{ft}^2}\\\\
-＄300{,}000
+\textcolor{red}{2{,}600  \text{ft}^2}\\\\
+\textcolor{green}{＄300{,}000}
 \end{bmatrix} \neq \begin{bmatrix}
-300{,}000  \text{ft}^2\\\\
-＄2{,}600
+\textcolor{red}{300{,}000  \text{ft}^2}\\\\
+\textcolor{green}{＄2{,}600}
 \end{bmatrix}
 $$
 

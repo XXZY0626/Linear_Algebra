@@ -16,7 +16,7 @@ Keeps a single in-place source that still opens in Obsidian:
   - currency ``\\$123`` inside math → fullwidth ``＄123`` (raw ``$`` re-opens GFM math)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
-  - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
+  - keep ``\\textcolor{c}{...}`` / ``\\color`` (GitHub MathJax loads color; do not strip)
   - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a, b$`` to avoid half-rendered spans
   - strip spaces next to ``$`` / ``$$`` delimiters (GFM: no space after open / before close)
   - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes /顿号/分号 before ``$``
@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 # Bump when shipping a verified adapter release (see README「修改历史」).
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 
 # Fenced code / stl / html-embed: leave untouched
 FENCE_RE = re.compile(r"(^```[^\n]*\n.*?\n```[ \t]*\r?\n?)", re.MULTILINE | re.DOTALL)
@@ -252,6 +252,35 @@ def neutralize_relation_ops(s: str) -> str:
     return s
 
 
+def _mark_tex_row_breaks(s: str) -> str:
+    """Mark matrix row breaks with ``\\0ROW\\0`` (shared by display + inline fixers).
+
+    Careful with ``\\\\1`` (already four file backslashes before a digit): a naive
+    ``(\\+)(?![\\w@])`` backtracks and leaves a stray ``\\`` → ``\\\\\\\\\\1``.
+    Digits are not TeX control words — consume the whole run. For ``\\\\\\frac``,
+    keep the final ``\\`` for the command.
+    """
+    s = re.sub(r"[ \t]*\\cr[ \t]*", "\0ROW\0", s)
+    # Repair eaten single-backslash mistakes: `2 \ 1`
+    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", "\0ROW\0", s)
+    # Lone backslash before newline → row break
+    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\0ROW\0", s)
+
+    def slash_run(m: re.Match[str]) -> str:
+        n = len(m.group(1))
+        if n < 2:
+            return m.group(0)
+        after = m.string[m.end() : m.end() + 1]
+        if after.isalpha() or after == "@":
+            # ``\\\frac`` → row break + ``\frac``; bare ``\\frac`` leave alone
+            if n >= 3:
+                return "\0ROW\0\\"
+            return m.group(0)
+        return "\0ROW\0"
+
+    return re.sub(r"[ \t]*(\\+)[ \t]*", slash_run, s)
+
+
 def _fix_matrix_row_breaks(env_body: str) -> str:
     """Repair matrix rows for GitHub: ``\\\\\\\\`` at EOL (never mid-line).
 
@@ -259,24 +288,8 @@ def _fix_matrix_row_breaks(env_body: str) -> str:
     two backslashes leaves MathJax with no row break → horizontal ``[ 3 -2 ]``.
     Write four backslashes at EOL so MathJax still sees ``\\\\``. Mid-line
     ``\\cr`` is unreliable on github.com — do not use it.
-
-    Careful: ``\\frac`` after a row break looks like three backslashes + ``frac``.
-    Never swallow the command's leading ``\\``.
     """
-    s = env_body
-    # Normalize prior adapter output: \cr → \\
-    s = re.sub(r"[ \t]*\\cr[ \t]*", "\0ROW\0", s)
-    # Repair eaten single-backslash mistakes: `2 \ 1`
-    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", "\0ROW\0", s)
-    # Lone backslash before newline → row break
-    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\0ROW\0", s)
-    # Real row breaks: 2+ backslashes NOT starting a TeX control word.
-    # Greedy ``\\+`` backs down so ``\\\frac`` keeps the ``\frac`` slash.
-    s = re.sub(
-        r"[ \t]*(\\+)[ \t]*(?![\w@])",
-        lambda m: "\0ROW\0" if len(m.group(1)) >= 2 else m.group(0),
-        s,
-    )
+    s = _mark_tex_row_breaks(env_body)
     if "\0ROW\0" not in s:
         return s if s.startswith("\n") else f"\n{s.strip()}\n"
     parts = [p.strip() for p in s.split("\0ROW\0") if p.strip()]
@@ -288,15 +301,7 @@ def _fix_matrix_row_breaks(env_body: str) -> str:
 
 def _fix_matrix_row_breaks_inline(env_body: str) -> str:
     """Same row-break repair as display, but keep one physical line for mid-prose ``$...$``."""
-    s = env_body
-    s = re.sub(r"[ \t]*\\cr[ \t]*", "\0ROW\0", s)
-    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", "\0ROW\0", s)
-    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\0ROW\0", s)
-    s = re.sub(
-        r"[ \t]*(\\+)[ \t]*(?![\w@])",
-        lambda m: "\0ROW\0" if len(m.group(1)) >= 2 else m.group(0),
-        s,
-    )
+    s = _mark_tex_row_breaks(env_body)
     if "\0ROW\0" not in s:
         return s.strip()
     parts = [p.strip() for p in s.split("\0ROW\0") if p.strip()]
@@ -332,55 +337,6 @@ def _inline_matrix_needs_row_fix(body: str) -> bool:
     )
 
 
-def _consume_brace_group(s: str, start: int) -> tuple[str, int] | None:
-    """If s[start] is ``{``, return (inner, index_after_closing); else None."""
-    if start >= len(s) or s[start] != "{":
-        return None
-    depth = 0
-    i = start
-    while i < len(s):
-        ch = s[i]
-        if ch == "\\" and i + 1 < len(s):
-            i += 2
-            continue
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return s[start + 1 : i], i + 1
-        i += 1
-    return None
-
-
-def strip_textcolor(s: str) -> str:
-    """Replace ``\\textcolor{color}{body}`` with ``body`` (nested braces OK)."""
-    out: list[str] = []
-    i = 0
-    marker = "\\textcolor"
-    while i < len(s):
-        if s.startswith(marker, i):
-            j = i + len(marker)
-            color = _consume_brace_group(s, j)
-            if color is None:
-                out.append(s[i])
-                i += 1
-                continue
-            _color_inner, after_color = color
-            body = _consume_brace_group(s, after_color)
-            if body is None:
-                out.append(s[i])
-                i += 1
-                continue
-            body_inner, after_body = body
-            out.append(body_inner)
-            i = after_body
-            continue
-        out.append(s[i])
-        i += 1
-    return "".join(out)
-
-
 def normalize_hat_macros(s: str) -> str:
     """Map ı/ȷ hats to GitHub-safe ``\\hat{\\mathrm{i|j}}``."""
     s = BROKEN_J_HAT_RE.sub(r"\\hat{\\mathrm{j}}", s)
@@ -413,10 +369,12 @@ def join_adjacent_inline_dunhao(text: str) -> str:
 
 
 def normalize_math_body(body: str) -> str:
-    """Normalize TeX inside a display-math body for GitHub MathJax."""
+    """Normalize TeX inside a display-math body for GitHub MathJax.
+
+    Keeps ``\\textcolor`` / ``\\color`` (GitHub MathJax color extension).
+    """
     s = body.strip("\n")
     s = normalize_hat_macros(s)
-    s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
     s = neutralize_currency_dollars(s)
     s = neutralize_relation_ops(s)
@@ -462,7 +420,7 @@ INLINE_MATRIX_RE = re.compile(
 
 
 def adapt_inline_math(text: str) -> str:
-    """Normalize TeX inside single-line ``$...$`` (hats / spacing / textcolor)."""
+    """Normalize TeX inside single-line ``$...$`` (hats / spacing; keep textcolor)."""
 
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
@@ -471,7 +429,7 @@ def adapt_inline_math(text: str) -> str:
                 neutralize_relation_ops(
                     neutralize_currency_dollars(
                         neutralize_eaten_spacing(
-                            normalize_hat_macros(strip_textcolor(body))
+                            normalize_hat_macros(body)
                         )
                     )
                 )
@@ -652,14 +610,14 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = join_adjacent_inline_dunhao(text)
     text = trim_math_delimiter_padding(text)
     text = ensure_blank_lines_around_display_math(text)
-    # Catch any remaining hat / spacing / textcolor outside recognized math spans
+    # Catch any remaining hat / spacing outside recognized math spans
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
     text = neutralize_currency_dollars(text)
     # Do NOT run neutralize_relation_ops on whole doc — would mangle HTML/blockquotes.
     text = neutralize_eaten_braces(text)
     text = to_unicode_subscripts(text)
-    text = strip_textcolor(text)
+    # Keep \\textcolor (do not strip)
     # Newly created $...$ from brace extraction need the same inline hygiene
     text = adapt_inline_math(text)
     text = extract_fullwidth_braces_from_inline_math(text)
@@ -828,6 +786,26 @@ def self_test() -> None:
     )
     assert whole.strip().startswith("$$"), whole
     assert re.search(r"3\s*\\\\\\\\\n\s*-2", whole), whole
+
+    # Keep \\textcolor (GitHub MathJax supports color; do not strip)
+    colored = adapt_markdown(
+        "$$\\begin{bmatrix} \\textcolor{red}{2} \\\\\\\\ "
+        "\\textcolor{green}{3} \\end{bmatrix}$$\n",
+        dummy,
+    )
+    assert r"\textcolor{red}{2}" in colored, colored
+    assert r"\textcolor{green}{3}" in colored, colored
+
+    # Idempotent: already four file backslashes before a digit must stay four
+    # (old regex backtracked into ``\\\\\1`` = five)
+    already = adapt_markdown(
+        "「eg.列向量 $\\begin{bmatrix}2\\\\\\\\1\\end{bmatrix}$ 」：\n",
+        dummy,
+    )
+    assert re.search(r"2\\\\\\\\1", already), already
+    assert not re.search(r"2\\\\\\\\\\1", already), already
+    already2 = adapt_markdown(already, dummy)
+    assert re.search(r"2\\\\\\\\1", already2), already2
 
     print(f"self-test OK (adapt_md {VERSION})")
 
