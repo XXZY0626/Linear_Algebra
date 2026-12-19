@@ -143,7 +143,7 @@ $$
 \begin{bmatrix} 1 \cr 2 \end{bmatrix}+\begin{bmatrix} 3 \cr -1 \end{bmatrix}
 $$
 
- 可以想成「先走 $a$ 再走 $b$」——靠箭头尖接尾讲清楚；具体和等于 
+ 可以想成「先走 $a$ 再走 $b$ 」——靠箭头尖接尾讲清楚；具体和等于 
 
 $$
 \begin{bmatrix} 4 \cr 1 \end{bmatrix}

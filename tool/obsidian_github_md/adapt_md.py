@@ -12,6 +12,8 @@ Keeps a single in-place source that still opens in Obsidian:
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
   - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
   - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a,\\ b$`` to avoid half-rendered spans
+  - strip spaces next to ``$`` / ``$$`` delimiters (GFM: no space after open / before close)
+  - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes before ``$``
 
 Usage (from repo root)::
 
@@ -117,12 +119,75 @@ def neutralize_eaten_spacing(s: str) -> str:
 
 
 def neutralize_eaten_braces(s: str) -> str:
-    """Rewrite ``\\{`` / ``\\}`` → ``\\lbrace`` / ``\\rbrace`` (CommonMark eats bare braces)."""
-    s = s.replace(r"\{", r"\lbrace ")
-    s = s.replace(r"\}", r"\rbrace ")
-    s = re.sub(r"\\lbrace\s+", r"\\lbrace ", s)
-    s = re.sub(r"\\rbrace\s+", r"\\rbrace ", s)
+    """Rewrite ``\\{`` / ``\\}`` → ``\\lbrace`` / ``\\rbrace`` (CommonMark eats bare braces).
+
+    Do **not** leave a trailing space before a closing ``$`` (GFM forbids
+    ``$...\\rbrace $``). Insert a single space after ``\\lbrace`` only when the
+    next char is not whitespace/end.
+    """
+    s = s.replace(r"\{", r"\lbrace")
+    s = s.replace(r"\}", r"\rbrace")
+    # \lbraceX → \lbrace X (readable); \lbrace already spaced stays
+    s = re.sub(r"\\lbrace(?=\S)", r"\\lbrace ", s)
+    # collapse accidental double spaces after brace macros
+    s = re.sub(r"\\lbrace[ \t]+", r"\\lbrace ", s)
+    s = re.sub(r"[ \t]+\\rbrace", r"\\rbrace", s)
     return s
+
+
+def trim_math_delimiter_padding(text: str) -> str:
+    """GFM/pandoc: opening ``$`` must not be followed by space; closing must not
+    be preceded by space. Also trim inside ``$$`` bodies' first/last line edges.
+    """
+
+    def inline_repl(m: re.Match[str]) -> str:
+        body = m.group(1).strip()
+        if not body:
+            return m.group(0)
+        return f"${body}$"
+
+    text = INLINE_MATH_LINE_RE.sub(inline_repl, text)
+
+    def display_repl(m: re.Match[str]) -> str:
+        body = m.group(1).strip("\n")
+        # keep internal newlines; strip only edge blank lines / edge spaces on first/last
+        lines = body.split("\n")
+        while lines and lines[0].strip() == "":
+            lines.pop(0)
+        while lines and lines[-1].strip() == "":
+            lines.pop()
+        if not lines:
+            return m.group(0)
+        lines[0] = lines[0].lstrip()
+        lines[-1] = lines[-1].rstrip()
+        return "$$\n" + "\n".join(lines) + "\n$$"
+
+    return DISPLAY_MATH_RE.sub(display_repl, text)
+
+
+# 「$x$ 乘 $\vec{v}_1$」→「$x\vec{v}_1$」(one span; avoids failed single-letter $x$)
+# Second span may include subscripts: \vec{v}_1 / \vec{v}_{12}
+SCALAR_TIMES_VEC_RE = re.compile(
+    r"(?<!\$)\$(?!\$)([A-Za-z])\$(?!\$)"
+    r"\s*乘\s*"
+    r"(?<!\$)\$(?!\$)(\\vec\{[^}]+\}(?:_(?:\{[^}]+\}|[A-Za-z0-9]+))?)\$(?!\$)"
+)
+
+
+def rewrite_scalar_times_vec(text: str) -> str:
+    return SCALAR_TIMES_VEC_RE.sub(r"$\1\2$", text)
+
+
+# CJK opening quotes/brackets glued to `$` break GFM math (markup#1742)
+CJK_OPEN_BEFORE_DOLLAR_RE = re.compile(r"([「『（【《])(\$(?!\$))")
+# closing `$` glued to CJK close quote — less common but tidy
+DOLLAR_BEFORE_CJK_CLOSE_RE = re.compile(r"(\$(?!\$))([」』）】》])")
+
+
+def pad_cjk_before_inline_math(text: str) -> str:
+    text = CJK_OPEN_BEFORE_DOLLAR_RE.sub(r"\1 \2", text)
+    text = DOLLAR_BEFORE_CJK_CLOSE_RE.sub(r"\1 \2", text)
+    return text
 
 
 def _fix_matrix_row_breaks(env_body: str) -> str:
@@ -283,8 +348,8 @@ def adapt_inline_math(text: str) -> str:
             neutralize_eaten_spacing(
                 normalize_hat_macros(strip_textcolor(body))
             )
-        )
-        if fixed == body:
+        ).strip()
+        if not fixed:
             return m.group(0)
         return f"${fixed}$"
 
@@ -354,16 +419,21 @@ def restore_fences(text: str, chunks: list[str]) -> str:
 def adapt_markdown(text: str, md_path: Path) -> str:
     text, fences = protect_fences(text)
     text = convert_wikilinks(text, md_path)
+    text = rewrite_scalar_times_vec(text)
+    text = pad_cjk_before_inline_math(text)
     text = promote_inline_matrices(text)
     text = adapt_display_math(text)
     text = adapt_inline_math(text)
     text = join_adjacent_inline_dunhao(text)
+    text = trim_math_delimiter_padding(text)
     text = ensure_blank_lines_around_display_math(text)
     # Catch any remaining hat / spacing / textcolor outside recognized math spans
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
     text = neutralize_eaten_braces(text)
     text = strip_textcolor(text)
+    # braces may reintroduce padding; trim again
+    text = trim_math_delimiter_padding(text)
     text = restore_fences(text, fences)
     # Normalize EOF newline
     if text and not text.endswith("\n"):
@@ -401,13 +471,32 @@ def self_test() -> None:
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
 
-    # \{ \} eaten by CommonMark
+    # \{ \} eaten by CommonMark — no space before closing $
     braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)
     assert r"\lbrace" in braces and r"\rbrace" in braces, braces
     assert r"\{" not in braces, braces
+    assert r"\rbrace $" not in braces and "$\\lbrace" not in braces.replace(
+        r"$\lbrace ", ""
+    ), braces
+    assert re.search(r"\$\\lbrace.+\\rbrace\$", braces), braces
+
+    # trailing space inside $...$ must be stripped
+    pad = adapt_markdown("$\\mathrm{span}\\lbrace v,w\\rbrace $\n", dummy)
+    assert r"\rbrace$" in pad.replace(" ", "") or r"\rbrace$" in pad, pad
+    assert not re.search(r"\\rbrace\s+\$", pad), pad
+
+    # $x$ 乘 $\vec{v}_1$ → $x\vec{v}_1$
+    times = adapt_markdown(
+        "配方变成「$x$ 乘 $\\vec{v}_1$、$y$ 乘 $\\vec{v}_2$」\n",
+        dummy,
+    )
+    assert r"$x\vec{v}_1$" in times, times
+    assert r"$y\vec{v}_2$" in times, times
+    assert "乘 $" not in times, times
+    # space after 「 before $
+    assert "「 $" in times or "「\n$" in times or "「 $x" in times, times
 
     print("self-test OK")
-
 
 def process_file(path: Path, *, check_only: bool) -> bool:
     """Return True if file would change / did change."""
