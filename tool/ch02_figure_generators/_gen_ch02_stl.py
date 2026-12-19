@@ -1,4 +1,8 @@
-"""Generate compact ASCII STL meshes for Ch2 span figure (GitHub ```stl fences)."""
+"""Generate compact ASCII STL meshes for Ch2 span figure (assets only).
+
+Writes ``assets/figures/3b1b_ch02_span_3d_u_{in,out}_plane.stl``.
+Chapter notes link to these files; do not paste STL into Markdown fences.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -132,31 +136,7 @@ def build(u: np.ndarray, name: str, filename: str) -> Path:
 p_in = build(U_IN, "span_u_in_plane", "3b1b_ch02_span_3d_u_in_plane.stl")
 p_out = build(U_OUT, "span_u_out_plane", "3b1b_ch02_span_3d_u_out_plane.stl")
 
-
-def sync_md_stl_fences(md_path: Path, replacements: list[tuple[str, str]]) -> None:
-    """Replace ```stl ... endsolid NAME ``` blocks in the chapter note."""
-    import re
-
-    text = md_path.read_text(encoding="utf-8")
-    for solid_name, stl_body in replacements:
-        pattern = rf"```stl\nsolid {re.escape(solid_name)}\n.*?endsolid {re.escape(solid_name)}\n```"
-        fence = f"```stl\n{stl_body.strip()}\n```"
-        new_text, n = re.subn(pattern, fence, text, count=1, flags=re.DOTALL)
-        if n != 1:
-            raise RuntimeError(f"md 中未唯一匹配 stl 块: {solid_name} (matches={n})")
-        text = new_text
-    md_path.write_text(text, encoding="utf-8")
-    print("synced", md_path, "bytes", md_path.stat().st_size)
-
-
-md = HERE / "Linear_Combinations_Span_Bases.md"
-if md.exists():
-    sync_md_stl_fences(
-        md,
-        [
-            ("span_u_in_plane", p_in.read_text(encoding="utf-8")),
-            ("span_u_out_plane", p_out.read_text(encoding="utf-8")),
-        ],
-    )
-else:
-    print("skip md sync: missing", md)
+# Do NOT sync ASCII STL into the chapter .md (was ~2×1100 lines and ruined reading /
+# GitHub blob UX). Notes link to these asset files instead; GH opens its 3D viewer
+# on the .stl blob page.
+print("assets only (no md fence sync):", p_in.name, p_out.name)

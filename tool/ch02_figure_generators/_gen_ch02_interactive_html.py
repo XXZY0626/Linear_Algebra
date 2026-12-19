@@ -97,8 +97,12 @@ CSS = """
   h1 { font-size: 1.1rem; margin: 0 0 8px; }
   .hint { color: #555; font-size: 0.9rem; margin-bottom: 10px; line-height: 1.45; }
   .sliders { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
-  label { font-size: 0.95rem; }
+  label.param { font-size: 0.95rem; display: inline-flex; align-items: center; gap: 4px; }
   input[type=range] { width: 170px; vertical-align: middle; }
+  input[type=number] {
+    width: 4.4em; margin: 0 2px; padding: 2px 4px; font: inherit;
+    vertical-align: middle; border: 1px solid #ccc; border-radius: 4px; background: #fff;
+  }
   #plot { width: 100%; height: 520px; background: white; border: 1px solid #ddd; border-radius: 8px; }
   code { background: #eee; padding: 1px 4px; border-radius: 3px; }
   .eq { font-family: ui-monospace, Consolas, monospace; color: #0b5; font-weight: 600; }
@@ -110,6 +114,33 @@ function add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
 function scale(s,a){ return [s*a[0], s*a[1], s*a[2]]; }
 function sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
 function almostZero(s){ return Math.abs(s) < 1e-6; }
+function fmt2(x){ return (Math.round(Number(x) * 100) / 100).toFixed(2); }
+function clamp(x, lo, hi){ return Math.min(hi, Math.max(lo, x)); }
+/** Bind range#id <-> number#idVal; number accepts exact values (e.g. 0). */
+function bindParam(id, onChange){
+  const range = document.getElementById(id);
+  const num = document.getElementById(id + 'Val');
+  if (!range || !num) return;
+  const lo = +range.min, hi = +range.max;
+  function syncNumFromRange(){ num.value = fmt2(range.value); }
+  function applyNumber(){
+    let v = parseFloat(String(num.value).trim());
+    if (!Number.isFinite(v)) { syncNumFromRange(); return; }
+    v = clamp(v, lo, hi);
+    const prevStep = range.step;
+    range.step = 'any';
+    range.value = String(v);
+    range.step = prevStep;
+    num.value = fmt2(v);
+    if (onChange) onChange();
+  }
+  range.addEventListener('input', function(){ syncNumFromRange(); if (onChange) onChange(); });
+  num.addEventListener('change', applyNumber);
+  num.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); applyNumber(); num.blur(); }
+  });
+  syncNumFromRange();
+}
 function lineTrace(p0, p1, color, width, name, dash, showlegend){
   return {
     type:'scatter3d', mode:'lines',
@@ -189,13 +220,13 @@ def html_plane(script_src: str) -> str:
   <h1>两向量张成平面 · 平行四边形看线性组合</h1>
   <p class="hint">
     蓝/橙粗箭头是基向量 <code>v</code>、<code>w</code>。
-    调 <code>a</code>/<code>b</code> 时：沿蓝方向走出 <code>a v</code>，沿橙方向走出 <code>b w</code>，
+    调 <code>a</code>/<code>b</code>（拖滑条或在左侧框输入精确值，如 <code>0</code>，回车）时：沿蓝方向走出 <code>a v</code>，沿橙方向走出 <code>b w</code>，
     虚线补成<strong>平行四边形</strong>，绿色合箭头 = <span class="eq" id="eqText">a v + b w</span>。
     拖画布旋转；滚轮缩放。
   </p>
   <div class="sliders">
-    <label>a = <span id="aVal">1.25</span> <input id="a" type="range" min="-1.5" max="1.5" step="0.05" value="1.25"/></label>
-    <label>b = <span id="bVal">0.85</span> <input id="b" type="range" min="-1.5" max="1.5" step="0.05" value="0.85"/></label>
+    <label class="param">a = <input id="aVal" type="number" min="-1.5" max="1.5" step="0.01" value="1.25" title="输入精确值后回车"/> <input id="a" type="range" min="-1.5" max="1.5" step="0.05" value="1.25"/></label>
+    <label class="param">b = <input id="bVal" type="number" min="-1.5" max="1.5" step="0.01" value="0.85" title="输入精确值后回车"/> <input id="b" type="range" min="-1.5" max="1.5" step="0.05" value="0.85"/></label>
   </div>
   <div id="plot"></div>
 <script>
@@ -250,10 +281,8 @@ function traces(a,b){{
 function redraw(){{
   const a = +document.getElementById('a').value;
   const b = +document.getElementById('b').value;
-  document.getElementById('aVal').textContent = a.toFixed(2);
-  document.getElementById('bVal').textContent = b.toFixed(2);
   document.getElementById('eqText').textContent =
-    '(' + a.toFixed(2) + ') v + (' + b.toFixed(2) + ') w';
+    '(' + fmt2(a) + ') v + (' + fmt2(b) + ') w';
   if (typeof Plotly === 'undefined') {{
     showErr('Plotly 未加载：请确认 assets/figures/vendor/plotly-*.min.js 存在，并启用 HTML Embed 1.0.3+（loopback http，勿整包塞进 srcdoc）。');
     return;
@@ -264,8 +293,7 @@ function redraw(){{
     showErr('Plotly.react 失败：' + (err && err.message ? err.message : String(err)));
   }}
 }}
-document.getElementById('a').addEventListener('input', redraw);
-document.getElementById('b').addEventListener('input', redraw);
+['a','b'].forEach(function(id){{ bindParam(id, redraw); }});
 function boot(){{
   redraw();
   requestAnimationFrame(function(){{
@@ -295,14 +323,14 @@ def html_sweep(script_src: str) -> str:
   <h1>第三向量 · 平面内平行四边形 + 离开平面的 c u</h1>
   <p class="hint">
     绿半透明是 <code>span{{v,w}}</code>。先在平面内用 <code>a</code>/<code>b</code> 拼平行四边形得到平面上的点，
-    再沿红色 <code>u</code>（出平面）走 <code>c u</code>。
+    再沿红色 <code>u</code>（出平面）走 <code>c u</code>（拖滑条或左侧框输入精确值，如 <code>0</code>，回车）。
     <code>c≈0</code> 时终点在平面上；|<code>c</code>| 增大则离开——三标量可扫满空间。
     合向量：<span class="eq" id="eqText">a v + b w + c u</span>
   </p>
   <div class="sliders">
-    <label>a = <span id="aVal">0.40</span> <input id="a" type="range" min="-1.2" max="1.2" step="0.05" value="0.4"/></label>
-    <label>b = <span id="bVal">0.30</span> <input id="b" type="range" min="-1.2" max="1.2" step="0.05" value="0.3"/></label>
-    <label>c = <span id="cVal">0.00</span> <input id="c" type="range" min="-1.2" max="1.2" step="0.05" value="0.0"/></label>
+    <label class="param">a = <input id="aVal" type="number" min="-1.2" max="1.2" step="0.01" value="0.4" title="输入精确值后回车"/> <input id="a" type="range" min="-1.2" max="1.2" step="0.05" value="0.4"/></label>
+    <label class="param">b = <input id="bVal" type="number" min="-1.2" max="1.2" step="0.01" value="0.3" title="输入精确值后回车"/> <input id="b" type="range" min="-1.2" max="1.2" step="0.05" value="0.3"/></label>
+    <label class="param">c = <input id="cVal" type="number" min="-1.2" max="1.2" step="0.01" value="0.0" title="输入精确值后回车"/> <input id="c" type="range" min="-1.2" max="1.2" step="0.05" value="0.0"/></label>
   </div>
   <div id="plot"></div>
 <script>
@@ -366,11 +394,8 @@ function redraw(){{
   const a = +document.getElementById('a').value;
   const b = +document.getElementById('b').value;
   const c = +document.getElementById('c').value;
-  document.getElementById('aVal').textContent = a.toFixed(2);
-  document.getElementById('bVal').textContent = b.toFixed(2);
-  document.getElementById('cVal').textContent = c.toFixed(2);
   document.getElementById('eqText').textContent =
-    '(' + a.toFixed(2) + ') v + (' + b.toFixed(2) + ') w + (' + c.toFixed(2) + ') u';
+    '(' + fmt2(a) + ') v + (' + fmt2(b) + ') w + (' + fmt2(c) + ') u';
   if (typeof Plotly === 'undefined') {{
     showErr('Plotly 未加载：请确认 assets/figures/vendor/plotly-*.min.js 存在，并启用 HTML Embed 1.0.3+（loopback http，勿整包塞进 srcdoc）。');
     return;
@@ -381,7 +406,7 @@ function redraw(){{
     showErr('Plotly.react 失败：' + (err && err.message ? err.message : String(err)));
   }}
 }}
-['a','b','c'].forEach(id => document.getElementById(id).addEventListener('input', redraw));
+['a','b','c'].forEach(function(id){{ bindParam(id, redraw); }});
 function boot(){{
   redraw();
   requestAnimationFrame(function(){{
