@@ -9,7 +9,8 @@ Keeps a single in-place source that still opens in Obsidian:
     file (CommonMark eats one ``\\\\`` level; MathJax must still see ``\\\\``)
   - digit subscripts ``_{1}`` / ``_1`` → Unicode ``₁`` (GFM emphasis would otherwise
     break ``$\\vec{v}_{1}$`` into a raw leak)
-  - set braces ``\\{`` / ``\\lbrace`` → fullwidth ``｛｝`` (GFM-safe, no backslash)
+  - set braces ``\\{`` / ``\\lbrace`` → fullwidth ``｛｝``, then **move braces outside**
+    inline ``$...$`` (``$｛a,b｝$`` → ``｛$a$, $b$｝``; GFM often raw-leaks braces-inside-math)
   - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
     (else GitHub shows literal commas between scalar and vector)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
@@ -407,6 +408,89 @@ def adapt_inline_math(text: str) -> str:
     return INLINE_MATH_LINE_RE.sub(repl, text)
 
 
+def _split_top_level_commas(s: str) -> list[str]:
+    """Split on commas not inside ``{...}`` / ``｛...｝``."""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth_ascii = 0
+    depth_fw = 0
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s):
+            buf.append(ch)
+            buf.append(s[i + 1])
+            i += 2
+            continue
+        if ch == "{":
+            depth_ascii += 1
+            buf.append(ch)
+        elif ch == "}":
+            depth_ascii = max(0, depth_ascii - 1)
+            buf.append(ch)
+        elif ch == "｛":
+            depth_fw += 1
+            buf.append(ch)
+        elif ch == "｝":
+            depth_fw = max(0, depth_fw - 1)
+            buf.append(ch)
+        elif ch == "," and depth_ascii == 0 and depth_fw == 0:
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def _format_fw_set_outside_math(inner: str) -> str:
+    parts = [p for p in _split_top_level_commas(inner) if p]
+    if not parts:
+        return "｛｝"
+    if len(parts) == 1:
+        return f"｛${parts[0]}$｝"
+    return "｛" + ", ".join(f"${p}$" for p in parts) + "｝"
+
+
+def extract_fullwidth_braces_from_inline_math(text: str) -> str:
+    """Move fullwidth set braces out of inline ``$...$``.
+
+    GFM/MathJax often raw-leaks ``$｛\\\\vec{v}₁,\\\\vec{v}₂｝$`` as a whole.
+    Safe forms::
+
+        $｛a,b｝$           → ｛$a$, $b$｝
+        $\\mathrm{span}｛v,w｝$ → $\\mathrm{span}$｛$v$, $w$｝
+    """
+
+    def repl(m: re.Match[str]) -> str:
+        body = m.group(1)
+        # Entire span is a set: $｛...｝$
+        if body.startswith("｛") and body.endswith("｝") and body.count("｛") == 1:
+            return _format_fw_set_outside_math(body[1:-1])
+
+        # Embedded sets: prefix｛inner｝suffix (possibly multiple)
+        if "｛" not in body:
+            return m.group(0)
+
+        out: list[str] = []
+        last = 0
+        for bm in re.finditer(r"｛([^｛｝]*)｝", body):
+            before = body[last : bm.start()]
+            if before:
+                out.append(f"${before}$")
+            out.append(_format_fw_set_outside_math(bm.group(1)))
+            last = bm.end()
+        after = body[last:]
+        if after:
+            out.append(f"${after}$")
+        return "".join(out) if out else m.group(0)
+
+    return INLINE_MATH_LINE_RE.sub(repl, text)
+
+
 def promote_inline_matrices(text: str) -> str:
     """GitHub Markdown eats ``\\`` inside single-dollar math → promote those
     one-line inline matrices to display ``$$`` blocks (safe for Obsidian too).
@@ -475,6 +559,8 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = promote_inline_matrices(text)
     text = adapt_display_math(text)
     text = adapt_inline_math(text)
+    # After braces→fullwidth inside math, pull ｛｝ outside $...$
+    text = extract_fullwidth_braces_from_inline_math(text)
     text = join_adjacent_inline_dunhao(text)
     text = trim_math_delimiter_padding(text)
     text = ensure_blank_lines_around_display_math(text)
@@ -484,6 +570,9 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = neutralize_eaten_braces(text)
     text = to_unicode_subscripts(text)
     text = strip_textcolor(text)
+    # Newly created $...$ from brace extraction need the same inline hygiene
+    text = adapt_inline_math(text)
+    text = extract_fullwidth_braces_from_inline_math(text)
     # braces may reintroduce padding; trim again
     text = trim_math_delimiter_padding(text)
     text = restore_fences(text, fences)
@@ -534,17 +623,27 @@ def self_test() -> None:
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
 
-    # \{ \} / _1 → fullwidth braces + Unicode subscripts (no raw leak on GFM)
+    # \{ \} / _1 → fullwidth braces OUTSIDE $ + Unicode subscripts
     braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)
     assert "｛" in braces and "｝" in braces, braces
     assert "₁" in braces and "₂" in braces, braces
     assert r"\{" not in braces and r"\lbrace" not in braces, braces
-    assert re.search(r"\$｛\\vec\{v\}₁,\\vec\{v\}₂｝\$", braces), braces
+    assert "$｛" not in braces, braces  # braces must not stay inside one $...$
+    assert re.search(
+        r"｛\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$｝", braces
+    ), braces
 
-    # trailing space inside $...$ must be stripped
+    # \lbrace form + trailing space → outside math, trimmed
     pad = adapt_markdown("$\\mathrm{span}\\lbrace v,w\\rbrace $\n", dummy)
-    assert "｝$" in pad, pad
-    assert not re.search(r"｝\s+\$", pad), pad
+    assert r"\mathrm{span}" in pad, pad
+    assert re.search(r"\$\\mathrm\{span\}\$｛\$v\$,\s*\$w\$｝", pad), pad
+    assert not re.search(r"\$｛[^$]*｝\$", pad), pad
+
+    # already-fullwidth inside $ still extracted
+    fw = adapt_markdown("$｛\\vec{v}₁,\\vec{v}₂｝$\n", dummy)
+    assert re.search(
+        r"｛\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$｝", fw
+    ), fw
 
     # $x$ 乘 $\vec{v}_1$ → merged; Unicode subscripts;顿号 spans joined
     times = adapt_markdown(

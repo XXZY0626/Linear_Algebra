@@ -12,7 +12,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Mid-line / EOL matrix `\\` eaten by CommonMark | Inside matrix envs → each row on its own line with **four** backslashes at EOL in the file (CM eats one level; MathJax must still see `\\`; mid-line `\cr` ignored) |
 | Eaten matrix breaks (`2 \ 1`) | Restore then put four-backslash EOL breaks |
 | `\,` `\;` `\!` `\:` (thin/med/neg space) | **Removed** — CommonMark turns `\,` into a literal comma (`3,\hat{i}`); juxtaposition/`\ ` is GH-safer |
-| `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`（GFM-safe；named macros still often raw-leak inline） |
+| `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`，再把花括号挪到行内 `$` **外**（`$｛a,b｝$` → `｛$a$, $b$｝`；`$\\mathrm{span}｛v,w｝$` → `$\\mathrm{span}$｛$v$, $w$｝`） |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
 | `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |
@@ -66,3 +66,4 @@ can render as a horizontal `[ 3 - 2 ]`. This adapter writes **four** backslashes
 - `html-embed` fences are **not** rewritten and **do not** execute on github.com blob preview — dual-track: PNG (+ optional `stl`) for GitHub, embed for Obsidian.
 - Inline math containing raw `<` (e.g. `$c<0$`) can still confuse GitHub HTML; prefer `$c < 0$`.
 - Very large fenced `stl` blocks are unchanged (by design).
+- Nested fullwidth sets / braces mixed with ASCII `\{` inside one span are rare; re-run `--self-test` after rule changes. Display `$$` sets with fullwidth braces are left as-is (usually fine on GH).
