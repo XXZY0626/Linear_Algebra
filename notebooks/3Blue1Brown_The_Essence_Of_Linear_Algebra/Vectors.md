@@ -4,7 +4,8 @@ layer: "1_Theoretical_Basics"
 tags: [线性代数, 3Blue1Brown, 向量]
 status: 草稿
 up: []
-down: []
+down:
+  - "[Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)"
 related: []
 used_by: []
 ---
@@ -43,7 +44,7 @@ used_by: []
 $$
 \begin{bmatrix}
 2{,}600 \text{（面积 ft}^2\text{）}\\\\
-\$300{,}000 \text{（价格美元）}
+＄300{,}000 \text{（价格美元）}
 \end{bmatrix}
 $$
 
@@ -52,10 +53,10 @@ $$
 $$
 \begin{bmatrix}
 2{,}600  \text{ft}^2\\\\
-\$300{,}000
+＄300{,}000
 \end{bmatrix} \neq \begin{bmatrix}
 300{,}000  \text{ft}^2\\\\
-\$2{,}600
+＄2{,}600
 \end{bmatrix}
 $$
 

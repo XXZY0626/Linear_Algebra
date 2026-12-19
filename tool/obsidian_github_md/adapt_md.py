@@ -13,6 +13,7 @@ Keeps a single in-place source that still opens in Obsidian:
     inline ``$...$`` with spaces (``$｛a,b｝$`` → ``｛ $a$, $b$ ｝``; glued ``｛$`` breaks GFM)
   - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
     (else GitHub shows literal commas between scalar and vector)
+  - currency ``\\$123`` inside math → fullwidth ``＄123`` (raw ``$`` re-opens GFM math)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
   - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
@@ -128,6 +129,11 @@ def neutralize_eaten_spacing(s: str) -> str:
     # TeX control-space ``\ `` → normal space. Do NOT touch ``\\ `` (matrix row break).
     s = re.sub(r"(?<!\\)\\ ", " ", s)
     return s
+
+
+def neutralize_currency_dollars(s: str) -> str:
+    """``\\$300`` → ``＄300`` so GFM does not treat the dollar as a math delimiter."""
+    return re.sub(r"\\\$(?=\d)", "＄", s)
 
 
 def neutralize_eaten_braces(s: str) -> str:
@@ -349,6 +355,7 @@ def normalize_math_body(body: str) -> str:
     s = normalize_hat_macros(s)
     s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
+    s = neutralize_currency_dollars(s)
     s = neutralize_eaten_braces(s)
     s = to_unicode_subscripts(s)
 
@@ -397,8 +404,10 @@ def adapt_inline_math(text: str) -> str:
         body = m.group(1)
         fixed = to_unicode_subscripts(
             neutralize_eaten_braces(
-                neutralize_eaten_spacing(
-                    normalize_hat_macros(strip_textcolor(body))
+                neutralize_currency_dollars(
+                    neutralize_eaten_spacing(
+                        normalize_hat_macros(strip_textcolor(body))
+                    )
                 )
             )
         ).strip()
@@ -571,6 +580,7 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     # Catch any remaining hat / spacing / textcolor outside recognized math spans
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
+    text = neutralize_currency_dollars(text)
     text = neutralize_eaten_braces(text)
     text = to_unicode_subscripts(text)
     text = strip_textcolor(text)
@@ -627,6 +637,14 @@ def self_test() -> None:
     # hats still normalized
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
+
+    # Vectors.md house-price matrix: \$300 must not stay (GFM re-opens math)
+    money = adapt_markdown(
+        "$$\\begin{bmatrix} 2{,}600 \\\\\\\\ \\$300{,}000 \\end{bmatrix}$$\n",
+        dummy,
+    )
+    assert r"\$" not in money, money
+    assert "＄300" in money, money
 
     # \{ \} / _1 → fullwidth braces OUTSIDE $ with spaces + Unicode subscripts
     braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)

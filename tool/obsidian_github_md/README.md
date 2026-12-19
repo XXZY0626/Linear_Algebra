@@ -12,6 +12,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Mid-line / EOL matrix `\\` eaten by CommonMark | Inside matrix envs → each row on its own line with **four** backslashes at EOL in the file (CM eats one level; MathJax must still see `\\`; mid-line `\cr` ignored) |
 | Eaten matrix breaks (`2 \ 1`) | Restore then put four-backslash EOL breaks |
 | `\,` `\;` `\!` `\:` (thin/med/neg space) | **Removed** — CommonMark turns `\,` into a literal comma (`3,\hat{i}`); juxtaposition/`\ ` is GH-safer |
+| `\$300`（数学里的货币美元） | → 全角 `＄300`（GFM 会把裸 `$` 当成新的公式界符） |
 | `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`，挪到 `$` **外**并垫空格（`$｛a,b｝$` → `｛ $a$, $b$ ｝`；紧贴 `｛$` 时 GH 只渲染后一段） |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
