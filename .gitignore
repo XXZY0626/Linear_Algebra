@@ -259,3 +259,7 @@ TASK_STATE.md
 # 课程 notebooks 目录只上传 .md / .ipynb（生成脚本在 tool/）
 notebooks/**/*.py
 notebooks/**/_gen_*.py
+
+# MkDocs interactive Pages build output
+.pages_src/
+site/

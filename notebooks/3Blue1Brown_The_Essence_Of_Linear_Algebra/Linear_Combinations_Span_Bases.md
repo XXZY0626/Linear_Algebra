@@ -170,17 +170,19 @@ $$
 
 ## 6. 张成（span）：三维
 
-> 下面图可**直接拖转**看张成：GitHub 网页预览拖三维模型；本地 Obsidian 阅读视图可拖彩色图并调标量。静帧 PNG 两边都能看。
+> **双端显示方案**（无需额外新插件）：
+> - **GitHub 笔记页内预览（零点击）**：下方直接内联**彩色动态 3D GIF**（自动旋转视角 + 标量变化动画）。注：GitHub 出于安全策略禁止 `.md` 页面执行 JS / `<iframe>` / WebGL，**笔记正文内无法直接运行鼠标拖拽滑条**，因此已移除观感较差的粗网格 `.stl` 查看器。
+> - **本地 Obsidian 阅读视图**：下方 `html-embed`（包内 `HTML Embed 1.0.3`）提供完整拖拽与 $a,b,c$ 滑条交互。
 
 ### 两个向量
 
 在三维空间里取两个指向不同方向的向量，它们的全体线性组合，一般填满某个**过原点的平面**——所有终点落在这个平面上的向量，就是这两个向量的张成。
 
 <p align="center">
-<img src="../../assets/figures/3b1b_ch02_span_3d_plane.png" width="420" alt="三维中两向量张成过原点的平面">
+<img src="../../assets/figures/3b1b_ch02_span_3d_plane_orbit.gif" width="520" alt="三维中两向量张成过原点的平面（动态旋转与 a,b 变化）">
 </p>
 
-> **图（两边）**：上方 PNG 是静图对照。**同款可调 $a,b$ 互动（Plotly）**：[GitHub Pages · 两向量张成平面](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html)（与下方 Obsidian `html-embed` 同源）。GitHub 笔记页本身不能跑 JS，故不能在 blob 里直接嵌滑条。
+> 静态参考图：[3b1b_ch02_span_3d_plane.png](../../assets/figures/3b1b_ch02_span_3d_plane.png) ｜ 如需网页手动拖拽调参（可选）：[GitHub Pages · 两向量张成平面](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html)
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
@@ -200,31 +202,18 @@ $$
 - 若第三个指向平面外，缩放它会把那张平面沿其方向来回平移，从而**扫过整个三维空间** → 张成变成全部三维向量。
 
 <p align="center">
-<img src="../../assets/figures/3b1b_ch02_span_3d_third.png" width="520" alt="第三向量在平面上或穿出平面：左 u 在平面，右 u 穿出">
+<img src="../../assets/figures/3b1b_ch02_span_3d_sweep_orbit.gif" width="680" alt="第三向量在平面上或穿出平面动态对比：左 u 在平面，右 u 穿出并扫过全空间">
 </p>
 
-**上方 PNG 对照（静图，笔记内即可看清）**
+- **左**：`u in plane → span unchanged` —— $u$ 落在 $\mathrm{span}$｛ $v$, $w$ ｝上，调 $c$ 仍留在原平面。  
+- **右**：`u out of plane → sweeps R³` —— $u$ 穿出平面，调 $c$ 会把平面平移并扫过全空间。
 
-- **左**：`u in plane → span unchanged` —— $u$ 落在 $\mathrm{span}$｛ $v$, $w$ ｝上，张成仍是平面。  
-- **右**：`u out of plane → can fill space` —— $u$ 穿出平面，可与 $v,w$ 一起张成全空间。
-
-**同款可调参数互动（推荐，与本地 Obsidian 一致）**
-
-- [GitHub Pages · 第三向量扫空间](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html)（可调 $a,b,c$、拖转；输入框可填精确值如 `0`）  
-- 索引：[Linear Algebra · 互动图](https://xxzy0626.github.io/Linear_Algebra/)
-
-**可选 · 粗网格（GitHub `.stl` 查看器，无颜色/轴标签，观感远弱于上方 PNG）**
-
-- [u 在平面 · 粗网格](../../assets/figures/3b1b_ch02_span_3d_u_in_plane.stl)（对应上图**左**）  
-- [u 穿出平面 · 粗网格](../../assets/figures/3b1b_ch02_span_3d_u_out_plane.stl)（对应上图**右**）
-
-> **图（两边）**：PNG = 彩色对照；Pages = 真互动；`.stl` 仅可选粗拖。**Obsidian**：下一方块 `html-embed` 同 Pages（GitHub blob 上该围栏只是普通短代码，不是缺图）。
+> 静态参考图：[3b1b_ch02_span_3d_third.png](../../assets/figures/3b1b_ch02_span_3d_third.png) ｜ 如需网页手动拖拽调参（可选）：[GitHub Pages · 第三向量扫空间](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html)
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html
 height: 720
 ```
-
 
 ---
 ## 7. 线性相关与线性无关
