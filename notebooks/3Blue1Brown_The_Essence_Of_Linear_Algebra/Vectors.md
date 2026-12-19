@@ -5,7 +5,7 @@ tags: [线性代数, 3Blue1Brown, 向量]
 status: 草稿
 up: []
 down:
-  - "[Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)"
+  - "[Linear_Combinations_Span_Basis](Linear_Combinations_Span_Basis.md)"
 related: []
 used_by: []
 ---
@@ -108,7 +108,7 @@ $$
 \end{bmatrix} = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
 $$
 
-也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)。
+也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Basis](Linear_Combinations_Span_Basis.md)。
 
 ### 3. 一一对应
 
@@ -220,14 +220,14 @@ $$
 
 1. **「向量可以是任何东西」**——只要加法和数乘有意义。完整叙述见系列末章：[所有内容串联](所有内容串联.md#chapter-10-abstract-vector-spaces)（正文文件待建）。  
 2. **为何线性代数主要只抽象「加法 + 数乘」**——与上同一处收束；也可对照脊柱文末 [所有内容串联](所有内容串联.md#遗留问题的解答)。  
-3. **下一章接口**：有了「对象 + 两种运算」，才能谈多个向量如何组合、张成空间、什么叫基 → 正文 [Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)（脊柱锚点见 [所有内容串联](所有内容串联.md#chapter-2-linear-combinations-span-and-bases)）。
+3. **下一章接口**：有了「对象 + 两种运算」，才能谈多个向量如何组合、张成空间、什么叫基 → 正文 [Linear_Combinations_Span_Basis](Linear_Combinations_Span_Basis.md)（脊柱锚点见 [所有内容串联](所有内容串联.md#chapter-2-linear-combinations-span-and-basis-vectors)）。
 
 ---
 
 ## 与谁相连
 
 - 前置（up）：无——本辅线从向量对象讲起。  
-- 下级（down）：[Linear_Combinations_Span_Bases](Linear_Combinations_Span_Bases.md)（线性组合、张成与基）。  
+- 下级（down）：[Linear_Combinations_Span_Basis](Linear_Combinations_Span_Basis.md)（线性组合、张成与基）。  
 - 联想（related）：可与 MIT 18.06SC 中向量 / 空间条目对照（有笔记后补链）。  
 - 被用于（used_by）：后续几乎所有线代主题（矩阵、变换、特征等）。
 

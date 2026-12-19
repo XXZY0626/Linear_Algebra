@@ -33,7 +33,7 @@ python tool/obsidian_vault_setup/setup.py --check
 | `setup.py --check` | 打印 `CHECK OK` |
 | Vault 根 | Obsidian 打开的是仓库根，不是某个子课夹 |
 | `Ctrl+G` 全局图 | 红色根节点「线性代数知识库」→ `notebooks` → 课夹 → 知识点 |
-| Ch2 §6 | [Linear_Combinations_Span_Bases.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 阅读视图：`html-embed` 可拖且非空白；若仍白屏，用 embed 下「Open … in browser」 |
+| Ch2 §6 | [Linear_Combinations_Span_Basis.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md) 阅读视图：`html-embed` 可拖且非空白；若仍白屏，用 embed 下「Open … in browser」 |
 | Dataview / Breadcrumbs | 笔记末尾 dataview 块与 frontmatter `up`/`down`/`related` 可用 |
 | 公式细线 | CSS 片段 `fix-mathjax-operators` 已启用（`appearance.json`） |
 

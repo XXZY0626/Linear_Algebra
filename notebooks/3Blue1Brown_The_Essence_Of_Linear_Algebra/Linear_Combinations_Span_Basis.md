@@ -8,7 +8,7 @@ down: []
 related: []
 used_by: []
 ---
-> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 2 章「Linear combinations, span and bases」。课程视频：[02 - 线性组合、张成空间与基](https://www.bilibili.com/video/BV1ys411472E?p=3)。图示与代码：[Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb)。课程脊柱（精炼复习）：[所有内容串联](所有内容串联.md)。分工说明：[README.md](README.md)
+> 该篇笔记对应 3Blue1Brown《线性代数的本质》第 2 章「Linear combinations, span, and basis vectors」。课程视频：[02 - 线性组合、张成空间与基](https://www.bilibili.com/video/BV1ys411472E?p=3)。图示与代码：[Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb)。课程脊柱（精炼复习）：[所有内容串联](所有内容串联.md)。分工说明：[README.md](README.md)
 
 # 线性组合、张成与基
 
@@ -18,7 +18,7 @@ used_by: []
 2. 这样能到达哪些向量？→ **张成**「span」
 3. 怎样选一组「刚好够用、又不浪费」的向量当尺子？→ **基**「basis」
 
-主要用**二维**把概念钉牢，再用**三维**看清「平面 / 全空间」和「多余的向量」。互动与重导图见同名 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb)。
+主要用**二维**把概念钉牢，再用**三维**看清「平面 / 全空间」和「多余的向量」。互动与重导图见同名 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb)。
 
 ---
 
@@ -44,7 +44,7 @@ $$
 <img src="../../assets/figures/3b1b_ch02_std_basis_combo.png" width="400" alt="标准基下 3 i-hat 加 -2 j-hat">
 </p>
 
-> 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
+> 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
 $\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**基向量**（basis vectors）。  
 **每当我们用一对数描述平面向量，都默认依赖当前正在使用的那一组基。**
@@ -99,7 +99,7 @@ $$
 <img src="../../assets/figures/3b1b_ch02_alt_basis_combo.png" width="400" alt="同一向量 [3,-2] 在另一组基下的线性组合">
 </p>
 
-> 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
+> 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
 新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}₁, y\vec{v}₂$ 」，不再是标准基下的
 
@@ -150,7 +150,7 @@ $$
 <img src="../../assets/figures/3b1b_ch02_span_2d_cases.png" width="520" alt="二维张成：整平面与共线成直线">
 </p>
 
-> 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
+> 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
 一句话接回上一章：两个向量的张成，其实是在问——**只用加法和数乘，你能从它们出发到达哪些向量？**
 
@@ -170,25 +170,18 @@ $$
 
 ## 6. 张成（span）：三维
 
-> **双端显示方案**（无需额外新插件）：
-> - **GitHub 笔记页内预览（零点击）**：下方直接内联**彩色动态 3D GIF**（自动旋转视角 + 标量变化动画）。注：GitHub 出于安全策略禁止 `.md` 页面执行 JS / `<iframe>` / WebGL，**笔记正文内无法直接运行鼠标拖拽滑条**，因此已移除观感较差的粗网格 `.stl` 查看器。
-> - **本地 Obsidian 阅读视图**：下方 `html-embed`（包内 `HTML Embed 1.0.3`）提供完整拖拽与 $a,b,c$ 滑条交互。
-
 ### 两个向量
 
 在三维空间里取两个指向不同方向的向量，它们的全体线性组合，一般填满某个**过原点的平面**——所有终点落在这个平面上的向量，就是这两个向量的张成。
 
 <p align="center">
-<img src="../../assets/figures/3b1b_ch02_span_3d_plane_orbit.gif" width="520" alt="三维中两向量张成过原点的平面（动态旋转与 a,b 变化）">
+<img src="../../assets/figures/3b1b_ch02_span_3d_plane.png" width="420" alt="三维中两向量张成过原点的平面">
 </p>
-
-> 静态参考图：[3b1b_ch02_span_3d_plane.png](../../assets/figures/3b1b_ch02_span_3d_plane.png) ｜ 如需网页手动拖拽调参（可选）：[GitHub Pages · 两向量张成平面](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html)
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_plane_interactive.html
 height: 720
 ```
-
 
 ### 再加上第三个向量
 
@@ -202,13 +195,11 @@ $$
 - 若第三个指向平面外，缩放它会把那张平面沿其方向来回平移，从而**扫过整个三维空间** → 张成变成全部三维向量。
 
 <p align="center">
-<img src="../../assets/figures/3b1b_ch02_span_3d_sweep_orbit.gif" width="680" alt="第三向量在平面上或穿出平面动态对比：左 u 在平面，右 u 穿出并扫过全空间">
+<img src="../../assets/figures/3b1b_ch02_span_3d_third.png" width="520" alt="第三向量在平面上或穿出平面：左 u 在平面，右 u 穿出">
 </p>
 
-- **左**：`u in plane → span unchanged` —— $u$ 落在 $\mathrm{span}$｛ $v$, $w$ ｝上，调 $c$ 仍留在原平面。  
-- **右**：`u out of plane → sweeps R³` —— $u$ 穿出平面，调 $c$ 会把平面平移并扫过全空间。
-
-> 静态参考图：[3b1b_ch02_span_3d_third.png](../../assets/figures/3b1b_ch02_span_3d_third.png) ｜ 如需网页手动拖拽调参（可选）：[GitHub Pages · 第三向量扫空间](https://xxzy0626.github.io/Linear_Algebra/interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html)
+- **左**：`u in plane → span unchanged` —— $u$ 落在 $\mathrm{span}$｛ $v$, $w$ ｝上，张成仍是平面。  
+- **右**：`u out of plane → can fill space` —— $u$ 穿出平面，可与 $v,w$ 一起张成全空间。
 
 ```html-embed
 file: assets/figures/3b1b_ch02_span_3d_sweep_interactive.html
@@ -230,7 +221,7 @@ height: 720
 <img src="../../assets/figures/3b1b_ch02_dependent_independent.png" width="520" alt="线性相关与线性无关示意">
 </p>
 
-> 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
+> 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
 ---
 

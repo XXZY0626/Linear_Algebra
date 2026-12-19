@@ -39,7 +39,7 @@ From the repository root:
 ```bash
 # rewrite specific notes
 python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md
-python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md
+python tool/obsidian_github_md/adapt_md.py notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md
 
 # check only (exit 1 if changes needed)
 python tool/obsidian_github_md/adapt_md.py --check notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md
@@ -57,7 +57,7 @@ Recommended: run before commit/push of chapter `.md` files.
 
 | 版本 | 日期 | 说明 | 验收 |
 | --- | --- | --- | --- |
-| **`1.0.0`** | 2026-12-19 | 正式记版。累计：wikilink；`$$` 空行；剥 `\,`；四反斜杠矩阵行；Unicode 下标；`\{`/`\lbrace`→全角并挪到 `$` 外且垫空格；货币 `\$`→`＄`；`、$`/`;$` 垫空格；数学内 `<`→`\lt`（仅数学体）；hat/textcolor/乘号合并等。`--self-test` 锁回归。 | 用户确认 [Vectors.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md) 与 [Linear_Combinations_Span_Bases.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) 本地 Obsidian + GitHub blob 预览无问题（相对 commit `097f4b9` 及本版） |
+| **`1.0.0`** | 2026-12-19 | 正式记版。累计：wikilink；`$$` 空行；剥 `\,`；四反斜杠矩阵行；Unicode 下标；`\{`/`\lbrace`→全角并挪到 `$` 外且垫空格；货币 `\$`→`＄`；`、$`/`;$` 垫空格；数学内 `<`→`\lt`（仅数学体）；hat/textcolor/乘号合并等。`--self-test` 锁回归。 | 用户确认 [Vectors.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md) 与 [Linear_Combinations_Span_Basis.md](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md) 本地 Obsidian + GitHub blob 预览无问题（相对 commit `097f4b9` 及本版） |
 | **`1.0.1`** | 2026-12-19 | 行内 `bmatrix` **仅整行**才提升为 `$$`；句中「eg.列向量 $…$」保持行内，避免引号被显示公式拆断 | 恢复 Vectors §4 用户原文；Obsidian 仍为直立列向量 |
 | **`1.0.2`** | 2026-12-19 | 句中矩阵：不提升 + **四反斜杠**加固行断；整行仍升 `$$`；self-test 锁「eg.列向量」与整行提升 | `--self-test`；Vectors 跑适配后句中举例不拆文 |
 | **`1.0.3`** | 2026-12-19 | **不再剥** `\textcolor`（GH MathJax 支持）；Vectors 房价列向量红/绿保留 | 用户图示 + `--self-test` 锁 `\textcolor{red/green}` |

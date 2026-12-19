@@ -42,6 +42,6 @@ nav:
   - 3Blue1Brown《线性代数的本质》:
       - 课程导读: notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md
       - Ch1 Vectors（向量）: notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md
-      - Ch2 Linear Combinations, Span & Bases（含 3D 交互）: notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md
+      - Ch2 Linear Combinations, Span & Basis（含 3D 交互）: notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md
       - 所有内容串联: notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md
   - 线性代数目录: notebooks/线性代数目录.md

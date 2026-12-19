@@ -18,7 +18,7 @@
 
 | 顺序 | 课程 | 本地目录 | 官方主页 | 视频 / 讲义入口 |
 | --- | --- | --- | --- | --- |
-| **① 先** | **3Blue1Brown Essence of Linear Algebra**（几何思想与基础直觉） | [`3Blue1Brown_The_Essence_Of_Linear_Algebra/`](3Blue1Brown_The_Essence_Of_Linear_Algebra/) | [系列说明](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) | 串联 [所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)；正文如 [Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)、[Linear_Combinations_Span_Bases.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) |
+| **① 先** | **3Blue1Brown Essence of Linear Algebra**（几何思想与基础直觉） | [`3Blue1Brown_The_Essence_Of_Linear_Algebra/`](3Blue1Brown_The_Essence_Of_Linear_Algebra/) | [系列说明](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) | 串联 [所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)；正文如 [Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)、[Linear_Combinations_Span_Basis.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md) |
 | **② 中** | **18.06SC Linear Algebra**（线性代数，Fall 2011） | `MIT_18.06SC_Linear Algebra_线性代数/` | [MIT OCW 18.06SC](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/) | [课程视频与讲义](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/lecture-notes/)、[教师见解](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/instructor-insights/) |
 | **③ 后** | **18.065 Matrix Methods**（数据分析、信号处理与机器学习中的矩阵方法，Spring 2018） | `MIT_18.065 数据分析信号处理与机器学习中的矩阵方法/` | [MIT OCW 18.065](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/) | [课程视频与讲义](https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/pages/lecture-notes/) |
 
@@ -43,7 +43,7 @@
 **本仓入口与进度**
 
 - **串联脊柱**（复习扫读）：[所有内容串联.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/所有内容串联.md)  
-- **章节正文**（完整讲解 + 图示/互动）：[Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)（Ch1 已齐）、[Linear_Combinations_Span_Bases.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)（Ch2 已齐）；Ch3–10 待建  
+- **章节正文**（完整讲解 + 图示/互动）：[Vectors.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)（Ch1 已齐）、[Linear_Combinations_Span_Basis.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md)（Ch2 已齐）；Ch3–10 待建  
 - **呈现**：GitHub 用 [Pages 互动](https://xxzy0626.github.io/Linear_Algebra/) + 笔记内 PNG；Obsidian 用 `html-embed`（须先跑仓库根 `python tool/obsidian_vault_setup/setup.py`）  
 - 写法细则：[3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 

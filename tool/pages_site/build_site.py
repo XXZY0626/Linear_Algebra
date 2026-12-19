@@ -74,7 +74,7 @@ def prepare_staging() -> None:
 
 ## 推荐阅读入口
 
-- [Linear Combinations, Span, and Bases（含 3D 交互图）](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)
+- [Linear Combinations, Span, and Basis（含 3D 交互图）](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md)
 - [Vectors（向量）](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Vectors.md)
 - [3Blue1Brown《线性代数的本质》总览](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
 - [线性代数目录](notebooks/线性代数目录.md)

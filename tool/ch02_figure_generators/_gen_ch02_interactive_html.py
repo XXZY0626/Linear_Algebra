@@ -451,7 +451,7 @@ index = """<!DOCTYPE html>
     <li><a href="interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html">两向量张成平面</a></li>
     <li><a href="interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html">第三向量扫空间</a></li>
   </ul>
-  <p>对应笔记：<code>notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md</code></p>
+  <p>对应笔记：<code>notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md</code></p>
 </body>
 </html>
 """
@@ -476,7 +476,7 @@ index = """<!DOCTYPE html>
     <li><a href="interactive/ch02/3b1b_ch02_span_3d_plane_interactive.html">两向量张成平面</a></li>
     <li><a href="interactive/ch02/3b1b_ch02_span_3d_sweep_interactive.html">第三向量扫空间</a></li>
   </ul>
-  <p>对应笔记：<code>notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md</code></p>
+  <p>对应笔记：<code>notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md</code></p>
 </body>
 </html>
 """

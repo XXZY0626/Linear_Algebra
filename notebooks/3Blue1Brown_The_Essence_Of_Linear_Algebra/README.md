@@ -39,10 +39,12 @@
 | Chapter | 正文文件 | 状态 |
 | --- | --- | --- |
 | 1 Vectors | [Vectors.md](Vectors.md) / [Vectors.ipynb](Vectors.ipynb) | **样板已齐**：双线+互译桥+三图；串联 Ch1 已精炼 |
-| 2 Linear combinations, span and bases | [Linear_Combinations_Span_Bases.md](Linear_Combinations_Span_Bases.md) / [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) | **已齐**：组合→张成→相关→基；PNG + [Pages 互动](https://xxzy0626.github.io/Linear_Algebra/) + Obsidian `html-embed`；串联 Ch2 已精炼 |
+| 2 Linear combinations, span, and basis vectors | [Linear_Combinations_Span_Basis.md](Linear_Combinations_Span_Basis.md) / [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) | **已齐**：组合→张成→相关→基；PNG + [Pages 互动](https://xxzy0626.github.io/Linear_Algebra/) + Obsidian `html-embed`；串联 Ch2 已精炼 |
 | 3–10 | （待建） | 未开始 |
 
-旧稿 `LineaCombinations_Span_Basis.md`、各类「副本」仅本地草稿，不作为正式入口。
+**Ch2 文件名约定（2026-12-20）**：正名 **`Linear_Combinations_Span_Basis`**（`Basis` 单数）。对齐笔记概念「一组基 / basis」与 3B1B 官网标题 *… and basis vectors*；旧名 `…_Span_Bases`（复数 Bases）已废弃，勿再新建或外链。展示标题可用全称 *Linear combinations, span, and basis vectors*。
+
+旧稿 `LineaCombinations_Span_Basis.md`、各类「副本 / 备份 / 原件」仅本地草稿，不作为正式入口。
 
 ## 三维互动（Ch2）
 
@@ -50,7 +52,7 @@
   [https://xxzy0626.github.io/Linear_Algebra/](https://xxzy0626.github.io/Linear_Algebra/)  
   → 两向量平面 / 第三向量扫空间（可调 $a,b(,c)$、数值框、旋转）。源：`docs/interactive/ch02/`（与 `assets/figures/*_interactive.html` 同源）。  
 - **GitHub 笔记 blob**：打开  
-  [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md)  
+  [Linear_Combinations_Span_Basis.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md)  
   §6：PNG = 彩色对照（左 u 在平面 / 右 u 穿出）；文内链到 Pages。blob **不能**跑 Plotly。可选 `.stl` 粗网格远弱于 PNG。  
 - **本地 Obsidian**：仓库根 `python tool/obsidian_vault_setup/setup.py` 与 `--check` → 打开仓库根 → 信任插件 → **不要**更新 Folders to Graph / HTML Embed → 阅读视图 §6 拖 **`html-embed`**。细则见 [`tool/obsidian_vault_setup/README.md`](../../tool/obsidian_vault_setup/README.md)。  
 
