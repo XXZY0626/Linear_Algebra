@@ -5,14 +5,17 @@
 Keeps a single in-place source that still opens in Obsidian:
   - ``[[Note]]`` / ``[[Note|text]]`` / ``[[Note#heading]]`` → relative ``[text](Note.md#...)``
   - display ``$$`` fences get blank-line separation GitHub expects
-  - inside matrix/array envs, put each row on its own line with ``\\\\`` at EOL
-    (CommonMark eats mid-line ``\\\\``; GitHub MathJax also ignores mid-line ``\\cr``)
+  - inside matrix/array envs, each row on its own line with ``\\\\\\\\`` at EOL in the
+    file (CommonMark eats one ``\\\\`` level; MathJax must still see ``\\\\``)
+  - digit subscripts ``_{1}`` / ``_1`` → Unicode ``₁`` (GFM emphasis would otherwise
+    break ``$\\vec{v}_{1}$`` into a raw leak)
+  - set braces ``\\{`` / ``\\lbrace`` → fullwidth ``｛｝`` (GFM-safe, no backslash)
   - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
     (else GitHub shows literal commas between scalar and vector)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
   - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
-  - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a,\\ b$`` to avoid half-rendered spans
+  - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a, b$`` to avoid half-rendered spans
   - strip spaces next to ``$`` / ``$$`` delimiters (GFM: no space after open / before close)
   - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes before ``$``
 
@@ -127,19 +130,41 @@ def neutralize_eaten_spacing(s: str) -> str:
 
 
 def neutralize_eaten_braces(s: str) -> str:
-    """Rewrite ``\\{`` / ``\\}`` → ``\\lbrace`` / ``\\rbrace`` (CommonMark eats bare braces).
+    """Rewrite set braces to fullwidth Unicode ``｛｝`` (GFM-safe).
 
-    Do **not** leave a trailing space before a closing ``$`` (GFM forbids
-    ``$...\\rbrace $``). Insert a single space after ``\\lbrace`` only when the
-    next char is not whitespace/end.
+    CommonMark eats ``\\{`` / ``\\}``. Named ``\\lbrace`` / ``\\rbrace`` still
+    often fail inline on github.com when the same span also has subscripts.
+    Fullwidth ``｛｝`` render as braces in both Obsidian and GitHub MathJax and
+    need no backslash.
     """
-    s = s.replace(r"\{", r"\lbrace")
-    s = s.replace(r"\}", r"\rbrace")
-    # \lbraceX → \lbrace X (readable); \lbrace already spaced stays
-    s = re.sub(r"\\lbrace(?=\S)", r"\\lbrace ", s)
-    # collapse accidental double spaces after brace macros
-    s = re.sub(r"\\lbrace[ \t]+", r"\\lbrace ", s)
-    s = re.sub(r"[ \t]+\\rbrace", r"\\rbrace", s)
+    s = s.replace(r"\lbrace", "｛")
+    s = s.replace(r"\rbrace", "｝")
+    # literal \{ \} only (not \begin{...} / \frac{...} / \vec{...})
+    s = re.sub(r"(?<!\\)\\\{", "｛", s)
+    s = re.sub(r"(?<!\\)\\\}", "｝", s)
+    # drop padding that used to sit after \lbrace / before \rbrace
+    s = re.sub(r"｛[ \t]+", "｛", s)
+    s = re.sub(r"[ \t]+｝", "｝", s)
+    return s
+
+
+# Digit subscripts: GFM treats `_` as emphasis and turns ``\vec{v}_{1}`` into
+# ``\vec{v} {1}``, which breaks the whole inline `$...$` span (raw leak).
+_SUB_TRANS = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+
+def to_unicode_subscripts(s: str) -> str:
+    """``_{12}`` / ``_1`` → Unicode subscripts（Obsidian + GitHub 都稳）."""
+    s = re.sub(
+        r"_\{([0-9]+)\}",
+        lambda m: m.group(1).translate(_SUB_TRANS),
+        s,
+    )
+    s = re.sub(
+        r"(?<![\\A-Za-z])_([0-9])(?![0-9{])",
+        lambda m: m.group(1).translate(_SUB_TRANS),
+        s,
+    )
     return s
 
 
@@ -203,32 +228,37 @@ def pad_cjk_before_inline_math(text: str) -> str:
 
 
 def _fix_matrix_row_breaks(env_body: str) -> str:
-    """Repair matrix rows for GitHub: keep ``\\\\`` **at end of line**, never mid-line.
+    """Repair matrix rows for GitHub: ``\\\\\\\\`` at EOL (never mid-line).
 
-    CommonMark turns mid-line ``\\\\`` into a single ``\\`` before MathJax, so a
-    one-line ``\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}`` becomes horizontal
-    ``[ 3 -2 ]``. GitHub MathJax also ignores mid-line ``\\cr`` in practice
-    (a11y shows ``[ 1 2 5 2 ]`` for two fractions). Put each row on its own line:
+    CommonMark hard-breaks consume a trailing ``\\\\``, so a file that only has
+    two backslashes leaves MathJax with no row break → horizontal ``[ 3 -2 ]``.
+    Write four backslashes at EOL so MathJax still sees ``\\\\``. Mid-line
+    ``\\cr`` is unreliable on github.com — do not use it.
 
-    ``\\begin{bmatrix}\\n3 \\\\\\n-2\\n\\end{bmatrix}``
+    Careful: ``\\frac`` after a row break looks like three backslashes + ``frac``.
+    Never swallow the command's leading ``\\``.
     """
     s = env_body
     # Normalize prior adapter output: \cr → \\
-    s = re.sub(r"[ \t]*\\cr[ \t]*", r"\\\\", s)
+    s = re.sub(r"[ \t]*\\cr[ \t]*", "\0ROW\0", s)
     # Repair eaten single-backslash mistakes: `2 \ 1`
-    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", r"\\\\", s)
-    # Lone backslash before newline → proper TeX row break
-    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\\\\\n", s)
-    # Collapse spaces around existing \\ so split is reliable
-    s = re.sub(r"[ \t]*\\\\[ \t]*", r"\\\\", s)
-    if "\\\\" not in s:
-        return s
-    parts = [p.strip() for p in re.split(r"\\\\", s)]
-    parts = [p for p in parts if p != ""]
+    s = re.sub(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", "\0ROW\0", s)
+    # Lone backslash before newline → row break
+    s = re.sub(r"(?<!\\)\\[ \t]*\r?\n", "\0ROW\0", s)
+    # Real row breaks: 2+ backslashes NOT starting a TeX control word.
+    # Greedy ``\\+`` backs down so ``\\\frac`` keeps the ``\frac`` slash.
+    s = re.sub(
+        r"[ \t]*(\\+)[ \t]*(?![\w@])",
+        lambda m: "\0ROW\0" if len(m.group(1)) >= 2 else m.group(0),
+        s,
+    )
+    if "\0ROW\0" not in s:
+        return s if s.startswith("\n") else f"\n{s.strip()}\n"
+    parts = [p.strip() for p in s.split("\0ROW\0") if p.strip()]
     if len(parts) <= 1:
         return s if s.startswith("\n") else f"\n{s.strip()}\n"
-    # \\\n at EOL survives CommonMark; MathJax sees a real row break
-    return "\n" + "\\\\\n".join(parts) + "\n"
+    # Four backslashes in the returned string → four in the .md file.
+    return "\n" + "\\\\\\\\\n".join(parts) + "\n"
 
 
 def _consume_brace_group(s: str, start: int) -> tuple[str, int] | None:
@@ -311,22 +341,6 @@ def join_adjacent_inline_dunhao(text: str) -> str:
     return text
 
 
-def brace_simple_subscripts(s: str) -> str:
-    """Rewrite ``v_1`` / ``\\vec{v}_1`` → ``v_{1}`` / ``\\vec{v}_{1}``.
-
-    Bare ``_1`` next to ``$`` /顿号 is a frequent GFM math-delimiter footgun.
-    """
-    # \command{...}_x  or  } _x  or  letter_x  → _{x}  (single token subscript)
-    s = re.sub(
-        r"(?<![\\_])_([A-Za-z0-9]+)(?![A-Za-z0-9{])",
-        r"_{\1}",
-        s,
-    )
-    # avoid doubling: _{_{1}} from re-runs
-    s = re.sub(r"_\{_\{([A-Za-z0-9]+)\}\}", r"_{\1}", s)
-    return s
-
-
 def normalize_math_body(body: str) -> str:
     """Normalize TeX inside a display-math body for GitHub MathJax."""
     s = body.strip("\n")
@@ -334,7 +348,7 @@ def normalize_math_body(body: str) -> str:
     s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
     s = neutralize_eaten_braces(s)
-    s = brace_simple_subscripts(s)
+    s = to_unicode_subscripts(s)
 
     def env_repl(m: re.Match[str]) -> str:
         name, inner = m.group(1), m.group(2)
@@ -379,7 +393,7 @@ def adapt_inline_math(text: str) -> str:
 
     def repl(m: re.Match[str]) -> str:
         body = m.group(1)
-        fixed = brace_simple_subscripts(
+        fixed = to_unicode_subscripts(
             neutralize_eaten_braces(
                 neutralize_eaten_spacing(
                     normalize_hat_macros(strip_textcolor(body))
@@ -468,6 +482,7 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
     text = neutralize_eaten_braces(text)
+    text = to_unicode_subscripts(text)
     text = strip_textcolor(text)
     # braces may reintroduce padding; trim again
     text = trim_math_delimiter_padding(text)
@@ -492,16 +507,18 @@ def self_test() -> None:
     assert r"a\vec{v}" in spaced and r"b\vec{w}" in spaced, spaced
     assert r"3\hat{\mathrm{i}}" in spaced, spaced
 
-    # Fig2: one-line matrix → multiline with \\ at EOL (not mid-line \cr)
+    # Fig2: one-line matrix → multiline with \\\\ at EOL (four backslashes in file)
     matrix = adapt_markdown(
         "$$\n\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}\n$$\n",
         dummy,
     )
     body = matrix.split("$$")[1]
     assert "3" in body and "-2" in body, matrix
-    assert "\\\\\n" in body or body.count("\\\\") >= 1, matrix
-    # each row on its own physical line with \\ at EOL
-    assert re.search(r"3\s*\\\\\n\s*-2", body), matrix
+    # each row on its own physical line with four backslashes at EOL
+    assert re.search(r"3\s*\\\\\\\\\n\s*-2", body), matrix
+    # idempotent
+    matrix2 = adapt_markdown(matrix, dummy)
+    assert re.search(r"3\s*\\\\\\\\\n\s*-2", matrix2.split("$$")[1]), matrix2
 
     fracs = adapt_markdown(
         "$$\\begin{bmatrix} \\frac{1}{2} \\\\ \\frac{5}{2} \\end{bmatrix}$$\n",
@@ -509,33 +526,33 @@ def self_test() -> None:
     )
     fb = fracs.split("$$")[1]
     assert r"\frac{1}{2}" in fb and r"\frac{5}{2}" in fb, fracs
-    assert re.search(r"\\frac\{1\}\{2\}\s*\\\\\n\s*\\frac\{5\}\{2\}", fb), fracs
+    assert re.search(
+        r"\\frac\{1\}\{2\}\s*\\\\\\\\\n\s*\\frac\{5\}\{2\}", fb
+    ), fracs
 
     # hats still normalized
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
 
-    # \{ \} eaten by CommonMark — no space before closing $
+    # \{ \} / _1 → fullwidth braces + Unicode subscripts (no raw leak on GFM)
     braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)
-    assert r"\lbrace" in braces and r"\rbrace" in braces, braces
-    assert r"\{" not in braces, braces
-    assert r"\rbrace $" not in braces and "$\\lbrace" not in braces.replace(
-        r"$\lbrace ", ""
-    ), braces
-    assert re.search(r"\$\\lbrace.+\\rbrace\$", braces), braces
+    assert "｛" in braces and "｝" in braces, braces
+    assert "₁" in braces and "₂" in braces, braces
+    assert r"\{" not in braces and r"\lbrace" not in braces, braces
+    assert re.search(r"\$｛\\vec\{v\}₁,\\vec\{v\}₂｝\$", braces), braces
 
     # trailing space inside $...$ must be stripped
     pad = adapt_markdown("$\\mathrm{span}\\lbrace v,w\\rbrace $\n", dummy)
-    assert r"\rbrace$" in pad.replace(" ", "") or r"\rbrace$" in pad, pad
-    assert not re.search(r"\\rbrace\s+\$", pad), pad
+    assert "｝$" in pad, pad
+    assert not re.search(r"｝\s+\$", pad), pad
 
-    # $x$ 乘 $\vec{v}_1$ → merged; subscripts braced;顿号 spans joined
+    # $x$ 乘 $\vec{v}_1$ → merged; Unicode subscripts;顿号 spans joined
     times = adapt_markdown(
         "配方变成「$x$ 乘 $\\vec{v}_1$、$y$ 乘 $\\vec{v}_2$」\n",
         dummy,
     )
     assert "乘 $" not in times, times
-    assert r"x\vec{v}_{1}" in times and r"y\vec{v}_{2}" in times, times
+    assert r"x\vec{v}₁" in times and r"y\vec{v}₂" in times, times
     assert not re.search(r"\$[^$\n]+\$\s*、\s*\$", times), times
 
     # already-merged form with顿号 still joins
@@ -544,7 +561,7 @@ def self_test() -> None:
         dummy,
     )
     assert not re.search(r"\$[^$\n]+\$\s*、\s*\$", times2), times2
-    assert r"x\vec{v}_{1}" in times2 and r"y\vec{v}_{2}" in times2, times2
+    assert r"x\vec{v}₁" in times2 and r"y\vec{v}₂" in times2, times2
 
     print("self-test OK")
 

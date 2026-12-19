@@ -42,7 +42,7 @@ used_by: []
 
 $$
 \begin{bmatrix}
-2{,}600 \text{（面积 ft}^2\text{）}\\
+2{,}600 \text{（面积 ft}^2\text{）}\\\\
 \$300{,}000 \text{（价格美元）}
 \end{bmatrix}
 $$
@@ -51,10 +51,10 @@ $$
 
 $$
 \begin{bmatrix}
-2{,}600  \text{ft}^2\\
+2{,}600  \text{ft}^2\\\\
 \$300{,}000
 \end{bmatrix} \neq \begin{bmatrix}
-300{,}000  \text{ft}^2\\
+300{,}000  \text{ft}^2\\\\
 \$2{,}600
 \end{bmatrix}
 $$
@@ -92,7 +92,7 @@ $$
 
 $$
 \begin{bmatrix}
-2\\
+2\\\\
 1
 \end{bmatrix}
 $$
@@ -111,7 +111,7 @@ $$
 
 $$
 \begin{bmatrix}
-2\\
+2\\\\
 1
 \end{bmatrix} = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
 $$
@@ -135,7 +135,7 @@ $$
 
 $$
 \begin{bmatrix}
-2\\
+2\\\\
 1
 \end{bmatrix}
 $$
@@ -159,10 +159,10 @@ $$
 
 $$
 \begin{bmatrix}
-1\\
+1\\\\
 2
 \end{bmatrix}+\begin{bmatrix}
-3\\
+3\\\\
 -1
 \end{bmatrix}
 $$
@@ -171,7 +171,7 @@ $$
 
 $$
 \begin{bmatrix}
-4\\
+4\\\\
 1
 \end{bmatrix}
 $$
@@ -196,13 +196,13 @@ $$
 
 $$
 \begin{bmatrix}
-1\\
+1\\\\
 2
 \end{bmatrix} + \begin{bmatrix}
-3\\
+3\\\\
 -1
 \end{bmatrix} = \begin{bmatrix}
-4\\
+4\\\\
 1
 \end{bmatrix}.
 $$

@@ -9,10 +9,10 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | `[[Note]]` / `[[Note\|label]]` / `[[Note#heading]]` | Relative Markdown links `[label](Note.md#heading)` |
 | Display math glued to prose | Blank lines around `$$` fences |
 | Soft-wrapped display equations | Join interior lines **only** when the block has no matrix/array env |
-| Mid-line matrix `\\` eaten by CommonMark | Inside `bmatrix` / `pmatrix` / `vmatrix` / `matrix` / `array` / `cases` → each row on its own line with `\\` at EOL (`\cr` is ignored by GitHub MathJax) |
-| Eaten matrix breaks (`2 \ 1`) | Restore then put `\\` at EOL |
+| Mid-line / EOL matrix `\\` eaten by CommonMark | Inside matrix envs → each row on its own line with **four** backslashes at EOL in the file (CM eats one level; MathJax must still see `\\`; mid-line `\cr` ignored) |
+| Eaten matrix breaks (`2 \ 1`) | Restore then put four-backslash EOL breaks |
 | `\,` `\;` `\!` `\:` (thin/med/neg space) | **Removed** — CommonMark turns `\,` into a literal comma (`3,\hat{i}`); juxtaposition/`\ ` is GH-safer |
-| `\{` `\}` | → `\lbrace` / `\rbrace`（CommonMark 会吃掉反斜杠） |
+| `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`（GFM-safe；named macros still often raw-leak inline） |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
 | `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |
@@ -21,7 +21,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | `$` 内侧空格 | 去掉（GFM 禁止 `$ ...$` / `$... $`） |
 | `$x$ 乘 $\vec{v}$` | 收成 `$x\vec{v}$` |
 | 中文 `「$` | 插入空格 `「 $` |
-| bare `\vec{v}_1` | → `\vec{v}_{1}`（裸下标靠近 `$`/顿号时易拆坏 GFM 定界） |
+| `\vec{v}_1` / `\vec{v}_{1}` | → `\vec{v}₁` Unicode 下标（GFM 会把 `_` 当强调，整段 `$…$` 原文泄漏） |
 
 Code fences (including `stl` / `html-embed`) are left untouched. `html-embed` cannot run on github.com — keep a static PNG above and/or `stl` below; tip readers in the note.
 
@@ -47,13 +47,9 @@ Recommended: run before commit/push of chapter `.md` files.
 
 **One source of truth** — the committed `.md` is the Obsidian note. Prefer GitHub-safe syntax that Obsidian accepts (Markdown links + standard MathJax/KaTeX) over maintaining dual files.
 
-### Escaping note (matrices)
+### Escaping note (matrices / subscripts)
 
-GitHub’s Markdown pass unescapes mid-line `\\` before MathJax, so one-line
-
-`$$\begin{bmatrix} 3 \\ -2 \end{bmatrix}$$`
-
-becomes a horizontal `[ 3 - 2 ]`. Mid-line `\cr` is also ignored there. This adapter rewrites each row onto its own line with `\\` at EOL:
+GitHub’s Markdown pass consumes trailing `\\` (hard line break) before MathJax, so even
 
 ```tex
 $$\begin{bmatrix}
@@ -62,7 +58,7 @@ $$\begin{bmatrix}
 \end{bmatrix}$$
 ```
 
-(Works in Obsidian MathJax/KaTeX too.)
+can render as a horizontal `[ 3 - 2 ]`. This adapter writes **four** backslashes at EOL in the file so MathJax still sees a row break. Digit subscripts become Unicode (`₁`) so GFM emphasis cannot split `$…$`.
 
 ## Known remaining gaps
 

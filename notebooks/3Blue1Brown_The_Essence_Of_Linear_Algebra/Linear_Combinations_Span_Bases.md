@@ -33,7 +33,7 @@ used_by: []
 
 $$
 \begin{bmatrix}
-3\\
+3\\\\
 -2
 \end{bmatrix} = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
 $$
@@ -56,11 +56,11 @@ $\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**
 不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$。另选两个不共线的向量当基，例如
 
 $$
-\vec{v}_{1} = \begin{bmatrix}
-1\\
+\vec{v}₁ = \begin{bmatrix}
+1\\\\
 1
-\end{bmatrix},\quad \vec{v}_{2} = \begin{bmatrix}
-1\\
+\end{bmatrix},\quad \vec{v}₂ = \begin{bmatrix}
+1\\\\
 -1
 \end{bmatrix}.
 $$
@@ -69,9 +69,9 @@ $$
 
 $$
 \begin{bmatrix}
-3\\
+3\\\\
 -2
-\end{bmatrix} = \frac{1}{2}\vec{v}_{1} + \frac{5}{2}\vec{v}_{2},
+\end{bmatrix} = \frac{1}{2}\vec{v}₁ + \frac{5}{2}\vec{v}₂,
 $$
 
 因为 $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$。  
@@ -79,16 +79,16 @@ $$
 
 $$
 \begin{bmatrix}
-3\\
+3\\\\
 -2
 \end{bmatrix}
 $$
 
-；在 $\lbrace \vec{v}_{1},\vec{v}_{2}\rbrace$ 这组新基下，坐标变成 
+；在 $｛\vec{v}₁,\vec{v}₂｝$ 这组新基下，坐标变成 
 
 $$
 \begin{bmatrix}
-\frac{1}{2}\\
+\frac{1}{2}\\\\
 \frac{5}{2}
 \end{bmatrix}
 $$
@@ -101,7 +101,7 @@ $$
 
 > 图由 [Linear_Combinations_Span_Bases.ipynb](Linear_Combinations_Span_Bases.ipynb) 生成。
 
-新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}_{1}, y\vec{v}_{2}$ 」，不再是标准基下的
+新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}₁, y\vec{v}₂$ 」，不再是标准基下的
 
 $$
 3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}.
@@ -205,7 +205,7 @@ $$
 
 **GitHub 预览可拖（左：u 在平面上；右：u 穿出平面）**
 
-左 · u 落在 $\mathrm{span}\lbrace v,w\rbrace$ 上（张成仍是平面）：
+左 · u 落在 $\mathrm{span}｛v,w｝$ 上（张成仍是平面）：
 
 ```stl
 solid span_u_in_plane
@@ -2439,7 +2439,7 @@ height: 720
 - **张成**：尺子要够用——目标空间里每个向量都能写成它们的线性组合（都有坐标）。  
 - **线性无关**：尺子不浪费——没有多余向量；坐标在这组基下是唯一的。
 
-标准基 $\lbrace \hat{\mathrm{i}},\hat{\mathrm{j}}\rbrace$ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
+标准基 $｛\hat{\mathrm{i}},\hat{\mathrm{j}}｝$ 张成全平面且无关，所以是 $\mathbb{R}^2$ 的一组基。  
 任意两个不共线的平面向量，同样是 $\mathbb{R}^2$ 的一组基——只是坐标数值与标准基下不同（换算见后文矩阵章）。
 
 ---
