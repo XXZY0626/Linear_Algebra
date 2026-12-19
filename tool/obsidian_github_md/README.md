@@ -12,7 +12,7 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | Mid-line / EOL matrix `\\` eaten by CommonMark | Inside matrix envs → each row on its own line with **four** backslashes at EOL in the file (CM eats one level; MathJax must still see `\\`; mid-line `\cr` ignored) |
 | Eaten matrix breaks (`2 \ 1`) | Restore then put four-backslash EOL breaks |
 | `\,` `\;` `\!` `\:` (thin/med/neg space) | **Removed** — CommonMark turns `\,` into a literal comma (`3,\hat{i}`); juxtaposition/`\ ` is GH-safer |
-| `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`，再把花括号挪到行内 `$` **外**（`$｛a,b｝$` → `｛$a$, $b$｝`；`$\\mathrm{span}｛v,w｝$` → `$\\mathrm{span}$｛$v$, $w$｝`） |
+| `\{` `\}` / `\lbrace` `\rbrace` | → fullwidth `｛｝`，挪到 `$` **外**并垫空格（`$｛a,b｝$` → `｛ $a$, $b$ ｝`；紧贴 `｛$` 时 GH 只渲染后一段） |
 | Broken ı/ȷ macros (`\hat{\jmathmath}`) | Normalize then map to `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}` |
 | `\hat{\imath}` / `\hat{\jmath}` | → `\hat{\mathrm{i}}` / `\hat{\mathrm{j}}`（GitHub MathJax 常把后者原文泄漏） |
 | `\textcolor{c}{...}` | 剥成内层正文（GitHub 颜色宏不可靠） |

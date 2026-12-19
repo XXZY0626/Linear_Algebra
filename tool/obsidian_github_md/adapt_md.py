@@ -10,7 +10,7 @@ Keeps a single in-place source that still opens in Obsidian:
   - digit subscripts ``_{1}`` / ``_1`` → Unicode ``₁`` (GFM emphasis would otherwise
     break ``$\\vec{v}_{1}$`` into a raw leak)
   - set braces ``\\{`` / ``\\lbrace`` → fullwidth ``｛｝``, then **move braces outside**
-    inline ``$...$`` (``$｛a,b｝$`` → ``｛$a$, $b$｝``; GFM often raw-leaks braces-inside-math)
+    inline ``$...$`` with spaces (``$｛a,b｝$`` → ``｛ $a$, $b$ ｝``; glued ``｛$`` breaks GFM)
   - neutralize spacing macros CommonMark turns into punctuation: ``\\,`` ``\\;`` ``\\!`` ``\\:``
     (else GitHub shows literal commas between scalar and vector)
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
@@ -216,10 +216,11 @@ def rewrite_scalar_times_vec(text: str) -> str:
     return text
 
 
-# CJK opening quotes/brackets glued to `$` break GFM math (markup#1742)
-CJK_OPEN_BEFORE_DOLLAR_RE = re.compile(r"([「『（【《])(\$(?!\$))")
-# closing `$` glued to CJK close quote — less common but tidy
-DOLLAR_BEFORE_CJK_CLOSE_RE = re.compile(r"(\$(?!\$))([」』）】》])")
+# CJK opening quotes/brackets glued to `$` break GFM math (markup#1742);
+# fullwidth set braces ｛｝ same class — ``｛$`` leaves the first span raw-leaked.
+CJK_OPEN_BEFORE_DOLLAR_RE = re.compile(r"([「『（【《｛])(\$(?!\$))")
+# closing `$` glued to CJK close quote / fullwidth brace
+DOLLAR_BEFORE_CJK_CLOSE_RE = re.compile(r"(\$(?!\$))([」』）】》｝])")
 
 
 def pad_cjk_before_inline_math(text: str) -> str:
@@ -447,22 +448,23 @@ def _split_top_level_commas(s: str) -> list[str]:
 
 
 def _format_fw_set_outside_math(inner: str) -> str:
+    """Emit set with spaces so ``｛$`` / ``$｝`` never glue (GFM markup#1742)."""
     parts = [p for p in _split_top_level_commas(inner) if p]
     if not parts:
         return "｛｝"
     if len(parts) == 1:
-        return f"｛${parts[0]}$｝"
-    return "｛" + ", ".join(f"${p}$" for p in parts) + "｝"
+        return f"｛ ${parts[0]}$ ｝"
+    return "｛ " + ", ".join(f"${p}$" for p in parts) + " ｝"
 
 
 def extract_fullwidth_braces_from_inline_math(text: str) -> str:
     """Move fullwidth set braces out of inline ``$...$``.
 
     GFM/MathJax often raw-leaks ``$｛\\\\vec{v}₁,\\\\vec{v}₂｝$`` as a whole.
-    Safe forms::
+    Safe forms (spaces required — glued ``｛$`` breaks the first span)::
 
-        $｛a,b｝$           → ｛$a$, $b$｝
-        $\\mathrm{span}｛v,w｝$ → $\\mathrm{span}$｛$v$, $w$｝
+        $｛a,b｝$           → ｛ $a$, $b$ ｝
+        $\\mathrm{span}｛v,w｝$ → $\\mathrm{span}$｛ $v$, $w$ ｝
     """
 
     def repl(m: re.Match[str]) -> str:
@@ -561,6 +563,8 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = adapt_inline_math(text)
     # After braces→fullwidth inside math, pull ｛｝ outside $...$
     text = extract_fullwidth_braces_from_inline_math(text)
+    # Pad ｛$ / $｝ created above (pad ran earlier, before extract)
+    text = pad_cjk_before_inline_math(text)
     text = join_adjacent_inline_dunhao(text)
     text = trim_math_delimiter_padding(text)
     text = ensure_blank_lines_around_display_math(text)
@@ -573,6 +577,7 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     # Newly created $...$ from brace extraction need the same inline hygiene
     text = adapt_inline_math(text)
     text = extract_fullwidth_braces_from_inline_math(text)
+    text = pad_cjk_before_inline_math(text)
     # braces may reintroduce padding; trim again
     text = trim_math_delimiter_padding(text)
     text = restore_fences(text, fences)
@@ -623,27 +628,41 @@ def self_test() -> None:
     hats = adapt_markdown("$\\hat{\\jmath}$\n", dummy)
     assert r"\hat{\mathrm{j}}" in hats, hats
 
-    # \{ \} / _1 → fullwidth braces OUTSIDE $ + Unicode subscripts
+    # \{ \} / _1 → fullwidth braces OUTSIDE $ with spaces + Unicode subscripts
     braces = adapt_markdown("$\\{\\vec{v}_1,\\vec{v}_2\\}$\n", dummy)
     assert "｛" in braces and "｝" in braces, braces
     assert "₁" in braces and "₂" in braces, braces
     assert r"\{" not in braces and r"\lbrace" not in braces, braces
-    assert "$｛" not in braces, braces  # braces must not stay inside one $...$
+    assert "｛$" not in braces and "$｝" not in braces, braces
     assert re.search(
-        r"｛\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$｝", braces
+        r"｛\s+\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$\s+｝", braces
     ), braces
 
-    # \lbrace form + trailing space → outside math, trimmed
+    # screenshot line: glued ｛$ must become padded
+    shot = adapt_markdown(
+        "；在 $\\{\\vec{v}_1,\\vec{v}_2\\}$ 这组新基下，坐标变成\n",
+        dummy,
+    )
+    assert "｛$" not in shot and "$｝" not in shot, shot
+    assert re.search(
+        r"｛\s+\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$\s+｝", shot
+    ), shot
+
+    # \lbrace form + trailing space → outside math, padded
     pad = adapt_markdown("$\\mathrm{span}\\lbrace v,w\\rbrace $\n", dummy)
     assert r"\mathrm{span}" in pad, pad
-    assert re.search(r"\$\\mathrm\{span\}\$｛\$v\$,\s*\$w\$｝", pad), pad
+    assert re.search(
+        r"\$\\mathrm\{span\}\$｛\s+\$v\$,\s*\$w\$\s+｝", pad
+    ), pad
     assert not re.search(r"\$｛[^$]*｝\$", pad), pad
+    assert "｛$" not in pad and "$｝" not in pad, pad
 
-    # already-fullwidth inside $ still extracted
+    # already-fullwidth inside $ still extracted + padded
     fw = adapt_markdown("$｛\\vec{v}₁,\\vec{v}₂｝$\n", dummy)
     assert re.search(
-        r"｛\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$｝", fw
+        r"｛\s+\$\\vec\{v\}₁\$,\s*\$\\vec\{v\}₂\$\s+｝", fw
     ), fw
+    assert "｛$" not in fw and "$｝" not in fw, fw
 
     # $x$ 乘 $\vec{v}_1$ → merged; Unicode subscripts;顿号 spans joined
     times = adapt_markdown(
