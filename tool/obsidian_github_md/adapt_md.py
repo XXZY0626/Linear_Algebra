@@ -19,7 +19,8 @@ Keeps a single in-place source that still opens in Obsidian:
   - ``\\textcolor{c}{...}`` → inner body (color extension is unreliable on GitHub)
   - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a, b$`` to avoid half-rendered spans
   - strip spaces next to ``$`` / ``$$`` delimiters (GFM: no space after open / before close)
-  - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes before ``$``
+  - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes /顿号/分号 before ``$``
+  - relation ``<`` / ``>`` inside math → ``\\lt`` / ``\\gt`` (GFM HTML eats bare ``<``)
 
 Usage (from repo root)::
 
@@ -224,15 +225,28 @@ def rewrite_scalar_times_vec(text: str) -> str:
 
 # CJK opening quotes/brackets glued to `$` break GFM math (markup#1742);
 # fullwidth set braces ｛｝ same class — ``｛$`` leaves the first span raw-leaked.
-CJK_OPEN_BEFORE_DOLLAR_RE = re.compile(r"([「『（【《｛])(\$(?!\$))")
+# 顿号/分号等 likewise: ``、$y$`` / ``;$c`` → second span raw-leaks.
+CJK_OPEN_BEFORE_DOLLAR_RE = re.compile(r"([「『（【《｛、；。：！？，])(\$(?!\$))")
+ASCII_PUNCT_BEFORE_DOLLAR_RE = re.compile(r"([;,.])(\$(?!\$))")
 # closing `$` glued to CJK close quote / fullwidth brace
 DOLLAR_BEFORE_CJK_CLOSE_RE = re.compile(r"(\$(?!\$))([」』）】》｝])")
 
 
 def pad_cjk_before_inline_math(text: str) -> str:
     text = CJK_OPEN_BEFORE_DOLLAR_RE.sub(r"\1 \2", text)
+    text = ASCII_PUNCT_BEFORE_DOLLAR_RE.sub(r"\1 \2", text)
     text = DOLLAR_BEFORE_CJK_CLOSE_RE.sub(r"\1 \2", text)
     return text
+
+
+def neutralize_relation_ops(s: str) -> str:
+    """Bare ``<`` / ``>`` inside math → ``\\lt`` / ``\\gt`` (GFM HTML)."""
+    s = re.sub(r"(?<!\\)<(?!=)", r"\\lt ", s)
+    s = re.sub(r"(?<!\\)>(?!=)", r"\\gt ", s)
+    # collapse accidental double spaces around the macros
+    s = re.sub(r"\\lt\s+", r"\\lt ", s)
+    s = re.sub(r"\\gt\s+", r"\\gt ", s)
+    return s
 
 
 def _fix_matrix_row_breaks(env_body: str) -> str:
@@ -356,6 +370,7 @@ def normalize_math_body(body: str) -> str:
     s = strip_textcolor(s)
     s = neutralize_eaten_spacing(s)
     s = neutralize_currency_dollars(s)
+    s = neutralize_relation_ops(s)
     s = neutralize_eaten_braces(s)
     s = to_unicode_subscripts(s)
 
@@ -404,9 +419,11 @@ def adapt_inline_math(text: str) -> str:
         body = m.group(1)
         fixed = to_unicode_subscripts(
             neutralize_eaten_braces(
-                neutralize_currency_dollars(
-                    neutralize_eaten_spacing(
-                        normalize_hat_macros(strip_textcolor(body))
+                neutralize_relation_ops(
+                    neutralize_currency_dollars(
+                        neutralize_eaten_spacing(
+                            normalize_hat_macros(strip_textcolor(body))
+                        )
                     )
                 )
             )
@@ -581,6 +598,7 @@ def adapt_markdown(text: str, md_path: Path) -> str:
     text = normalize_hat_macros(text)
     text = neutralize_eaten_spacing(text)
     text = neutralize_currency_dollars(text)
+    # Do NOT run neutralize_relation_ops on whole doc — would mangle HTML/blockquotes.
     text = neutralize_eaten_braces(text)
     text = to_unicode_subscripts(text)
     text = strip_textcolor(text)
@@ -698,6 +716,35 @@ def self_test() -> None:
     )
     assert not re.search(r"\$[^$\n]+\$\s*、\s*\$", times2), times2
     assert r"x\vec{v}₁" in times2 and r"y\vec{v}₂" in times2, times2
+
+    # Vectors screenshot: 、$y$ must pad; both spans kept
+    axes = adapt_markdown(
+        "- $x$ 轴、$y$ 轴的交点是**原点**\n",
+        dummy,
+    )
+    assert "、$" not in axes, axes
+    assert re.search(r"\$x\$.*、\s+\$y\$", axes), axes
+
+    # Vectors screenshot: ;$c < 0$ → pad + \lt
+    scale = adapt_markdown(
+        "箭头长度按 $|c|$ 变化;$c < 0$ 时方向反转。\n",
+        dummy,
+    )
+    assert ";$" not in scale, scale
+    assert "$c < 0$" not in scale, scale
+    assert r"\lt" in scale, scale
+    assert re.search(r";\s+\$c\s*\\lt\s*0\$", scale), scale
+
+    # Must not mangle HTML / blockquotes (relation ops are math-only)
+    html = adapt_markdown(
+        "> tip\n\n<p align=\"center\">\n<img src=\"a.png\">\n</p>\n\n$c < 0$\n",
+        dummy,
+    )
+    assert html.startswith("> tip") or "\n> tip" in html or html.lstrip().startswith(
+        "> tip"
+    ), html
+    assert "<p align=" in html and r"\lt p" not in html, html
+    assert r"\lt" in html and "$c < 0$" not in html, html
 
     print("self-test OK")
 

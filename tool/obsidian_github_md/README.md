@@ -22,6 +22,8 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | `$` 内侧空格 | 去掉（GFM 禁止 `$ ...$` / `$... $`） |
 | `$x$ 乘 $\vec{v}$` | 收成 `$x\vec{v}$` |
 | 中文 `「$` | 插入空格 `「 $` |
+| `、$y$` / `;$c`（顿号、分号等紧贴开界 `$`） | 垫空格 `、 $y$` / `; $c…$`（否则第二段原文泄漏） |
+| 数学内裸 `<` / `>` | → `\lt` / `\gt`（GFM 当 HTML，`$c < 0$` 整段泄漏） |
 | `\vec{v}_1` / `\vec{v}_{1}` | → `\vec{v}₁` Unicode 下标（GFM 会把 `_` 当强调，整段 `$…$` 原文泄漏） |
 
 Code fences (including `stl` / `html-embed`) are left untouched. `html-embed` cannot run on github.com — keep a static PNG above and/or `stl` below; tip readers in the note.
@@ -65,6 +67,6 @@ can render as a horizontal `[ 3 - 2 ]`. This adapter writes **four** backslashes
 
 - Obsidian-only callouts / Dataview / embed syntax beyond simple `![[image]]` may still differ on GitHub.
 - `html-embed` fences are **not** rewritten and **do not** execute on github.com blob preview — dual-track: PNG (+ optional `stl`) for GitHub, embed for Obsidian.
-- Inline math containing raw `<` (e.g. `$c<0$`) can still confuse GitHub HTML; prefer `$c < 0$`.
 - Very large fenced `stl` blocks are unchanged (by design).
+- Bare `<` / `>` inside math are rewritten to `\lt` / `\gt`; other HTML-confusable tokens (e.g. raw `\|` in tables) may still need care.
 - Nested fullwidth sets / braces mixed with ASCII `\{` inside one span are rare; re-run `--self-test` after rule changes. Display `$$` sets with fullwidth braces are left as-is (usually fine on GH).
