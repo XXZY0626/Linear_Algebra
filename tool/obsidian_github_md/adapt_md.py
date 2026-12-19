@@ -17,6 +17,9 @@ Keeps a single in-place source that still opens in Obsidian:
   - ``\\hat{\\imath}`` / ``\\hat{\\jmath}`` → ``\\hat{\\mathrm{i}}`` / ``\\hat{\\mathrm{j}}``
     (GitHub MathJax often leaves raw ``$\\hat{\\jmath}$`` otherwise)
   - keep ``\\textcolor{c}{...}`` / ``\\color`` (GitHub MathJax loads color; do not strip)
+  - mid-sentence simple 2-row ``bmatrix``/``pmatrix`` → ``\\left[a\\atop b\\right]``
+    (GFM inline MathJax often skips array envs; ``\\atop`` stays in plain ``$...$``)
+  - mid-sentence complex matrices → soft-promote to display ``$$`` (prose before/after kept)
   - adjacent ``$a$、$b$`` (Chinese顿号) → single ``$a, b$`` to avoid half-rendered spans
   - strip spaces next to ``$`` / ``$$`` delimiters (GFM: no space after open / before close)
   - ``$x$ 乘 $\\vec{v}$`` → ``$x\\vec{v}$``; pad space after CJK quotes /顿号/分号 before ``$``
@@ -40,7 +43,7 @@ import sys
 from pathlib import Path
 
 # Bump when shipping a verified adapter release (see README「修改历史」).
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 
 # Fenced code / stl / html-embed: leave untouched
 FENCE_RE = re.compile(r"(^```[^\n]*\n.*?\n```[ \t]*\r?\n?)", re.MULTILINE | re.DOTALL)
@@ -328,6 +331,63 @@ def _harden_matrix_envs_inline(body: str) -> str:
     )
 
 
+def _matrix_row_parts(inner: str) -> list[str]:
+    """Split a matrix env body into row strings (row-break aware)."""
+    s = _mark_tex_row_breaks(inner)
+    if "\0ROW\0" not in s:
+        return [s.strip()] if s.strip() else []
+    return [p.strip() for p in s.split("\0ROW\0") if p.strip()]
+
+
+def _is_simple_two_row_column(name: str, inner: str) -> bool:
+    """True for a plain 2×1 ``bmatrix``/``pmatrix`` (safe to rewrite with ``\\atop``)."""
+    if name not in ("bmatrix", "pmatrix"):
+        return False
+    if r"\begin{" in inner:
+        return False
+    if r"\textcolor" in inner or r"\color" in inner:
+        return False
+    parts = _matrix_row_parts(inner)
+    if len(parts) != 2:
+        return False
+    if any("&" in p for p in parts):
+        return False
+    return True
+
+
+def _column_to_atop(name: str, inner: str) -> str:
+    """``\\begin{bmatrix}a\\\\b\\end{bmatrix}`` → ``\\left[a\\atop b\\right]``."""
+    parts = _matrix_row_parts(inner)
+    a, b = parts[0], parts[1]
+    if name == "pmatrix":
+        return f"\\left({a}\\atop {b}\\right)"
+    return f"\\left[{a}\\atop {b}\\right]"
+
+
+def _rewrite_simple_column_matrices(body: str) -> tuple[str, bool]:
+    """Rewrite simple 2-row columns to ``\\atop``.
+
+    Returns ``(new_body, has_complex_matrix_left)``.
+    """
+    complex_left = False
+
+    def env_repl(m: re.Match[str]) -> str:
+        nonlocal complex_left
+        name, inner = m.group(1), m.group(2)
+        if _is_simple_two_row_column(name, inner):
+            return _column_to_atop(name, inner)
+        complex_left = True
+        return m.group(0)
+
+    new = re.sub(
+        r"\\begin\{(bmatrix|pmatrix|vmatrix|matrix)\}(.*?)\\end\{\1\}",
+        env_repl,
+        body,
+        flags=re.DOTALL,
+    )
+    return new, complex_left
+
+
 def _inline_matrix_needs_row_fix(body: str) -> bool:
     if not INLINE_MATRIX_RE.search(body):
         return False
@@ -526,12 +586,64 @@ def extract_fullwidth_braces_from_inline_math(text: str) -> str:
     return INLINE_MATH_LINE_RE.sub(repl, text)
 
 
+def _adapt_mid_sentence_matrix_line(line: str) -> list[str]:
+    """Mid-sentence matrices: simple 2-row → ``\\atop``; complex → soft ``$$``.
+
+    May return multiple lines when a complex matrix is soft-promoted.
+    """
+    if not INLINE_MATRIX_RE.search(line):
+        return [line]
+
+    result: list[str] = []
+    buf: list[str] = []
+    last = 0
+    soft_promoted = False
+
+    for mm in INLINE_MATH_LINE_RE.finditer(line):
+        body = mm.group(1)
+        if not INLINE_MATRIX_RE.search(body):
+            continue
+
+        buf.append(line[last : mm.start()])
+        last = mm.end()
+
+        rewritten, complex_left = _rewrite_simple_column_matrices(body)
+        if not complex_left and not INLINE_MATRIX_RE.search(rewritten):
+            buf.append(f"${rewritten}$")
+            continue
+
+        # Soft-promote remaining / complex matrix to display math.
+        before = "".join(buf).rstrip()
+        buf = []
+        soft_promoted = True
+        if before:
+            result.append(before)
+        display_body = normalize_math_body(rewritten)
+        result.extend(["", "$$", display_body, "$$", ""])
+
+    tail = line[last:]
+    if soft_promoted:
+        after = tail.lstrip()
+        if after:
+            result.append(after)
+        # Drop leading/trailing empties introduced only by join noise; keep $$ blanks.
+        while result and result[0] == "":
+            result.pop(0)
+        while result and result[-1] == "":
+            result.pop()
+        return result if result else [""]
+
+    buf.append(tail)
+    return ["".join(buf)]
+
+
 def promote_inline_matrices(text: str) -> str:
-    """Whole-line inline matrices → ``$$``; mid-sentence → harden row breaks only.
+    """Whole-line inline matrices → ``$$``; mid-sentence → ``\\atop`` or soft ``$$``.
 
     - Line is only ``$...bmatrix...$`` → promote to display (upright + blank lines).
-    - Same span inside prose (e.g. Chinese quotes) → stay inline; rewrite matrix
-      row breaks to four backslashes so GFM does not flatten the column.
+    - Mid-sentence simple 2×1 ``bmatrix``/``pmatrix`` → ``\\left[a\\atop b\\right]``
+      (GFM inline MathJax often ignores array envs; ``\\atop`` works in plain ``$``).
+    - Mid-sentence complex matrices → soft-promote to ``$$``; prose before/after kept.
     """
     out_lines: list[str] = []
     for line in text.split("\n"):
@@ -541,14 +653,7 @@ def promote_inline_matrices(text: str) -> str:
             out_lines.extend(["", "$$", fixed, "$$", ""])
             continue
 
-        def repl(mm: re.Match[str]) -> str:
-            body = mm.group(1)
-            if not _inline_matrix_needs_row_fix(body):
-                return mm.group(0)
-            hardened = _harden_matrix_envs_inline(body)
-            return f"${hardened}$"
-
-        out_lines.append(INLINE_MATH_LINE_RE.sub(repl, line))
+        out_lines.extend(_adapt_mid_sentence_matrix_line(line))
     return "\n".join(out_lines)
 
 
@@ -762,22 +867,26 @@ def self_test() -> None:
     assert "<p align=" in html and r"\lt p" not in html, html
     assert r"\lt" in html and "$c < 0$" not in html, html
 
-    # Mid-sentence column vector: do not split prose with $$; harden \\\\
+    # Mid-sentence simple column → \\atop; do not split prose with $$
     mid = adapt_markdown(
         "若不把箭头钉在原点，会立刻出问题「eg.列向量 "
         "$\\begin{bmatrix} 2 \\\\ 1 \\end{bmatrix}$ 」：\n",
         dummy,
     )
     assert "eg.列向量" in mid and "」" in mid, mid
-    # still one prose line containing both quotes + matrix (no $$ fence)
-    prose_lines = [
-        ln
-        for ln in mid.splitlines()
-        if "eg.列向量" in ln or (ln.strip().startswith("」") and "bmatrix" in mid)
-    ]
-    assert any("eg.列向量" in ln and "bmatrix" in ln for ln in mid.splitlines()), mid
+    assert any("eg.列向量" in ln and r"\atop" in ln for ln in mid.splitlines()), mid
+    assert "bmatrix" not in mid, mid
     assert not re.search(r"eg\.列向量\s*\n\s*\$\$", mid), mid
-    assert re.search(r"2\s*\\\\\\\\\s*1", mid), mid  # four backslashes in file
+    assert r"\left[2\atop 1\right]" in mid, mid
+
+    # Figure-1 style: 例如 … 对应 stays one line with \\atop
+    fig1 = adapt_markdown(
+        "例如 $\\begin{bmatrix} 2 \\\\ 1 \\end{bmatrix}$ 对应：沿 $x$ 正方向走 $2$\n",
+        dummy,
+    )
+    assert "$$" not in fig1, fig1
+    assert r"\left[2\atop 1\right]" in fig1, fig1
+    assert any(ln.startswith("例如") and "对应" in ln for ln in fig1.splitlines()), fig1
 
     # Whole-line inline matrix still promotes to $$
     whole = adapt_markdown(
@@ -786,6 +895,18 @@ def self_test() -> None:
     )
     assert whole.strip().startswith("$$"), whole
     assert re.search(r"3\s*\\\\\\\\\n\s*-2", whole), whole
+
+    # Mid-sentence complex (3-row) → soft-promote to $$
+    soft = adapt_markdown(
+        "见 $\\begin{bmatrix} 1 \\\\ 2 \\\\ 3 \\end{bmatrix}$ 三行。\n",
+        dummy,
+    )
+    assert "$$" in soft, soft
+    assert soft.strip().startswith("见") or "\n见\n" in soft or soft.lstrip().startswith(
+        "见"
+    ), soft
+    assert "三行" in soft, soft
+    assert re.search(r"1\s*\\\\\\\\\n\s*2\s*\\\\\\\\\n\s*3", soft), soft
 
     # Keep \\textcolor (GitHub MathJax supports color; do not strip)
     colored = adapt_markdown(
@@ -796,16 +917,21 @@ def self_test() -> None:
     assert r"\textcolor{red}{2}" in colored, colored
     assert r"\textcolor{green}{3}" in colored, colored
 
-    # Idempotent: already four file backslashes before a digit must stay four
-    # (old regex backtracked into ``\\\\\1`` = five)
+    # bmatrix with four file backslashes → \\atop; already-\\atop is idempotent
     already = adapt_markdown(
         "「eg.列向量 $\\begin{bmatrix}2\\\\\\\\1\\end{bmatrix}$ 」：\n",
         dummy,
     )
-    assert re.search(r"2\\\\\\\\1", already), already
-    assert not re.search(r"2\\\\\\\\\\1", already), already
+    assert r"\left[2\atop 1\right]" in already, already
+    assert "bmatrix" not in already, already
     already2 = adapt_markdown(already, dummy)
-    assert re.search(r"2\\\\\\\\1", already2), already2
+    assert r"\left[2\atop 1\right]" in already2, already2
+    atop_in = adapt_markdown(
+        "例如 $\\left[2\\atop 1\\right]$ 对应\n",
+        dummy,
+    )
+    assert r"\left[2\atop 1\right]" in atop_in, atop_in
+    assert "$$" not in atop_in, atop_in
 
     print(f"self-test OK (adapt_md {VERSION})")
 

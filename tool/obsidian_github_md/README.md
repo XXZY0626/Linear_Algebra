@@ -1,6 +1,6 @@
 # Obsidian → GitHub Markdown adapter
 
-**版本：`1.0.3`**（2026-12-19；保留公式 `\textcolor`，GitHub MathJax 可用）
+**版本：`1.0.4`**（2026-12-19；句中列向量改 `\atop`，复杂句中矩阵软提升 `$$`）
 
 Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine locally but break on GitHub blob preview. This tool rewrites notes **in place** to a GitHub-safe subset that Obsidian still renders.
 
@@ -21,7 +21,8 @@ Obsidian notes often use `[[wikilinks]]` and multi-line `$$` math that look fine
 | `\textcolor{c}{...}` / `\color` | **保留**（GitHub MathJax 已加载 color；红/绿等命名色可用） |
 | `$a$、$b$`（顿号隔开的相邻行内公式） | 合并为 `$a, b$`（顿号后第二段 `$` 在 GFM 常失败） |
 | 整行只有 `$...bmatrix...$` 且含 `\\` | 提升为显示 `$$` 再直立分行 |
-| 句中夹着的 `$...bmatrix...$` | **不**提升为 `$$`（避免拆断「eg.列向量 …」类行文）；矩阵行断改为文件内**四反斜杠**，减轻 GH 横排 |
+| 句中简单 2×1 `$...bmatrix/pmatrix...$` | 改写为 `$\left[a\atop b\right]$`（GFM 行内常不处理 array；`\atop` 双端可用，不拆文） |
+| 句中复杂矩阵（≥3 行 / 多列 / `\textcolor` 等） | **软提升**为 `$$` + 四反斜杠分行；前后散文保留 |
 | `$` 内侧空格 | 去掉（GFM 禁止 `$ ...$` / `$... $`） |
 | `$x$ 乘 $\vec{v}$` | 收成 `$x\vec{v}$` |
 | 中文 `「$` | 插入空格 `「 $` |
@@ -60,6 +61,7 @@ Recommended: run before commit/push of chapter `.md` files.
 | **`1.0.1`** | 2026-12-19 | 行内 `bmatrix` **仅整行**才提升为 `$$`；句中「eg.列向量 $…$」保持行内，避免引号被显示公式拆断 | 恢复 Vectors §4 用户原文；Obsidian 仍为直立列向量 |
 | **`1.0.2`** | 2026-12-19 | 句中矩阵：不提升 + **四反斜杠**加固行断；整行仍升 `$$`；self-test 锁「eg.列向量」与整行提升 | `--self-test`；Vectors 跑适配后句中举例不拆文 |
 | **`1.0.3`** | 2026-12-19 | **不再剥** `\textcolor`（GH MathJax 支持）；Vectors 房价列向量红/绿保留 | 用户图示 + `--self-test` 锁 `\textcolor{red/green}` |
+| **`1.0.4`** | 2026-12-19 | 句中简单列向量 → `\left[a\atop b\right]`；复杂句中软升 `$$`；整行仍升 `$$` | 图1「例如…对应」+ eg. 引号不拆；`--self-test`；Vectors 适配后 GH 直立 |
 
 ## Design choice
 
