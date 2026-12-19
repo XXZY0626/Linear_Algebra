@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 # Bump when shipping a verified adapter release (see README「修改历史」).
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # Fenced code / stl / html-embed: leave untouched
 FENCE_RE = re.compile(r"(^```[^\n]*\n.*?\n```[ \t]*\r?\n?)", re.MULTILINE | re.DOTALL)
@@ -523,20 +523,31 @@ def extract_fullwidth_braces_from_inline_math(text: str) -> str:
 
 
 def promote_inline_matrices(text: str) -> str:
-    """GitHub Markdown eats ``\\`` inside single-dollar math → promote those
-    one-line inline matrices to display ``$$`` blocks (safe for Obsidian too).
+    """Promote **whole-line** inline matrices to display ``$$``.
+
+    GitHub Markdown eats ``\\\\`` inside ``$...$``, so a line that is only a
+    matrix span becomes a ``$$`` block. Mid-sentence examples (e.g. inside
+    Chinese quotes) are left inline so prose is not split around a display
+    fence — Obsidian still shows a tall column; GH may flatten those rare cases.
     """
-
-    def repl(m: re.Match[str]) -> str:
-        body = m.group(1)
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        m = re.fullmatch(r"(\s*)(\$(?!\$)([^$\n]+)\$(?!\$))(\s*)", line)
+        if not m:
+            out_lines.append(line)
+            continue
+        body = m.group(3)
         if not INLINE_MATRIX_RE.search(body):
-            return m.group(0)
-        if r"\\" not in body and not re.search(r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body):
-            return m.group(0)
+            out_lines.append(line)
+            continue
+        if r"\\" not in body and not re.search(
+            r"(?<=\d)\s+\\(?!\\)\s+(?=\d)", body
+        ):
+            out_lines.append(line)
+            continue
         fixed = normalize_math_body(body)
-        return f"\n\n$$\n{fixed}\n$$\n\n"
-
-    return INLINE_MATH_LINE_RE.sub(repl, text)
+        out_lines.extend(["", "$$", fixed, "$$", ""])
+    return "\n".join(out_lines)
 
 
 def ensure_blank_lines_around_display_math(text: str) -> str:
