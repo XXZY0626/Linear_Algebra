@@ -2,9 +2,21 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.x-blue.svg)](requirements.txt)
+[![Site](https://img.shields.io/badge/Read-github.io-blue.svg)](https://xxzy0626.github.io/Linear_Algebra/)
+
+## 怎么读（主入口）
+
+| 用途 | 去哪 |
+| --- | --- |
+| **查阅笔记（推荐）** | **[https://xxzy0626.github.io/Linear_Algebra/](https://xxzy0626.github.io/Linear_Algebra/)** — 正文、公式与可拖拽 3D / 调参同页呈现 |
+| **本仓库** | 源码与工程：`notebooks/`、`assets/`、`tool/`、站点构建脚本等；clone 后可本地 Obsidian / Jupyter 复现 |
+| **github.com 源码预览** | `…/blob/main/….md` 仅适合看源文件；GitHub 安全策略在该页**禁用 JS 与 `<iframe>`**，**无法**嵌入可拖滑条，也**无法**与 github.io 合并成同一预览页 |
+
+一句话：**读笔记 → github.io；改实现 / 存文件 → 本仓库。**
 
 学习顺序：**3Blue1Brown《线性代数的本质》**（几何思想与基础直觉）→ **MIT 18.06SC**（正式体系）→ **MIT 18.065**（数据与 ML 中的矩阵方法）。用「一篇笔记一个知识点」沉淀**理论推导、代码验证与可视化**。可单独学习本块，也可作为更大知识地图中的一章接入。
 
+> 在线站首页 → [xxzy0626.github.io/Linear_Algebra](https://xxzy0626.github.io/Linear_Algebra/)  
 > 课程怎么学 / 内容介绍 → [notebooks/README.md](notebooks/README.md)  
 > 有哪些知识点 → [notebooks/线性代数目录.md](notebooks/线性代数目录.md)  
 > 3B1B 几何基础 → [notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)
@@ -15,6 +27,7 @@
 
 - **双文件讲解**：同一知识点用 `.md` 讲清定义与推导，用 `.ipynb` 做实现与作图，二者互跳，理论与代码不脱节。
 - **可复现工程骨架**：`notebooks/` / `src/` / `assets/` / `references/` 分工明确；相对路径引用，clone 即可渲染。
+- **在线交互知识库**：由 `notebooks/` 构建 MkDocs Material 站，托管于 GitHub Pages（[github.io](https://xxzy0626.github.io/Linear_Algebra/)），解决 blob 预览无法运行互动控件的问题。
 - **块内密网阅读**：配合 Obsidian + Folders to Graph 补丁（`1.2.0+block.*`），在**本仓库作为 vault 根**打开时，课程与知识点关联可以更密、更清楚。
 
 ## Features
@@ -22,6 +35,7 @@
 | 能力 | 说明 |
 | --- | --- |
 | 课程主线 | 先 3Blue1Brown 建几何直觉 → 18.06SC 向量与空间等 → 18.065 数据/信号/ML 中的矩阵方法 |
+| 在线阅读站 | [github.io](https://xxzy0626.github.io/Linear_Algebra/)：公式 + 可拖 3D / 调参；源出 `notebooks/`，构建见 `tool/pages_site/` |
 | 知识节点 | 课内 md 进图谱；ipynb / 图片 / 讲义作附件不占图 |
 | 可复用代码 | 从 notebook 提炼到 `src/`，带类型与文档字符串 |
 | 补丁可审计 | 图谱补丁源码在 [`tool/Obsidian全局图谱插件工具/`](tool/Obsidian全局图谱插件工具/README.md)，版本线与主项目分治 |
@@ -71,25 +85,30 @@ python tool/obsidian_vault_setup/setup.py --check   # 应打印 CHECK OK
 
 完整清单与维护约定：[`tool/obsidian_vault_setup/README.md`](tool/obsidian_vault_setup/README.md)。
 
-### 三维互动（PNG 静图 + Pages 真互动 + Obsidian embed）
+### 阅读与三维互动（github.io / blob / Obsidian）
 
-GitHub **笔记 blob 不能跑 JS/Plotly**，故不能在 `.md` 预览里嵌滑条。同款 Plotly 互动放在 **GitHub Pages**（`/docs`）；Obsidian 用包内 **HTML Embed 1.0.3（loopback）**。`.stl` 仅可选粗网格（单色、无轴标签，观感远弱于 PNG）。
+GitHub 在 **`github.com/.../blob/...md` 源码预览页**禁用 JS 与 `<iframe>`，因此**不能**在该页嵌入可拖拽调参控件，也**无法**把互动站「嵌回」blob。完整交互阅读请用 Pages；仓库负责存放与构建源文件。
 
-| 场景 | 验收方式 |
+| 场景 | 做什么 |
 | --- | --- |
-| **GitHub Pages（推荐）** | [互动索引](https://xxzy0626.github.io/Linear_Algebra/) → 两向量平面 / 第三向量扫空间，可调参数并旋转。 |
-| **GitHub 笔记** | [Linear_Combinations_Span_Bases.md](https://github.com/XXZY0626/Linear_Algebra/blob/main/notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Bases.md) §6：PNG 对照图2；文内链到 Pages。 |
-| **Obsidian** | 先跑上面的 `setup.py` → 阅读视图打开同上笔记 §6 → `html-embed` 可拖。 |
-| 静帧 | PNG 两边都能看。 |
+| **主查阅（推荐）** | 打开 **[github.io 知识库](https://xxzy0626.github.io/Linear_Algebra/)**：正文 + 公式 + 可拖 3D / 滑条同页（MkDocs Material，由 `notebooks/` 构建）。 |
+| **GitHub blob** | 适合看 `.md` 源码；可有 PNG / GIF 作静或动参考，**不是**完整控件预览。 |
+| **Obsidian** | 先跑上面的 `setup.py` → 阅读视图打开章节 → `html-embed` 可拖（与 Pages 同源 HTML）。 |
+
+站点构建（远程已有；push `main` 可由 Actions 部署）：
+
+- 配置与脚本：[`tool/pages_site/`](tool/pages_site/)（`mkdocs.yml`、`build_site.py`）  
+- 工作流：[`.github/workflows/pages.yml`](.github/workflows/pages.yml)  
+- 本地可选：`python tool/pages_site/build_site.py`（需 `mkdocs-material`）
+
+图示 / 互动 HTML 重导（维护用）：
 
 ```bash
-# 重导可选粗网格 STL（只写 assets，不灌回 md）
 python tool/ch02_figure_generators/_gen_ch02_stl.py
-# 重导 Plotly HTML（assets + docs/，供 embed 与 Pages）
 python tool/ch02_figure_generators/_gen_ch02_interactive_html.py
 ```
 
-`notebooks/` 课程目录在 GitHub 上只保留 **`.md` / `.ipynb`**；图示生成脚本在 [`tool/ch02_figure_generators/`](tool/ch02_figure_generators/README.md)。
+`notebooks/` 课程目录以 **`.md` / `.ipynb`** 为主；图示生成脚本在 [`tool/ch02_figure_generators/`](tool/ch02_figure_generators/README.md)。
 
 上传章节 md 前，建议跑一次 Obsidian→GitHub 数学/链接适配（原地改写，Obsidian 仍可读）：
 
@@ -104,12 +123,17 @@ python tool/check_secrets.py
 
 ```
 Linear_Algebra/
-├── README.md                 # 本文件（公众主页与复现入口）
-├── notebooks/                # 课程笔记：md 理论 + ipynb 实验（无 .py）
+├── README.md                 # 本文件（公众说明；阅读主入口见 github.io）
+├── notebooks/                # 课程笔记：md 理论 + ipynb 实验（站点正文源）
+├── docs/                     # GitHub Pages 构建产物（MkDocs 站点）
 ├── src/                      # 可复用 Python 模块
-├── assets/                   # 图示、*.stl、figures/vendor/Plotly
+├── assets/                   # 图示、互动 HTML、vendor/Plotly 等
 ├── references/               # 讲义、论文、作业（大文件见 .local/）
-├── tool/                     # Obsidian 呈现包、图谱补丁、图示生成、md 适配、密钥扫描
+├── tool/
+│   ├── pages_site/           # MkDocs 构建（mkdocs.yml、build_site.py）
+│   ├── obsidian_vault_setup/ # Obsidian 开箱呈现
+│   └── …                     # 图谱补丁、图示生成、md 适配、密钥扫描
+├── .github/workflows/        # 含 Pages 部署
 ├── requirements.txt
 └── LICENSE
 ```
@@ -123,6 +147,7 @@ Linear_Algebra/
 
 ## Learning entry
 
+- **[在线知识库](https://xxzy0626.github.io/Linear_Algebra/)** — 网页主查阅（公式 + 互动）  
 - [notebooks/README.md](notebooks/README.md) — 三条线（3B1B → 18.06SC → 18.065）：视频、作业、**课程内容介绍**与学习步骤  
 - [notebooks/线性代数目录.md](notebooks/线性代数目录.md) — 知识点清单与跳转  
 - [3Blue1Brown《线性代数的本质》](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md) — **18.06SC 之前的几何基础**：串联脊柱 + 章节正文（Ch1–2 已齐）  
