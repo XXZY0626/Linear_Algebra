@@ -50,7 +50,7 @@ $\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**
 
 ## 2. 换一组基：仍能互译，但「配方」不同
 
-向量 $\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$ 不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$ 作为基，也可另选两个不共线的向量当基来表示。例如选择 $\vec{v}₁$、$\vec{v}₂$ 作为**新的一组基**：
+向量 $\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$ 不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$ 作为基，也可另选两个不共线的向量当基来表示。例如选择 $\vec{v}₁$、$\vec{v}₂$ 作为**新的一组基**：
 
 $$
 \vec{v}₁ = \left[\begin{matrix}1\\[1pt]1\end{matrix}\right],\quad \vec{v}₂ = \left[\begin{matrix}1\\[1pt]-1\end{matrix}\right].
@@ -66,7 +66,7 @@ $$
 
 这里要分清两层意思：
 
-- 左边的 $\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$：仍是相对 **标准基** ｛ $\hat{\mathrm{i}}$, $\hat{\mathrm{j}}$ ｝写出的那根箭头（「沿轴走 $3$ 与 $-2$」）。  
+- 左边的 $\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$：仍是相对 **标准基** ｛ $\hat{\mathrm{i}}$, $\hat{\mathrm{j}}$ ｝写出的那根箭头（「沿轴走 $3$ 与 $-2$」）。  
 - 右边的系数 $\frac{1}{2}$、$\frac{5}{2}$：是相对 **新基** ｛ $\vec{v}₁$, $\vec{v}₂$ ｝的坐标——先走 $\frac{1}{2}$ 份 $\vec{v}₁$，再走 $\frac{5}{2}$ 份 $\vec{v}₂$，尖接尾后落到同一点。
 
 所以在新基下，描述**同一箭头**的那对数变成 $\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$：箭头没变，**数对（配方）变了**。

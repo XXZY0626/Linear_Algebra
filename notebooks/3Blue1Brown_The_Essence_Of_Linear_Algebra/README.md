@@ -49,7 +49,7 @@
 | 场景 | 写法 |
 | --- | --- |
 | 行内、分量含分式 | `$\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$`（站上定稿：`\large` + `matrix` + `\\[1pt]` + `\frac`） |
-| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（同结构，无 `\frac`） |
+| 行内、分量均为整数 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（无 `\large`，避免行高突兀；结构仍 `matrix`+`\\[1pt]`） |
 | 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（展示已够大，一般不加 `\large`；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
 
 - **阅读入口**：正式验收打开 [Pages 站](https://xxzy0626.github.io/Linear_Algebra/)，不要用 blob 预览判断行内分式列向量是否合格。  
