@@ -1,6 +1,6 @@
 # GitHub Pages 交互式知识库构建工具
 
-日常改笔记、导航、发布与踩坑记录 → **[`MAINTENANCE.md`](MAINTENANCE.md)**（维护准则，随版本更新）。
+日常改笔记、导航、发布与踩坑记录 → **[`MAINTENANCE.md`](MAINTENANCE.md)**（维护准则；当前工具版 **`pages_site 1.1.0`**，与 `build_site.py` 的 `VERSION` 同步）。
 
 本文件说明**构建依赖与原理**：让正文、MathJax 公式、可拖拽 Plotly 3D 滑条在同一网页呈现，同时保持 `notebooks/` 下 Obsidian 笔记为**唯一数据源**（构建不改动原笔记）。
 
@@ -28,6 +28,7 @@ python tool/pages_site/build_site.py --serve
 - 站点**不发布** `.ipynb`：构建副本里把相对路径的 `[…](*.ipynb)` 改写成 GitHub `blob/main/…` 链接，避免 github.io 上点进 `.ipynb` 出现 404；Obsidian / 仓库内源文件仍用相对路径。
 - `hooks.py` 将 Obsidian 的 `html-embed` 代码块转为响应式 `<iframe>`，内嵌 `assets/figures/*_interactive.html`（含本地 `vendor/plotly-*.min.js`，可离线）。
 - 启用 `pymdownx.arithmatex` + MathJax；在构建副本中把 GitHub 专用的四反斜杠矩阵换行还原为标准 `\\`。
+- MathJax 配置写入 staging 的 `javascripts/mathjax.js`：含 `document$.subscribe` 重排版，避免 `navigation.instant` / 点标题 ¶ 后公式露出 `\(...\)` 原文（见 MAINTENANCE 1.1.0）。
 - 剔除静态站无意义的 `dataview` 块。
 
 ## 自动部署

@@ -10,10 +10,11 @@
 
 ## 2026-12-25
 
-### Pages：点标题后公式变 LaTeX 原文
+### Pages：点标题后公式变 LaTeX 原文 → 工具升 **`pages_site 1.1.0`**
 
 - **原因**：启用了 Material `navigation.instant`，点 ¶ / 侧栏换页会替换正文 HTML，但未在 `document$` 回调里调用 MathJax 重排版。  
-- **处理**：[`tool/pages_site/build_site.py`](tool/pages_site/build_site.py) 的 `MATH_CONFIG_JS` 增加 `document$.subscribe` → `typesetClear` / `typesetPromise`。
+- **处理**：[`tool/pages_site/build_site.py`](tool/pages_site/build_site.py) 的 `MATH_CONFIG_JS` 增加 `document$.subscribe` → `typesetClear` / `typesetPromise`；引入 `VERSION = "1.1.0"`。  
+- **留痕**：[`tool/pages_site/MAINTENANCE.md`](tool/pages_site/MAINTENANCE.md) 版本表 + §1 行内向量定稿 + §4 Instant/¶ 验收项；同目录 `README.md` 同步。
 
 ### 二维列向量定稿（行内 + 展示）
 

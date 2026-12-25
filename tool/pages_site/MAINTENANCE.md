@@ -2,6 +2,8 @@
 
 面向本仓网站 [https://xxzy0626.github.io/Linear_Algebra/](https://xxzy0626.github.io/Linear_Algebra/)：给人与 Agent 读的**活文档**。准则会随版本改，请改完后更新本文件；站点故障、踩坑、发布变更往文末「问题与版本记录」追加。
 
+**当前站点工具版本：`pages_site 1.1.0`**（与 [`build_site.py`](build_site.py) 中 `VERSION` 一致）。
+
 构建原理与本地预览见同目录 [`README.md`](README.md)。路径一律相对仓库根。
 
 ---
@@ -14,6 +16,8 @@
 | `assets/figures/` | 配图（PNG）、动态 GIF、可拖拽 Plotly `*_interactive.html`。生成脚本示例：`tool/ch02_figure_generators/`。 |
 
 读者在 **github.io** 读；维护者在 **`notebooks/` + `assets/`** 写。`docs/` 是构建产物，不是第二套手写笔记，勿合并进 `notebooks/` / `assets/`。
+
+**行内二维列向量（站上定稿，2026-12-25）**：`$\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（整数与分式统一；分式用 `\frac`；**不加** `\large`）。展示 `$$` 简单 2×1 同结构。细节与禁则见 [`notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md`](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)。**验收入口 = github.io**；GFM blob 不作公式验收。
 
 ---
 
@@ -40,7 +44,7 @@ nav:
 
 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。
 
-之后只需改 `notebooks/`、`assets/figures/`（及必要时 `mkdocs.yml`）并推送到 `main`；[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) 会安装 `mkdocs-material`、跑 `python tool/pages_site/build_site.py`，并把 `./site` 部署到 Pages。
+之后只需改 `notebooks/`、`assets/figures/`（及必要时 `mkdocs.yml` / `build_site.py`）并推送到 `main`；[`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) 会安装 `mkdocs-material`、跑 `python tool/pages_site/build_site.py`，并把 `./site` 部署到 Pages。
 
 ### 方式 B（备选：Source = Deploy from a branch → `/docs`）
 
@@ -61,18 +65,20 @@ nav:
 | --- | --- |
 | blob 源码页公式与链接 | `python tool/obsidian_github_md/adapt_md.py <修改的.md>`，保证别人在 `github.com` 看 `.md` 时也能渲染 |
 | 本地预览站 | `python tool/pages_site/build_site.py --serve` → 打开提示的本地地址，确认导航、公式、iframe 互动 |
+| Instant / 标题 ¶ | 打开任意含公式页 → 点标题旁 ¶ 或侧栏换页 → 公式应仍渲染，不得露出 `\(...\)` / `\[...\]` 原文 |
 | 敏感与本机指纹 | 待上传文件勿含绝对路径、token、本机代理端口；公开说明只用仓库相对路径 |
 
 ---
 
 ## 问题与版本记录
 
-以后站点构建失败、导航漏页、iframe / MathJax 异常、发布源切换等，**在此追加一行**（新在上）。
+以后站点构建失败、导航漏页、iframe / MathJax 异常、发布源切换、定稿约定变更等，**在此追加一行**（新在上）。升工具版时同步改 `build_site.py` 的 `VERSION` 与文首版本行。
 
-| 日期 | 现象 / 需求 | 处理与结论 | 涉及路径 |
-| --- | --- | --- | --- |
-| 2026-12-25 | 点标题 ¶ / Instant 跳转后公式变 `\(...\)` 原文 | `navigation.instant` 换正文后未重跑 MathJax；在 `MATH_CONFIG_JS` 加 `document$.subscribe` → `typesetPromise` | `tool/pages_site/build_site.py` |
-| 2026-12-25 | 展示式简单 2×1 `bmatrix` 行距过疏 | 改为 `$\left[\begin{matrix}a\\[1pt]b\end{matrix}\right]$`（单行 `$$`）；复杂矩阵仍四反斜杠 `bmatrix`；`adapt_md` 1.0.5 待观感确认后跟 | Ch2/Vectors 展示式；3B1B README |
-| 2026-12-25 | 站内点相对链接 `….ipynb` → github.io 404 | MkDocs 只构建 `.md`；在 `build_site.py` 构建副本中把 `*.ipynb` 链接改写为 GitHub blob（源笔记相对路径不变） | `tool/pages_site/build_site.py` |
-| 2026-12-20 | Ch2 正名 Bases→Basis；§6 GIF 改静图；需 Agent 可续读的项目日志 | 文件与 nav 全仓改 `Linear_Combinations_Span_Basis`；§6 用 `plane.png`/`third.png` + `html-embed`；commit `823cb82`，Actions 验收站侧栏/插图；新增根 [`CHANGELOG.md`](../../CHANGELOG.md) 汇总 12-19～12-20 | `notebooks/.../Linear_Combinations_Span_Basis.md`、`mkdocs.yml`、`CHANGELOG.md` |
-| 2026-12-19 | 需要可随版本更新的日常维护准则，供开发者与 Agent 续读 | 新建本文件；四类：只改源头、`nav`、发布 A/B、推送前检查；根 README 短链至此 | `tool/pages_site/MAINTENANCE.md` |
+| 版本 | 日期 | 现象 / 需求 | 处理与结论 | 涉及路径 / commit |
+| --- | --- | --- | --- | --- |
+| **1.1.0** | 2026-12-25 | 点标题 ¶ / Instant 跳转后整页公式变 `\(...\)` 原文；日常使用才暴露 | `navigation.instant` 换正文后未重跑 MathJax；`MATH_CONFIG_JS` 增加 `document$.subscribe` → `typesetClear` / `typesetPromise`；§4 增验收项 | `build_site.py`；`d2d087e` |
+| 1.1.0（内容约定） | 2026-12-25 | 行内二维列向量行高突兀；需统一站上定稿 | 行内一律 `matrix`+`\\[1pt]`、**不加** `\large`（整数/分式）；Pages 为准、blob 不作验收；Ch2 / Vectors 已对齐 | 3B1B 笔记与 README、`CHANGELOG.md`；`b491563`…`9df3fdd` |
+| 1.0.1 | 2026-12-25 | 展示式简单 2×1 `bmatrix` 行距过疏 | 改为 `$\left[\begin{matrix}a\\[1pt]b\end{matrix}\right]$`（单行 `$$`）；复杂矩阵仍四反斜杠 `bmatrix`；`adapt_md` 1.0.5 待观感确认后跟 | Ch2/Vectors 展示式；3B1B README |
+| 1.0.1 | 2026-12-25 | 站内点相对链接 `….ipynb` → github.io 404 | MkDocs 只构建 `.md`；构建副本中把 `*.ipynb` 链接改写为 GitHub blob（源笔记相对路径不变） | `build_site.py` |
+| 1.0.0 | 2026-12-20 | Ch2 正名 Bases→Basis；§6 GIF 改静图；需 Agent 可续读的项目日志 | 文件与 nav 全仓改 `Linear_Combinations_Span_Basis`；§6 用静图 PNG + `html-embed`；新增根 `CHANGELOG.md` | `mkdocs.yml`、Ch2 笔记、`CHANGELOG.md`；`823cb82` |
+| 1.0.0 | 2026-12-19 | 需要可随版本更新的日常维护准则 | 新建本文件；四类：只改源头、`nav`、发布 A/B、推送前检查 | `MAINTENANCE.md` |

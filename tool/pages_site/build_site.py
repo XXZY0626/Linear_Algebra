@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+# Bump with site-tooling changes; keep in sync with MAINTENANCE.md「问题与版本记录」.
+VERSION = "1.1.0"
+
 ROOT = Path(__file__).resolve().parents[2]
 STAGING = ROOT / ".pages_src"
 SITE_OUT = ROOT / "site"
@@ -154,7 +157,7 @@ def prepare_staging() -> None:
     js_dir.mkdir(parents=True, exist_ok=True)
     (js_dir / "mathjax.js").write_text(MATH_CONFIG_JS, encoding="utf-8")
 
-    print(f"staging ready: {STAGING}")
+    print(f"staging ready: {STAGING} (pages_site {VERSION})")
 
 
 def run_mkdocs(serve: bool = False, port: int = 8000) -> int:
