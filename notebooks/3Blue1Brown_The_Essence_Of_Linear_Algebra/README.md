@@ -48,12 +48,11 @@
 
 | 场景 | 写法 |
 | --- | --- |
-| 行内、分量含分式 | `$\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$`（站上定稿：`\large` + `matrix` + `\\[1pt]` + `\frac`） |
-| 行内、分量均为整数 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（无 `\large`，避免行高突兀；结构仍 `matrix`+`\\[1pt]`） |
-| 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（展示已够大，一般不加 `\large`；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
+| **行内**（整数或分式，统一） | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$` / `$\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$`（`matrix` + `\\[1pt]`；**不加** `\large`） |
+| 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（同结构；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
 
-- **阅读入口**：正式验收打开 [Pages 站](https://xxzy0626.github.io/Linear_Algebra/)，不要用 blob 预览判断行内分式列向量是否合格。  
-- **blob 已知限制**：GFM 行内 MathJax 对「`matrix` + 行中 `\\[1pt]`」常原文泄漏或排得很扁；**无法**改 GitHub 引擎规则。不要为迁就 blob 改写成斜线分数、升 `$$`，或退回 `\atop` 当站上定稿。  
+- **阅读入口**：正式验收打开 [Pages 站](https://xxzy0626.github.io/Linear_Algebra/)，不要用 blob 预览判断行内列向量是否合格。  
+- **blob 已知限制**：GFM 行内 MathJax 对「`matrix` + 行中 `\\[1pt]`」常原文泄漏或排得很扁；**无法**改 GitHub 引擎规则。不要为迁就 blob 改写成斜线分数、升 `$$`，或退回 `\atop` / 加 `\large` 当站上定稿。  
 - **禁止** `1/2`、`5/2` 斜线分数；分式一律 `\frac{…}{…}`。  
 - **禁止**为撑大而把**行内**列向量拆成单独一行 `$$…$$`（除非另有约定）。  
 - **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。

@@ -69,7 +69,7 @@ $$
 - 左边的 $\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$：仍是相对 **标准基** ｛ $\hat{\mathrm{i}}$, $\hat{\mathrm{j}}$ ｝写出的那根箭头（「沿轴走 $3$ 与 $-2$」）。  
 - 右边的系数 $\frac{1}{2}$、$\frac{5}{2}$：是相对 **新基** ｛ $\vec{v}₁$, $\vec{v}₂$ ｝的坐标——先走 $\frac{1}{2}$ 份 $\vec{v}₁$，再走 $\frac{5}{2}$ 份 $\vec{v}₂$，尖接尾后落到同一点。
 
-所以在新基下，描述**同一箭头**的那对数变成 $\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$：箭头没变，**数对（配方）变了**。
+所以在新基下，描述**同一箭头**的那对数变成 $\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$：箭头没变，**数对（配方）变了**。
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch02_alt_basis_combo.png" width="400" alt="同一向量 [3,-2] 在另一组基下的线性组合">
