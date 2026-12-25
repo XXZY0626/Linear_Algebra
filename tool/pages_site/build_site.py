@@ -31,6 +31,7 @@ FIGURES = ROOT / "assets" / "figures"
 GITHUB_BLOB_BASE = "https://github.com/XXZY0626/Linear_Algebra/blob/main"
 
 # Optional: fix Markdown relative image paths & 4-backslash matrix breaks for MathJax in MkDocs
+# Instant navigation replaces article HTML; MathJax must re-typeset (Material docs).
 MATH_CONFIG_JS = """window.MathJax = {
   tex: {
     inlineMath: [["\\\\(", "\\\\)"], ["$", "$"]],
@@ -43,6 +44,15 @@ MATH_CONFIG_JS = """window.MathJax = {
     processHtmlClass: "arithmatex"
   }
 };
+document$.subscribe(() => {
+  if (typeof MathJax === "undefined" || !MathJax.typesetPromise) return;
+  if (MathJax.startup && MathJax.startup.output && MathJax.startup.output.clearCache) {
+    MathJax.startup.output.clearCache();
+  }
+  if (MathJax.typesetClear) MathJax.typesetClear();
+  if (MathJax.texReset) MathJax.texReset();
+  MathJax.typesetPromise();
+});
 """
 
 

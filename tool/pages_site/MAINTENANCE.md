@@ -71,6 +71,7 @@ nav:
 
 | 日期 | 现象 / 需求 | 处理与结论 | 涉及路径 |
 | --- | --- | --- | --- |
+| 2026-12-25 | 点标题 ¶ / Instant 跳转后公式变 `\(...\)` 原文 | `navigation.instant` 换正文后未重跑 MathJax；在 `MATH_CONFIG_JS` 加 `document$.subscribe` → `typesetPromise` | `tool/pages_site/build_site.py` |
 | 2026-12-25 | 展示式简单 2×1 `bmatrix` 行距过疏 | 改为 `$\left[\begin{matrix}a\\[1pt]b\end{matrix}\right]$`（单行 `$$`）；复杂矩阵仍四反斜杠 `bmatrix`；`adapt_md` 1.0.5 待观感确认后跟 | Ch2/Vectors 展示式；3B1B README |
 | 2026-12-25 | 站内点相对链接 `….ipynb` → github.io 404 | MkDocs 只构建 `.md`；在 `build_site.py` 构建副本中把 `*.ipynb` 链接改写为 GitHub blob（源笔记相对路径不变） | `tool/pages_site/build_site.py` |
 | 2026-12-20 | Ch2 正名 Bases→Basis；§6 GIF 改静图；需 Agent 可续读的项目日志 | 文件与 nav 全仓改 `Linear_Combinations_Span_Basis`；§6 用 `plane.png`/`third.png` + `html-embed`；commit `823cb82`，Actions 验收站侧栏/插图；新增根 [`CHANGELOG.md`](../../CHANGELOG.md) 汇总 12-19～12-20 | `notebooks/.../Linear_Combinations_Span_Basis.md`、`mkdocs.yml`、`CHANGELOG.md` |

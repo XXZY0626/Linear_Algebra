@@ -10,6 +10,11 @@
 
 ## 2026-12-25
 
+### Pages：点标题后公式变 LaTeX 原文
+
+- **原因**：启用了 Material `navigation.instant`，点 ¶ / 侧栏换页会替换正文 HTML，但未在 `document$` 回调里调用 MathJax 重排版。  
+- **处理**：[`tool/pages_site/build_site.py`](tool/pages_site/build_site.py) 的 `MATH_CONFIG_JS` 增加 `document$.subscribe` → `typesetClear` / `typesetPromise`。
+
 ### 二维列向量定稿（行内 + 展示）
 
 - **行内二维列向量（统一）**：`$\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（整数与分式同结构；分式用 `\frac`，禁止斜线；**不加** `\large`）。Ch2 / Vectors 已对齐。  
