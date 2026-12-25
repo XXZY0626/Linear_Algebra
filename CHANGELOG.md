@@ -14,8 +14,8 @@
 
 - **配图** [`3b1b_ch02_alt_basis_combo.png`](assets/figures/3b1b_ch02_alt_basis_combo.png)：右上「新基坐标 ≠ 标准基数对」；tip 旁绿色紧凑 `[3;-2]`；分式向量在**固定外框**内略放大字号并拉开上下间距；`5/2 v₂` 标签避开 x=3 刻度。生成器：[`tool/ch02_figure_generators/_gen_ch02_figures.py`](tool/ch02_figure_generators/_gen_ch02_figures.py)（`col_vec_*` badge + `_blank_xticks`）。  
 - **标准基图** [`3b1b_ch02_std_basis_combo.png`](assets/figures/3b1b_ch02_std_basis_combo.png)：列向量缩小；竖箭挡住的 x=3 刻度隐藏。  
-- **张成三种情形表**：HTML `<table>` + **flex 居中**（勿用 `<p>` 包 `<table>`，浏览器会拆开导致不居中）。笔记：[`Linear_Combinations_Span_Basis.md`](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md) §4。  
-- **验收**：github.io Ch2 页；换基图定稿保持 `379257f` 一带观感。
+- **张成三种情形表**：HTML `<table>` + **flex 居中**（勿用 `<p>` 包 `<table>`）。样板写入 [`MAINTENANCE.md`](tool/pages_site/MAINTENANCE.md) §1；**后续表格照此**。笔记：[`Linear_Combinations_Span_Basis.md`](notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/Linear_Combinations_Span_Basis.md) §4。  
+- **验收**：github.io Ch2 页；换基图定稿保持 `379257f` 一带观感；表居中定稿维持现状。
 
 ### 承接 12-25（已合入，此处索引）
 

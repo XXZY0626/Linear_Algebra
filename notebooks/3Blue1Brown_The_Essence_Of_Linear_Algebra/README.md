@@ -57,6 +57,8 @@
 - **禁止**为撑大而把**行内**列向量拆成单独一行 `$$…$$`（除非另有约定）。  
 - **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。
 
+**正文表格居中（2026-12-26）**：HTML `<table>` 外包 `display:flex; justify-content:center`；**勿用** `<p>` 包表。样板与细则见 [`tool/pages_site/MAINTENANCE.md`](../../tool/pages_site/MAINTENANCE.md) §1；Ch2 §4 张成表为样例。后续新表照此。
+
 旧稿 `LineaCombinations_Span_Basis.md`、各类「副本 / 备份 / 原件」仅本地草稿，不作为正式入口。
 
 ## 三维互动（Ch2）

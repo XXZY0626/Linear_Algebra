@@ -19,6 +19,18 @@
 
 **行内二维列向量（站上定稿，2026-12-25）**：`$\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（整数与分式统一；分式用 `\frac`；**不加** `\large`）。展示 `$$` 简单 2×1 同结构。细节与禁则见 [`notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md`](../../notebooks/3Blue1Brown_The_Essence_Of_Linear_Algebra/README.md)。**验收入口 = github.io**；GFM blob 不作公式验收。
 
+**正文表格居中（定稿，2026-12-26）**：需要居中的表用 HTML，**勿用** `<p>` 包 `<table>`（浏览器会拆开）。样板：
+
+```html
+<div style="display: flex; justify-content: center; margin: 1em 0;">
+<table style="width: max-content !important; display: table !important; margin: 0;">
+…
+</table>
+</div>
+```
+
+后续新表照此设置；样例见 Ch2 `Linear_Combinations_Span_Basis.md` §4。
+
 ---
 
 ## 2. 新增章节时更新导航
