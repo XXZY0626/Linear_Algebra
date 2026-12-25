@@ -125,7 +125,7 @@ def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", zoom=0.28):
     ax.add_artist(ab)
 
 
-def col_vec_math_label(ax, x, y, top, bottom, fontsize=11, color="#333333", zoom=0.36):
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=12, color="#333333", zoom=0.40):
     """Place a compact mathtext column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
@@ -205,12 +205,12 @@ ax.text(
     bbox=bbox,
 )
 ax.text(
-    2.95,
-    -0.35,
+    2.15,
+    0.15,
     r"$\frac{5}{2}\vec{v}_2$",
     color="#ff7f0e",
-    fontsize=13,
-    ha="left",
+    fontsize=12,
+    ha="center",
     va="bottom",
     bbox=bbox,
 )
