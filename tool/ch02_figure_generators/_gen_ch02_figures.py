@@ -82,20 +82,19 @@ def _col_vec_badge(
 
     import matplotlib.image as mpimg
 
-    # int: tighter box; frac: a bit taller for \frac glyphs
+    # int: compact; frac: slightly taller but smaller type so brackets stay balanced
     if kind == "frac":
-        fig_w, fig_h, y_top, y_bot = 0.78, 1.00, 0.66, 0.34
-        x0, x1, y0, y1, hook = 0.16, 0.84, 0.10, 0.90, 0.10
+        fig_w, fig_h, y_top, y_bot = 0.72, 0.92, 0.65, 0.35
+        x0, x1, y0, y1, hook = 0.17, 0.83, 0.11, 0.89, 0.09
     else:
-        fig_w, fig_h, y_top, y_bot = 0.70, 0.88, 0.64, 0.36
-        x0, x1, y0, y1, hook = 0.18, 0.82, 0.11, 0.89, 0.10
+        fig_w, fig_h, y_top, y_bot = 0.62, 0.78, 0.63, 0.37
+        x0, x1, y0, y1, hook = 0.19, 0.81, 0.12, 0.88, 0.09
 
     fig = plt.figure(figsize=(fig_w, fig_h), dpi=dpi)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
-    # Always center — right-align left empty space and made -2 kiss the right bar.
     ax.text(0.50, y_top, top, ha="center", va="center", fontsize=fontsize, color=color)
     ax.text(0.50, y_bot, bottom, ha="center", va="center", fontsize=fontsize, color=color)
     kw = dict(color=color, lw=1.3, solid_capstyle="round", solid_joinstyle="miter", clip_on=False)
@@ -108,7 +107,7 @@ def _col_vec_badge(
     return mpimg.imread(buf)
 
 
-def col_vec_label(ax, x, y, a, b, fontsize=12, color="black", zoom=0.36):
+def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", zoom=0.28):
     """Place a compact integer column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
@@ -126,7 +125,7 @@ def col_vec_label(ax, x, y, a, b, fontsize=12, color="black", zoom=0.36):
     ax.add_artist(ab)
 
 
-def col_vec_math_label(ax, x, y, top, bottom, fontsize=12, color="#333333", zoom=0.40):
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=9, color="#333333", zoom=0.30):
     """Place a compact mathtext column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
@@ -140,6 +139,13 @@ def col_vec_math_label(ax, x, y, top, bottom, fontsize=12, color="#333333", zoom
     )
     ab.set_zorder(6)
     ax.add_artist(ab)
+
+
+def _blank_xticks(ax, *values):
+    """Hide axis tick labels that sit under vertical arrows (e.g. x=3)."""
+    for tick, lab in zip(ax.get_xticks(), ax.get_xticklabels()):
+        if any(abs(tick - v) < 1e-6 for v in values):
+            lab.set_text("")
 
 
 # ----- 1. standard basis combo: 3 i - 2 j -----
@@ -160,9 +166,10 @@ draw_arrow(ax, (0, 0), result, "#2ca02c", lw=2.6)
 ax.text(1.15, 0.18, r"$\hat{\imath}$", color="#1f77b4", fontsize=12)
 ax.text(0.12, 1.15, r"$\hat{\jmath}$", color="#ff7f0e", fontsize=12)
 ax.text(1.55, 0.35, r"$3\hat{\imath}$", color="#1f77b4", fontsize=11)
-ax.text(3.15, -1.0, r"$-2\hat{\jmath}$", color="#ff7f0e", fontsize=11)
+ax.text(3.35, -1.0, r"$-2\hat{\jmath}$", color="#ff7f0e", fontsize=11)
 ax.text(2.15, -2.55, r"$3\hat{\imath}-2\hat{\jmath}$", color="#2ca02c", fontsize=11)
-col_vec_label(ax, 3.95, -2.15, 3, -2, color="#2ca02c")
+col_vec_label(ax, 4.05, -2.15, 3, -2, color="#2ca02c")
+_blank_xticks(ax, 3)  # vertical -2ĵ sits on x=3
 ax.set_title(r"Standard basis:  $[3,\,-2] = 3\hat{\imath} + (-2)\hat{\jmath}$")
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_std_basis_combo.png", bbox_inches="tight", facecolor="white")
@@ -185,8 +192,8 @@ draw_arrow(ax, (0, 0), half_v1, "#1f77b4", lw=2.6, ls="dashed")
 draw_arrow(ax, half_v1, target, "#ff7f0e", lw=2.6, ls="dashed")
 draw_arrow(ax, (0, 0), target, "#2ca02c", lw=2.8)
 
-ax.text(1.35, 1.25, r"$\vec{v}_1$", color="#1f77b4", fontsize=13, bbox=bbox)
-ax.text(1.35, -1.4, r"$\vec{v}_2$", color="#ff7f0e", fontsize=13, bbox=bbox)
+ax.text(0.55, 1.45, r"$\vec{v}_1$", color="#1f77b4", fontsize=12, bbox=bbox)
+ax.text(1.35, -1.4, r"$\vec{v}_2$", color="#ff7f0e", fontsize=12, bbox=bbox)
 ax.text(
     -0.55,
     0.85,
@@ -218,12 +225,13 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.80, -1.90, 3, -2, color="#2ca02c")
+col_vec_label(ax, 4.85, -1.85, 3, -2, color="#2ca02c")
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
-neq_y = 1.55
-col_vec_math_label(ax, 2.40, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$")
-ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=14, ha="center", va="center", zorder=6)
-col_vec_label(ax, 4.70, neq_y, 3, -2, color="#333333")
+neq_y = 1.85
+col_vec_math_label(ax, 3.05, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$")
+ax.text(3.95, neq_y, r"$\neq$", color="#333333", fontsize=13, ha="center", va="center", zorder=6)
+col_vec_label(ax, 4.85, neq_y, 3, -2, color="#333333")
+_blank_xticks(ax, 3)  # tip lands on x=3; keep tick readable off the shaft
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
