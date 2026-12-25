@@ -75,43 +75,45 @@ def _col_vec_badge(
     color: str,
     fontsize: float = 12,
     dpi: int = 220,
-    align: str = "center",
+    kind: str = "int",
 ):
-    """Render a compact [top; bottom] badge to an RGBA array (independent of axes aspect)."""
+    """Render a compact [top; bottom] badge (axes-aspect independent)."""
     from io import BytesIO
 
     import matplotlib.image as mpimg
 
-    # Tall enough that fractions / minus never kiss the hooks.
-    fig = plt.figure(figsize=(0.72, 1.05), dpi=dpi)
+    # int: tighter box; frac: a bit taller for \frac glyphs
+    if kind == "frac":
+        fig_w, fig_h, y_top, y_bot = 0.78, 1.00, 0.66, 0.34
+        x0, x1, y0, y1, hook = 0.16, 0.84, 0.10, 0.90, 0.10
+    else:
+        fig_w, fig_h, y_top, y_bot = 0.70, 0.88, 0.64, 0.36
+        x0, x1, y0, y1, hook = 0.18, 0.82, 0.11, 0.89, 0.10
+
+    fig = plt.figure(figsize=(fig_w, fig_h), dpi=dpi)
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.axis("off")
-    if align == "right":
-        # Digits share an x so 3 sits over 2; minus hangs into left pad.
-        tx, ha = 0.62, "right"
-    else:
-        tx, ha = 0.50, "center"
-    ax.text(tx, 0.68, top, ha=ha, va="center", fontsize=fontsize, color=color)
-    ax.text(tx, 0.32, bottom, ha=ha, va="center", fontsize=fontsize, color=color)
-    x0, x1, y0, y1, hook = 0.14, 0.86, 0.06, 0.94, 0.11
-    kw = dict(color=color, lw=1.35, solid_capstyle="round", solid_joinstyle="miter", clip_on=False)
+    # Always center — right-align left empty space and made -2 kiss the right bar.
+    ax.text(0.50, y_top, top, ha="center", va="center", fontsize=fontsize, color=color)
+    ax.text(0.50, y_bot, bottom, ha="center", va="center", fontsize=fontsize, color=color)
+    kw = dict(color=color, lw=1.3, solid_capstyle="round", solid_joinstyle="miter", clip_on=False)
     ax.plot([x0 + hook, x0, x0, x0 + hook], [y1, y1, y0, y0], **kw)
     ax.plot([x1 - hook, x1, x1, x1 - hook], [y1, y1, y0, y0], **kw)
     buf = BytesIO()
-    fig.savefig(buf, format="png", dpi=dpi, transparent=True, pad_inches=0.03, bbox_inches="tight")
+    fig.savefig(buf, format="png", dpi=dpi, transparent=True, pad_inches=0.02, bbox_inches="tight")
     plt.close(fig)
     buf.seek(0)
     return mpimg.imread(buf)
 
 
-def col_vec_label(ax, x, y, a, b, fontsize=13, color="black", zoom=0.38):
+def col_vec_label(ax, x, y, a, b, fontsize=12, color="black", zoom=0.36):
     """Place a compact integer column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
     img = _col_vec_badge(
-        f"${int(a)}$", f"${int(b)}$", color=color, fontsize=fontsize, align="right"
+        f"${int(a)}$", f"${int(b)}$", color=color, fontsize=fontsize, kind="int"
     )
     ab = AnnotationBbox(
         OffsetImage(img, zoom=zoom),
@@ -124,11 +126,11 @@ def col_vec_label(ax, x, y, a, b, fontsize=13, color="black", zoom=0.38):
     ax.add_artist(ab)
 
 
-def col_vec_math_label(ax, x, y, top, bottom, fontsize=13, color="#333333", zoom=0.42):
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=12, color="#333333", zoom=0.40):
     """Place a compact mathtext column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
-    img = _col_vec_badge(top, bottom, color=color, fontsize=fontsize, align="center")
+    img = _col_vec_badge(top, bottom, color=color, fontsize=fontsize, kind="frac")
     ab = AnnotationBbox(
         OffsetImage(img, zoom=zoom),
         (x, y),
@@ -160,7 +162,7 @@ ax.text(0.12, 1.15, r"$\hat{\jmath}$", color="#ff7f0e", fontsize=12)
 ax.text(1.55, 0.35, r"$3\hat{\imath}$", color="#1f77b4", fontsize=11)
 ax.text(3.15, -1.0, r"$-2\hat{\jmath}$", color="#ff7f0e", fontsize=11)
 ax.text(2.15, -2.55, r"$3\hat{\imath}-2\hat{\jmath}$", color="#2ca02c", fontsize=11)
-col_vec_label(ax, 3.95, -2.15, 3, -2, color="#2ca02c", fontsize=13, zoom=0.40)
+col_vec_label(ax, 3.95, -2.15, 3, -2, color="#2ca02c")
 ax.set_title(r"Standard basis:  $[3,\,-2] = 3\hat{\imath} + (-2)\hat{\jmath}$")
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_std_basis_combo.png", bbox_inches="tight", facecolor="white")
@@ -216,12 +218,12 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.80, -1.90, 3, -2, color="#2ca02c", fontsize=13, zoom=0.40)
+col_vec_label(ax, 4.80, -1.90, 3, -2, color="#2ca02c")
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
 neq_y = 1.55
-col_vec_math_label(ax, 2.40, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=13, zoom=0.48)
+col_vec_math_label(ax, 2.40, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$")
 ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=14, ha="center", va="center", zorder=6)
-col_vec_label(ax, 4.70, neq_y, 3, -2, color="#333333", fontsize=13, zoom=0.40)
+col_vec_label(ax, 4.70, neq_y, 3, -2, color="#333333")
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
