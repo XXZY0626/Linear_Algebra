@@ -69,29 +69,49 @@ def draw_arrow(ax, start, end, color, lw=2.2, ls="-", alpha=1.0, zorder=3):
     )
 
 
-def col_vec_label(ax, x, y, a, b, fontsize=10, color="black"):
-    ax.text(
+def _draw_square_brackets(ax, x, y, half_h, half_w, color, pad=0.34, hook=0.10, lw=1.4):
+    """Tall [] as polylines so components stay inside (ASCII glyphs do not scale)."""
+    top, bot = y + half_h + pad, y - half_h - pad
+    xl, xr = x - half_w, x + half_w
+    kw = dict(color=color, lw=lw, solid_capstyle="round", solid_joinstyle="miter", zorder=5)
+    ax.plot([xl + hook, xl, xl, xl + hook], [top, top, bot, bot], **kw)
+    ax.plot([xr - hook, xr, xr, xr - hook], [top, top, bot, bot], **kw)
+
+
+def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", half_h=0.36, half_w=0.48):
+    """Bracketed integer 2×1 with path brackets; wide enough that -2 clears '['."""
+    col_vec_math_label(
+        ax,
         x,
         y,
-        f"{a}\n{b}",
+        f"${int(a)}$",
+        f"${int(b)}$",
         fontsize=fontsize,
         color=color,
-        ha="center",
-        va="center",
-        linespacing=1.25,
-        zorder=6,
+        half_h=half_h,
+        half_w=half_w,
+        pad=0.34,
     )
-    ax.text(x - 0.16, y, '[', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
-    ax.text(x + 0.16, y, "]", fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
 
 
-def col_vec_math_label(ax, x, y, top, bottom, fontsize=11, color="#333333", half_h=0.28, half_w=0.22):
+def col_vec_math_label(
+    ax,
+    x,
+    y,
+    top,
+    bottom,
+    fontsize=11,
+    color="#333333",
+    half_h=0.40,
+    half_w=0.40,
+    pad=0.32,
+):
     """Bracketed 2×1; top/bottom are mathtext (mpl 3.3 has no matrix/atop)."""
-    ax.text(x, y + half_h, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    ax.text(x, y - half_h, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    ax.text(x - half_w, y, "[", fontsize=fontsize + 10, color=color, ha="center", va="center", zorder=6)
-    ax.text(x + half_w, y, "]", fontsize=fontsize + 10, color=color, ha="center", va="center", zorder=6)
-
+    # Slight right bias when leading minus would otherwise kiss the left bar.
+    cx = x + 0.04 if bottom.strip().startswith("$-") else x
+    ax.text(cx, y + half_h, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    ax.text(cx, y - half_h, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    _draw_square_brackets(ax, x, y, half_h, half_w, color, pad=pad)
 
 # ----- 1. standard basis combo: 3 i - 2 j -----
 fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
@@ -169,12 +189,12 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.55, -2.15, 3, -2, color="#2ca02c")
+col_vec_label(ax, 4.80, -2.00, 3, -2, color="#2ca02c", fontsize=11)
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
-neq_y = 1.65
-col_vec_math_label(ax, 2.85, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=11, half_h=0.32, half_w=0.26)
-ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=14, ha="center", va="center", zorder=6)
-col_vec_math_label(ax, 4.25, neq_y, r"$3$", r"$-2$", fontsize=11, half_h=0.32, half_w=0.22)
+neq_y = 1.50
+col_vec_math_label(ax, 2.50, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=12, half_h=0.38, half_w=0.38, pad=0.30)
+ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=15, ha="center", va="center", zorder=6)
+col_vec_math_label(ax, 4.65, neq_y, r"$3$", r"$-2$", fontsize=12, half_h=0.36, half_w=0.48, pad=0.34)
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
