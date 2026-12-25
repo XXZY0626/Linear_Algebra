@@ -48,14 +48,14 @@
 
 | 场景 | 写法 |
 | --- | --- |
-| 行内、分量含分式 | `$\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$` |
-| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$` |
+| 行内、分量含分式 | `$\large\left[\frac{1}{2}\atop \frac{5}{2}\right]$`（GFM blob 行内可渲染；`matrix`+行中 `\\[1pt]` 会原文泄漏） |
+| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（整数行内暂仍用 matrix；分式方案确认后再统一） |
 | 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（展示已够大，一般不加 `\large`；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
 
 - **禁止** `1/2`、`5/2` 斜线分数；分式一律 `\frac{…}{…}`。  
 - **禁止**为撑大而把**行内**列向量拆成单独一行 `$$…$$`（除非另有约定）。  
 - **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。  
-- 旧式行内 `\left[a\atop b\right]`、松散多行简单 `bmatrix` 已废弃（简单 2×1 用上表）。
+- 纯整数行内勿退回旧式无 `\large` 的 `\left[a\atop b\right]`；含分式行内用上表 `\large`+`\frac`+`\atop`（为 blob，非升 `$$`）。
 
 旧稿 `LineaCombinations_Span_Basis.md`、各类「副本 / 备份 / 原件」仅本地草稿，不作为正式入口。
 
