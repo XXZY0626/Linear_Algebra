@@ -69,17 +69,17 @@ def draw_arrow(ax, start, end, color, lw=2.2, ls="-", alpha=1.0, zorder=3):
     )
 
 
-def _draw_square_brackets(ax, x, y, half_h, half_w, color, pad=0.34, hook=0.10, lw=1.4):
-    """Tall [] as polylines so components stay inside (ASCII glyphs do not scale)."""
-    top, bot = y + half_h + pad, y - half_h - pad
+def _draw_square_brackets(ax, x, y_top, y_bot, half_w, color, pad_top=0.40, pad_bot=0.55, hook=0.11, lw=1.35):
+    """Tall [] as polylines; extra pad_bot keeps descenders / minus off the bottom hook."""
+    top, bot = y_top + pad_top, y_bot - pad_bot
     xl, xr = x - half_w, x + half_w
     kw = dict(color=color, lw=lw, solid_capstyle="round", solid_joinstyle="miter", zorder=5)
     ax.plot([xl + hook, xl, xl, xl + hook], [top, top, bot, bot], **kw)
     ax.plot([xr - hook, xr, xr, xr - hook], [top, top, bot, bot], **kw)
 
 
-def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", half_h=0.36, half_w=0.48):
-    """Bracketed integer 2×1 with path brackets; wide enough that -2 clears '['."""
+def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", half_h=0.32, half_w=0.55):
+    """Bracketed integer 2×1 with path brackets; extra bottom pad for -2."""
     col_vec_math_label(
         ax,
         x,
@@ -90,7 +90,8 @@ def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", half_h=0.36, half_
         color=color,
         half_h=half_h,
         half_w=half_w,
-        pad=0.34,
+        pad_top=0.38,
+        pad_bot=0.58,
     )
 
 
@@ -102,16 +103,18 @@ def col_vec_math_label(
     bottom,
     fontsize=11,
     color="#333333",
-    half_h=0.40,
-    half_w=0.40,
-    pad=0.32,
+    half_h=0.50,
+    half_w=0.46,
+    pad_top=0.38,
+    pad_bot=0.48,
 ):
     """Bracketed 2×1; top/bottom are mathtext (mpl 3.3 has no matrix/atop)."""
-    # Slight right bias when leading minus would otherwise kiss the left bar.
-    cx = x + 0.04 if bottom.strip().startswith("$-") else x
-    ax.text(cx, y + half_h, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    ax.text(cx, y - half_h, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    _draw_square_brackets(ax, x, y, half_h, half_w, color, pad=pad)
+    y_top, y_bot = y + half_h, y - half_h
+    # Nudge right when a leading minus would otherwise kiss the left bar.
+    cx = x + 0.07 if "$-" in bottom else x
+    ax.text(cx, y_top, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    ax.text(cx, y_bot, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    _draw_square_brackets(ax, x, y_top, y_bot, half_w, color, pad_top=pad_top, pad_bot=pad_bot)
 
 # ----- 1. standard basis combo: 3 i - 2 j -----
 fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
@@ -142,7 +145,7 @@ plt.close()
 # ----- 2. alternate basis: same tip (3,-2) = 1/2 v1 + 5/2 v2 -----
 plt.rcParams.update({"mathtext.fontset": "cm", "text.usetex": False})
 fig, ax = plt.subplots(figsize=(5.8, 5.2), dpi=160)
-style_axes(ax, xlim=(-2.2, 5.4), ylim=(-4.0, 3.0))
+style_axes(ax, xlim=(-2.2, 5.9), ylim=(-4.0, 3.0))
 v1 = np.array([1.0, 1.0])
 v2 = np.array([1.0, -1.0])
 target = np.array([3.0, -2.0])
@@ -189,12 +192,16 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.80, -2.00, 3, -2, color="#2ca02c", fontsize=11)
+col_vec_label(ax, 4.85, -1.90, 3, -2, color="#2ca02c", fontsize=11)
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
-neq_y = 1.50
-col_vec_math_label(ax, 2.50, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=12, half_h=0.38, half_w=0.38, pad=0.30)
+neq_y = 1.55
+col_vec_math_label(
+    ax, 2.35, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=12, half_h=0.55, half_w=0.44, pad_top=0.36, pad_bot=0.42
+)
 ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=15, ha="center", va="center", zorder=6)
-col_vec_math_label(ax, 4.65, neq_y, r"$3$", r"$-2$", fontsize=12, half_h=0.36, half_w=0.48, pad=0.34)
+col_vec_math_label(
+    ax, 4.80, neq_y, r"$3$", r"$-2$", fontsize=12, half_h=0.32, half_w=0.55, pad_top=0.38, pad_bot=0.58
+)
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
