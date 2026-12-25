@@ -279,8 +279,11 @@ ax.text(
 )
 # tip 旁绿色列向量：贴近箭头尖（略偏右上，避开 same tip 字）
 col_vec_label(ax, 3.55, -1.55, 3, -2, color="#2ca02c")
-# 右上：整段不等式同一 badge，左右框高/间距一致
-place_neq_col_vecs(ax, 3.95, 1.85, zoom=0.50)
+# 右上不等式：右侧 [3;-2] 用与 tip 相同的紧凑 int badge（勿与分式共高大框）
+neq_y = 1.85
+col_vec_math_label(ax, 3.15, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=11, zoom=0.34)
+ax.text(4.05, neq_y, r"$\neq$", color="#333333", fontsize=12, ha="center", va="center", zorder=6)
+col_vec_label(ax, 4.85, neq_y, 3, -2, color="#333333")
 _blank_xticks(ax, 3)  # tip lands on x=3; keep tick readable off the shaft
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
