@@ -111,7 +111,8 @@ $$
 固定一个标量、让另一个自由变化时，线性组合的终点往往扫出一条**过原点的直线**。  
 若让两个标量**同时**自由变化，看「所有可能得到的向量」，二维里常见三种结局：
 
-<table style="margin-left: auto; margin-right: auto; width: max-content;">
+<p style="text-align: center;">
+<table style="margin-left: auto; margin-right: auto; width: max-content !important; display: table !important;">
 <thead>
 <tr><th>初始两个向量</th><th>张成出来的东西</th></tr>
 </thead>
@@ -121,6 +122,7 @@ $$
 <tr><td>都是零向量</td><td>只剩原点那一个向量</td></tr>
 </tbody>
 </table>
+</p>
 
 **定义**：所有能写成给定向量之线性组合的向量，组成的集合，叫做这些向量的**张成空间**（span）。
 
