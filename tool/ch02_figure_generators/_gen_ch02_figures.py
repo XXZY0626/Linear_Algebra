@@ -84,8 +84,9 @@ def _col_vec_badge(
 
     # int: compact; frac: slightly taller but smaller type so brackets stay balanced
     if kind == "frac":
-        fig_w, fig_h, y_top, y_bot = 0.80, 1.02, 0.66, 0.34
-        x0, x1, y0, y1, hook = 0.16, 0.84, 0.10, 0.90, 0.10
+        # Slightly taller box + farther y_top/y_bot so fracs read larger with air between
+        fig_w, fig_h, y_top, y_bot = 0.82, 1.10, 0.70, 0.30
+        x0, x1, y0, y1, hook = 0.16, 0.84, 0.08, 0.92, 0.10
     else:
         fig_w, fig_h, y_top, y_bot = 0.62, 0.78, 0.63, 0.37
         x0, x1, y0, y1, hook = 0.19, 0.81, 0.12, 0.88, 0.09
@@ -281,7 +282,7 @@ ax.text(
 col_vec_label(ax, 3.55, -1.55, 3, -2, color="#2ca02c")
 # 右上不等式：右侧 [3;-2] 用与 tip 相同的紧凑 int badge（勿与分式共高大框）
 neq_y = 1.85
-col_vec_math_label(ax, 3.15, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=11, zoom=0.34)
+col_vec_math_label(ax, 3.15, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=12, zoom=0.38)
 ax.text(4.05, neq_y, r"$\neq$", color="#333333", fontsize=12, ha="center", va="center", zorder=6)
 col_vec_label(ax, 4.85, neq_y, 3, -2, color="#333333")
 _blank_xticks(ax, 3)  # tip lands on x=3; keep tick readable off the shaft
