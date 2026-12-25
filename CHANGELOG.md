@@ -10,6 +10,12 @@
 
 ## 2026-12-25
 
+### 二维列向量定稿（行内 + 展示）
+
+- **行内**：`$\large\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（分式用 `\frac`，禁止斜线 `1/2`）。  
+- **展示 `$$` 简单 2×1**：`$\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（收紧默认 `bmatrix` 大行距；整式尽量单行以免 GH 吞行末 `\\`）。  
+- **复杂矩阵**仍可用四反斜杠分行 `bmatrix`。约定见 3B1B `README`；`adapt_md` 升 1.0.5 另笔（验收通过后）。
+
 ### github.io 上 `.ipynb` 链接 404
 
 - **原因**：Pages 只由 `notebooks/**/*.md` 生成 HTML，不发布 notebook 文件；相对链接 `Linear_Combinations_Span_Basis.ipynb` 会落到 `….github.io/…/*.ipynb` → 404。

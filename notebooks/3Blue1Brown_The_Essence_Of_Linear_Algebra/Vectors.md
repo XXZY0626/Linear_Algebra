@@ -89,7 +89,7 @@ $$
 
 线性代数里，向量常常画成**以原点为起点**的箭头。一组有序数告诉你：从原点出发，沿各轴走多远，才能到达箭头尖端。
 
-例如 $\left[2\atop 1\right]$ 对应：沿 $x$ 正方向走 $2$，沿 $y$ 正方向走 $1$，尖端落在点 $(2,1)$
+例如 $\large\left[\begin{matrix}2\\[1pt]1\end{matrix}\right]$ 对应：沿 $x$ 正方向走 $2$，沿 $y$ 正方向走 $1$，尖端落在点 $(2,1)$
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch01_origin_arrow.png" width="360" alt="从原点出发的箭头与坐标 [2, 1] 对应">
@@ -102,10 +102,7 @@ $$
 换个说法（为下一章铺路）：沿 $x, y$ 轴的单位步长分别记作 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$，则
 
 $$
-\begin{bmatrix}
-2\\\\
-1
-\end{bmatrix} = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
+\left[\begin{matrix}2\\[1pt]1\end{matrix}\right] = 2\hat{\mathrm{i}} + 1\hat{\mathrm{j}}.
 $$
 
 也就是说，坐标里的每个数都是**缩放对应基向量的标量**，再相加得到箭头。完整展开见 [Linear_Combinations_Span_Basis](Linear_Combinations_Span_Basis.md)。
@@ -121,7 +118,7 @@ $$
 
 物理上，箭头仍可平移（长度、方向不变即同一向量）。线性代数把它**画**成从原点出发，是为了让数字列表与几何箭头**一一对应、方便互相翻译**——不是否认物理上的可平移性。
 
-若不把箭头钉在原点，会立刻出问题「eg.列向量 $\left[2\atop 1\right]$ 」：
+若不把箭头钉在原点，会立刻出问题「eg.列向量 $\large\left[\begin{matrix}2\\[1pt]1\end{matrix}\right]$ 」：
 
 - **一对多，对不上号。** 它可以对应无数根互相平行、等长的箭头（随便平移起点）。看见数字，不知道该指哪一根；看见一根随便画的箭头，也不能唯一读出那组数。  
 - **尖端坐标不再等于那串数。** 只有起点在原点时，尖端的坐标才正好是各分量。起点若在别处，尖端落在哪儿取决于「从哪儿出发」，不能再把「尖端读数」直接当成向量的数字列表。  
@@ -141,18 +138,9 @@ $$
 例如：
 
 $$
-a=\begin{bmatrix}
-1\\\\
-2
-\end{bmatrix},\quad
-b=\begin{bmatrix}
-3\\\\
--1
-\end{bmatrix},\quad
-a+b=\begin{bmatrix}
-4\\\\
-1
-\end{bmatrix}.
+a=\left[\begin{matrix}1\\[1pt]2\end{matrix}\right],\quad
+b=\left[\begin{matrix}3\\[1pt]-1\end{matrix}\right],\quad
+a+b=\left[\begin{matrix}4\\[1pt]1\end{matrix}\right].
 $$
 
 - **几何（箭头）**：尖接尾想成「先走 $a$ 再走 $b$ 」。  
@@ -177,16 +165,7 @@ $$
 对应分量相加。例如
 
 $$
-\begin{bmatrix}
-1\\\\
-2
-\end{bmatrix} + \begin{bmatrix}
-3\\\\
--1
-\end{bmatrix} = \begin{bmatrix}
-4\\\\
-1
-\end{bmatrix}.
+\left[\begin{matrix}1\\[1pt]2\end{matrix}\right] + \left[\begin{matrix}3\\[1pt]-1\end{matrix}\right] = \left[\begin{matrix}4\\[1pt]1\end{matrix}\right].
 $$
 
 <p align="center">

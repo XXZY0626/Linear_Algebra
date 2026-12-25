@@ -32,10 +32,7 @@ used_by: []
 于是数字列表里的每个分量，都可以看成**缩放其中一个单位向量的标量**。例如
 
 $$
-\begin{bmatrix}
-3\\\\
--2
-\end{bmatrix} = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
+\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right] = 3\hat{\mathrm{i}} + (-2)\hat{\mathrm{j}}.
 $$
 
 先把 $\hat{\mathrm{i}}$ 拉长到 $3$，再把 $\hat{\mathrm{j}}$ 反向缩放到长度为 $2$，尖接尾后得到目标箭头。这与 [Vectors](Vectors.md) 里「从原点出发、分量沿轴走多远」是同一件事，只是这里把「沿轴的单位步」明确叫成基向量。
@@ -46,54 +43,33 @@ $$
 
 > 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
-$\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**基向量**（basis vectors）。  
+$\hat{\mathrm{i}}$ 与 $\hat{\mathrm{j}}$ 合起来，叫做这个坐标系的**基向量**「basis vectors」。  
 **每当我们用一对数描述平面向量，都默认依赖当前正在使用的那一组基。**
 
 ---
 
 ## 2. 换一组基：仍能互译，但「配方」不同
 
-不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$。另选两个不共线的向量当基，例如
+向量 $\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$ 不一定非用 $\hat{\mathrm{i}}, \hat{\mathrm{j}}$ 作为基，也可另选两个不共线的向量当基来表示。例如选择 $\vec{v}₁$、$\vec{v}₂$ 作为**新的一组基**：
 
 $$
-\vec{v}₁ = \begin{bmatrix}
-1\\\\
-1
-\end{bmatrix},\quad \vec{v}₂ = \begin{bmatrix}
-1\\\\
--1
-\end{bmatrix}.
+\vec{v}₁ = \left[\begin{matrix}1\\[1pt]1\end{matrix}\right],\quad \vec{v}₂ = \left[\begin{matrix}1\\[1pt]-1\end{matrix}\right].
 $$
 
-上一节那根**同一个**几何箭头——尖端仍在 $(3,-2)$——现在可以改写成
+上一节那根**同一个**几何箭头（尖端在标准坐标系里仍是 $(3,-2)$）可以写成它们的线性组合：
 
 $$
-\begin{bmatrix}
-3\\\\
--2
-\end{bmatrix} = \frac{1}{2}\vec{v}₁ + \frac{5}{2}\vec{v}₂,
+\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right] = \frac{1}{2}\vec{v}₁ + \frac{5}{2}\vec{v}₂,
 $$
 
-因为 $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$。  
-于是：在标准基下，它的坐标是 
+> 注： $\frac{1}{2}(1,1)+\frac{5}{2}(1,-1)=(3,-2)$
 
-$$
-\begin{bmatrix}
-3\\\\
--2
-\end{bmatrix}
-$$
+这里要分清两层意思：
 
-；在 ｛ $\vec{v}₁$, $\vec{v}₂$ ｝ 这组新基下，坐标变成 
+- 左边的 $\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$：仍是相对 **标准基** ｛ $\hat{\mathrm{i}}$, $\hat{\mathrm{j}}$ ｝写出的那根箭头（「沿轴走 $3$ 与 $-2$」）。  
+- 右边的系数 $\frac{1}{2}$、$\frac{5}{2}$：是相对 **新基** ｛ $\vec{v}₁$, $\vec{v}₂$ ｝的坐标——先走 $\frac{1}{2}$ 份 $\vec{v}₁$，再走 $\frac{5}{2}$ 份 $\vec{v}₂$，尖接尾后落到同一点。
 
-$$
-\begin{bmatrix}
-\frac{1}{2}\\\\
-\frac{5}{2}
-\end{bmatrix}
-$$
-
-。箭头没变，**数对变了**。
+所以在新基下，描述**同一箭头**的那对数变成 $\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$：箭头没变，**数对（配方）变了**。
 
 <p align="center">
 <img src="../../assets/figures/3b1b_ch02_alt_basis_combo.png" width="400" alt="同一向量 [3,-2] 在另一组基下的线性组合">
@@ -101,13 +77,10 @@ $$
 
 > 图由 [Linear_Combinations_Span_Basis.ipynb](Linear_Combinations_Span_Basis.ipynb) 生成。
 
-新基同样允许「数对 ↔ 箭头」互译——翻译机制还在，尺子换了。从数到箭头的配方变成「 $x\vec{v}₁, y\vec{v}₂$ 」，不再是标准基下的
+新基同样允许「数对 ↔ 箭头」互译：翻译机制还在，只是尺子换了。  
+标准基下的配方是 $3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}$；新基下则是 $\frac{1}{2}\vec{v}₁+\frac{5}{2}\vec{v}₂$。一般地，若新基坐标是 $(x,y)$，就做 $x\vec{v}₁+y\vec{v}₂$。
 
-$$
-3\hat{\mathrm{i}}+(-2)\hat{\mathrm{j}}.
-$$
-
-两套坐标之间怎样**精确换算**（怎样从 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations)）。本章只立牌：换基 = 换一套系数的含义。
+两套坐标怎样**精确换算**（怎样从标准基下的 $(3,-2)$ 系统地得到 $\left(\frac{1}{2},\frac{5}{2}\right)$，或反过来），要等到矩阵与线性变换几章才算清楚（见脊柱 [所有内容串联](所有内容串联.md#chapter-3-matrices-as-linear-transformations)）。本章只立牌：**换基 = 换一套系数的含义**；互译仍在，数字不必相同。
 
 ---
 

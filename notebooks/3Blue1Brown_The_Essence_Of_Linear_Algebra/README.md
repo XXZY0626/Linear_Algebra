@@ -44,6 +44,19 @@
 
 **Ch2 文件名约定（2026-12-20）**：正名 **`Linear_Combinations_Span_Basis`**（`Basis` 单数）。对齐笔记概念「一组基 / basis」与 3B1B 官网标题 *… and basis vectors*；旧名 `…_Span_Bases`（复数 Bases）已废弃，勿再新建或外链。展示标题可用全称 *Linear combinations, span, and basis vectors*。
 
+**二维列向量（定稿）**
+
+| 场景 | 写法 |
+| --- | --- |
+| 行内、分量含分式 | `$\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$` |
+| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$` |
+| 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（展示已够大，一般不加 `\large`；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
+
+- **禁止** `1/2`、`5/2` 斜线分数；分式一律 `\frac{…}{…}`。  
+- **禁止**为撑大而把**行内**列向量拆成单独一行 `$$…$$`（除非另有约定）。  
+- **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。  
+- 旧式行内 `\left[a\atop b\right]`、松散多行简单 `bmatrix` 已废弃（简单 2×1 用上表）。
+
 旧稿 `LineaCombinations_Span_Basis.md`、各类「副本 / 备份 / 原件」仅本地草稿，不作为正式入口。
 
 ## 三维互动（Ch2）
