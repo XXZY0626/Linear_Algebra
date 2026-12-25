@@ -84,8 +84,8 @@ def _col_vec_badge(
 
     # int: compact; frac: slightly taller but smaller type so brackets stay balanced
     if kind == "frac":
-        fig_w, fig_h, y_top, y_bot = 0.72, 0.92, 0.65, 0.35
-        x0, x1, y0, y1, hook = 0.17, 0.83, 0.11, 0.89, 0.09
+        fig_w, fig_h, y_top, y_bot = 0.80, 1.02, 0.66, 0.34
+        x0, x1, y0, y1, hook = 0.16, 0.84, 0.10, 0.90, 0.10
     else:
         fig_w, fig_h, y_top, y_bot = 0.62, 0.78, 0.63, 0.37
         x0, x1, y0, y1, hook = 0.19, 0.81, 0.12, 0.88, 0.09
@@ -125,7 +125,7 @@ def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", zoom=0.28):
     ax.add_artist(ab)
 
 
-def col_vec_math_label(ax, x, y, top, bottom, fontsize=9, color="#333333", zoom=0.30):
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=11, color="#333333", zoom=0.36):
     """Place a compact mathtext column vector badge at data (x, y)."""
     from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 
@@ -225,7 +225,8 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.85, -1.85, 3, -2, color="#2ca02c")
+# tip 旁绿色列向量：贴近箭头尖（略偏右上，避开 same tip 字）
+col_vec_label(ax, 3.55, -1.55, 3, -2, color="#2ca02c")
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
 neq_y = 1.85
 col_vec_math_label(ax, 3.05, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$")
