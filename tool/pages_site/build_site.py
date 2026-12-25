@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGING = ROOT / ".pages_src"
@@ -25,6 +26,9 @@ SITE_OUT = ROOT / "site"
 MKDOCS_YML = ROOT / "tool" / "pages_site" / "mkdocs.yml"
 NOTEBOOKS = ROOT / "notebooks"
 FIGURES = ROOT / "assets" / "figures"
+# Site only builds .md → HTML; relative .ipynb links would 404 on github.io.
+# Rewrite those hrefs in the *staging* copy to GitHub blob (Obsidian sources stay relative).
+GITHUB_BLOB_BASE = "https://github.com/XXZY0626/Linear_Algebra/blob/main"
 
 # Optional: fix Markdown relative image paths & 4-backslash matrix breaks for MathJax in MkDocs
 MATH_CONFIG_JS = """window.MathJax = {
@@ -42,7 +46,46 @@ MATH_CONFIG_JS = """window.MathJax = {
 """
 
 
-def _normalize_md_for_mkdocs(text: str) -> str:
+def _rewrite_ipynb_links_for_pages(text: str, md_abs: Path) -> str:
+    """Point Markdown .ipynb hrefs at GitHub blob so the Pages site does not 404.
+
+    Leaves http(s) links unchanged. Resolves relative paths against the source note.
+    """
+
+    def repl(match: re.Match[str]) -> str:
+        label, href = match.group(1), match.group(2).strip()
+        # Angle-bracket destinations: (<path with spaces.ipynb>)
+        if href.startswith("<") and href.endswith(">"):
+            href = href[1:-1].strip()
+        if href.startswith(("http://", "https://", "#")):
+            return match.group(0)
+        # Optional Markdown title: path "title" (paths may contain spaces)
+        titled = re.match(
+            r'^(?P<path>.*\.ipynb)(?:\s+"[^"]*"|\'[^\']*\')?\s*$',
+            href,
+            flags=re.IGNORECASE,
+        )
+        path_part = unquote((titled.group("path") if titled else href).strip())
+        if not path_part.lower().endswith(".ipynb"):
+            return match.group(0)
+        try:
+            target = (md_abs.parent / path_part).resolve()
+            rel = target.relative_to(ROOT.resolve()).as_posix()
+        except (OSError, ValueError):
+            return match.group(0)
+        url = f"{GITHUB_BLOB_BASE}/{quote(rel, safe='/')}"
+        return f"[{label}]({url})"
+
+    # [label](…ipynb) and [label](<…ipynb>)
+    return re.sub(
+        r"\[([^\]]*)\]\((<?[^)>]*?\.ipynb>??(?:\s+\"[^\"]*\")?)\)",
+        repl,
+        text,
+        flags=re.IGNORECASE,
+    )
+
+
+def _normalize_md_for_mkdocs(text: str, md_abs: Path | None = None) -> str:
     """Adapt GitHub 4-backslash matrix EOLs back to standard MathJax `\\\\` for MkDocs.
 
     In GitHub's CommonMark pass, 4 backslashes (`\\\\\\\\`) are collapsed to 2 (`\\\\`).
@@ -55,6 +98,8 @@ def _normalize_md_for_mkdocs(text: str) -> str:
     text = re.sub(r"\$\$(.*?)\$\$", fix_math, text, flags=re.DOTALL)
     # Remove Obsidian dataview blocks that aren't meaningful on static HTML
     text = re.sub(r"## 谁引用了本页\s*\n+```dataview.*?```", "", text, flags=re.DOTALL)
+    if md_abs is not None:
+        text = _rewrite_ipynb_links_for_pages(text, md_abs)
     return text
 
 
@@ -88,7 +133,7 @@ def prepare_staging() -> None:
         dst = STAGING / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         content = src.read_text(encoding="utf-8")
-        dst.write_text(_normalize_md_for_mkdocs(content), encoding="utf-8")
+        dst.write_text(_normalize_md_for_mkdocs(content, md_abs=src), encoding="utf-8")
 
     # 3. Copy assets/figures/ (PNG, GIF, interactive HTML, vendor/plotly)
     if FIGURES.exists():

@@ -8,6 +8,16 @@
 
 ---
 
+## 2026-12-25
+
+### github.io 上 `.ipynb` 链接 404
+
+- **原因**：Pages 只由 `notebooks/**/*.md` 生成 HTML，不发布 notebook 文件；相对链接 `Linear_Combinations_Span_Basis.ipynb` 会落到 `….github.io/…/*.ipynb` → 404。
+- **处理**：[`tool/pages_site/build_site.py`](tool/pages_site/build_site.py) 在**构建副本**中把 Markdown 的 `*.ipynb` 链接改写成 `https://github.com/XXZY0626/Linear_Algebra/blob/main/…`；Obsidian / 仓库源文件仍用相对路径。
+- **Agent**：勿指望在 github.io 上直接打开 `.ipynb`；站内应跳到 GitHub blob（或本地 Jupyter）。
+
+---
+
 ## 2026-12-20
 
 ### Ch2 正名：`Linear_Combinations_Span_Basis`（弃用 `…_Bases`）

@@ -25,6 +25,7 @@ python tool/pages_site/build_site.py --serve
 ## 工作原理
 
 - `build_site.py` 将 `notebooks/**/*.md` 与 `assets/figures/` 镜像到临时目录 `.pages_src/`（构建产物不污染源笔记）。
+- 站点**不发布** `.ipynb`：构建副本里把相对路径的 `[…](*.ipynb)` 改写成 GitHub `blob/main/…` 链接，避免 github.io 上点进 `.ipynb` 出现 404；Obsidian / 仓库内源文件仍用相对路径。
 - `hooks.py` 将 Obsidian 的 `html-embed` 代码块转为响应式 `<iframe>`，内嵌 `assets/figures/*_interactive.html`（含本地 `vendor/plotly-*.min.js`，可离线）。
 - 启用 `pymdownx.arithmatex` + MathJax；在构建副本中把 GitHub 专用的四反斜杠矩阵换行还原为标准 `\\`。
 - 剔除静态站无意义的 `dataview` 块。
