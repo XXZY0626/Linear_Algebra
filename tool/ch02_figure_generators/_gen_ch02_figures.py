@@ -81,8 +81,16 @@ def col_vec_label(ax, x, y, a, b, fontsize=10, color="black"):
         linespacing=1.25,
         zorder=6,
     )
-    ax.text(x - 0.16, y, "[",', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
-    ax.text(x + 0.16, y, ']', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
+    ax.text(x - 0.16, y, '[', fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
+    ax.text(x + 0.16, y, "]", fontsize=fontsize + 9, color=color, ha="center", va="center", zorder=6)
+
+
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=11, color="#333333", half_h=0.28, half_w=0.22):
+    """Bracketed 2×1; top/bottom are mathtext (mpl 3.3 has no matrix/atop)."""
+    ax.text(x, y + half_h, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    ax.text(x, y - half_h, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
+    ax.text(x - half_w, y, "[", fontsize=fontsize + 10, color=color, ha="center", va="center", zorder=6)
+    ax.text(x + half_w, y, "]", fontsize=fontsize + 10, color=color, ha="center", va="center", zorder=6)
 
 
 # ----- 1. standard basis combo: 3 i - 2 j -----
@@ -111,33 +119,63 @@ fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_std_basis_combo.png", bbox_inches="tight", facecolor="white")
 plt.close()
 
-# ----- 2. alternate basis -----
-fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
-style_axes(ax, xlim=(-1.5, 4.5), ylim=(-1.5, 3.5))
-v1 = np.array([2.0, 1.0])
-v2 = np.array([-0.5, 1.5])
-# pick scalars so combo is visually clear: 1*v1 + 1*v2
-c1, c2 = 1.0, 1.0
-combo = c1 * v1 + c2 * v2
+# ----- 2. alternate basis: same tip (3,-2) = 1/2 v1 + 5/2 v2 -----
+plt.rcParams.update({"mathtext.fontset": "cm", "text.usetex": False})
+fig, ax = plt.subplots(figsize=(5.8, 5.2), dpi=160)
+style_axes(ax, xlim=(-2.2, 5.4), ylim=(-4.0, 3.0))
+v1 = np.array([1.0, 1.0])
+v2 = np.array([1.0, -1.0])
+target = np.array([3.0, -2.0])
+half_v1 = 0.5 * v1
+assert np.allclose(0.5 * v1 + 2.5 * v2, target)
+bbox = dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.9)
 
-draw_arrow(ax, (0, 0), v1, "#1f77b4", lw=2.3)
-draw_arrow(ax, (0, 0), v2, "#ff7f0e", lw=2.3)
-draw_arrow(ax, (0, 0), c1 * v1, "#1f77b4", lw=2.0, ls="dashed", alpha=0.7)
-draw_arrow(ax, c1 * v1, combo, "#ff7f0e", lw=2.0, ls="dashed", alpha=0.85)
-draw_arrow(ax, (0, 0), combo, "#2ca02c", lw=2.6)
+draw_arrow(ax, (0, 0), v1, "#1f77b4", lw=1.8)
+draw_arrow(ax, (0, 0), v2, "#ff7f0e", lw=1.8)
+draw_arrow(ax, (0, 0), half_v1, "#1f77b4", lw=2.6, ls="dashed")
+draw_arrow(ax, half_v1, target, "#ff7f0e", lw=2.6, ls="dashed")
+draw_arrow(ax, (0, 0), target, "#2ca02c", lw=2.8)
 
-ax.text(2.15, 0.75, r"$\vec{v}_1$", color="#1f77b4", fontsize=12)
-ax.text(-0.95, 1.35, r"$\vec{v}_2$", color="#ff7f0e", fontsize=12)
-ax.text(1.85, 2.55, r"$1\vec{v}_1+1\vec{v}_2$", color="#2ca02c", fontsize=11)
-col_vec_label(ax, 2.35, 3.05, 1, 1, color="#2ca02c")
+ax.text(1.35, 1.25, r"$\vec{v}_1$", color="#1f77b4", fontsize=13, bbox=bbox)
+ax.text(1.35, -1.4, r"$\vec{v}_2$", color="#ff7f0e", fontsize=13, bbox=bbox)
 ax.text(
-    0.2,
-    -1.15,
-    "coords wrt new basis (not the same recipe as i-hat, j-hat)",
-    fontsize=9,
-    color="#555555",
+    -0.55,
+    0.85,
+    r"$\frac{1}{2}\vec{v}_1$",
+    color="#1f77b4",
+    fontsize=13,
+    ha="right",
+    va="center",
+    bbox=bbox,
 )
-ax.set_title("Another basis still translates number-pairs <-> arrows")
+ax.text(
+    2.95,
+    -0.35,
+    r"$\frac{5}{2}\vec{v}_2$",
+    color="#ff7f0e",
+    fontsize=13,
+    ha="left",
+    va="bottom",
+    bbox=bbox,
+)
+ax.text(
+    3.05,
+    -2.85,
+    "same tip",
+    color="#2ca02c",
+    fontsize=10,
+    ha="center",
+    va="top",
+    bbox=bbox,
+    zorder=6,
+)
+col_vec_label(ax, 4.55, -2.15, 3, -2, color="#2ca02c")
+# 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
+neq_y = 1.65
+col_vec_math_label(ax, 2.85, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=11, half_h=0.32, half_w=0.26)
+ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=14, ha="center", va="center", zorder=6)
+col_vec_math_label(ax, 4.25, neq_y, r"$3$", r"$-2$", fontsize=11, half_h=0.32, half_w=0.22)
+ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
 plt.close()
