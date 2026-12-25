@@ -141,6 +141,56 @@ def col_vec_math_label(ax, x, y, top, bottom, fontsize=12, color="#333333", zoom
     ax.add_artist(ab)
 
 
+def _neq_col_vecs_badge(dpi: int = 220):
+    """One badge: [1/2;5/2] ≠ [3;-2] with matched box height and equal gaps around ≠."""
+    from io import BytesIO
+
+    import matplotlib.image as mpimg
+
+    fig = plt.figure(figsize=(2.05, 0.95), dpi=dpi)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    color = "#333333"
+    y_top, y_bot = 0.64, 0.36
+    y0, y1, hook, half_w = 0.12, 0.88, 0.04, 0.105
+    kw = dict(color=color, lw=1.25, solid_capstyle="round", solid_joinstyle="miter", clip_on=False)
+
+    def _vec(cx: float, top: str, bot: str, fs: float) -> None:
+        ax.text(cx, y_top, top, ha="center", va="center", fontsize=fs, color=color)
+        ax.text(cx, y_bot, bot, ha="center", va="center", fontsize=fs, color=color)
+        x0, x1 = cx - half_w, cx + half_w
+        ax.plot([x0 + hook, x0, x0, x0 + hook], [y1, y1, y0, y0], **kw)
+        ax.plot([x1 - hook, x1, x1, x1 - hook], [y1, y1, y0, y0], **kw)
+
+    # Equal side gaps around ≠ (centers 0.26 / 0.50 / 0.74)
+    _vec(0.26, r"$\frac{1}{2}$", r"$\frac{5}{2}$", 11.5)
+    ax.text(0.50, 0.50, r"$\neq$", ha="center", va="center", fontsize=13, color=color)
+    _vec(0.74, r"$3$", r"$-2$", 11.5)
+
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=dpi, transparent=True, pad_inches=0.02, bbox_inches="tight")
+    plt.close(fig)
+    buf.seek(0)
+    return mpimg.imread(buf)
+
+
+def place_neq_col_vecs(ax, x, y, zoom=0.52):
+    """Place the balanced [frac] ≠ [int] badge."""
+    from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+
+    ab = AnnotationBbox(
+        OffsetImage(_neq_col_vecs_badge(), zoom=zoom),
+        (x, y),
+        frameon=False,
+        box_alignment=(0.5, 0.5),
+        pad=0.0,
+    )
+    ab.set_zorder(6)
+    ax.add_artist(ab)
+
+
 def _blank_xticks(ax, *values):
     """Hide axis tick labels that sit under vertical arrows (e.g. x=3)."""
     for tick, lab in zip(ax.get_xticks(), ax.get_xticklabels()):
@@ -227,11 +277,8 @@ ax.text(
 )
 # tip 旁绿色列向量：贴近箭头尖（略偏右上，避开 same tip 字）
 col_vec_label(ax, 3.55, -1.55, 3, -2, color="#2ca02c")
-# 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
-neq_y = 1.85
-col_vec_math_label(ax, 3.05, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$")
-ax.text(3.95, neq_y, r"$\neq$", color="#333333", fontsize=13, ha="center", va="center", zorder=6)
-col_vec_label(ax, 4.85, neq_y, 3, -2, color="#333333")
+# 右上：整段不等式同一 badge，左右框高/间距一致
+place_neq_col_vecs(ax, 3.95, 1.85, zoom=0.55)
 _blank_xticks(ax, 3)  # tip lands on x=3; keep tick readable off the shaft
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
