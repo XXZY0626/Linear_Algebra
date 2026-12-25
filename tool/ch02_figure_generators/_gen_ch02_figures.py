@@ -69,56 +69,80 @@ def draw_arrow(ax, start, end, color, lw=2.2, ls="-", alpha=1.0, zorder=3):
     )
 
 
-def _draw_square_brackets(ax, x, y_top, y_bot, half_w, color, pad_top=0.40, pad_bot=0.55, hook=0.11, lw=1.35):
-    """Tall [] as polylines; extra pad_bot keeps descenders / minus off the bottom hook."""
-    top, bot = y_top + pad_top, y_bot - pad_bot
-    xl, xr = x - half_w, x + half_w
-    kw = dict(color=color, lw=lw, solid_capstyle="round", solid_joinstyle="miter", zorder=5)
-    ax.plot([xl + hook, xl, xl, xl + hook], [top, top, bot, bot], **kw)
-    ax.plot([xr - hook, xr, xr, xr - hook], [top, top, bot, bot], **kw)
-
-
-def col_vec_label(ax, x, y, a, b, fontsize=10, color="black", half_h=0.32, half_w=0.55):
-    """Bracketed integer 2×1 with path brackets; extra bottom pad for -2."""
-    col_vec_math_label(
-        ax,
-        x,
-        y,
-        f"${int(a)}$",
-        f"${int(b)}$",
-        fontsize=fontsize,
-        color=color,
-        half_h=half_h,
-        half_w=half_w,
-        pad_top=0.38,
-        pad_bot=0.58,
-    )
-
-
-def col_vec_math_label(
-    ax,
-    x,
-    y,
-    top,
-    bottom,
-    fontsize=11,
-    color="#333333",
-    half_h=0.50,
-    half_w=0.46,
-    pad_top=0.38,
-    pad_bot=0.48,
+def _col_vec_badge(
+    top: str,
+    bottom: str,
+    color: str,
+    fontsize: float = 12,
+    dpi: int = 220,
+    align: str = "center",
 ):
-    """Bracketed 2×1; top/bottom are mathtext (mpl 3.3 has no matrix/atop)."""
-    y_top, y_bot = y + half_h, y - half_h
-    # Nudge right when a leading minus would otherwise kiss the left bar.
-    cx = x + 0.07 if "$-" in bottom else x
-    ax.text(cx, y_top, top, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    ax.text(cx, y_bot, bottom, fontsize=fontsize, color=color, ha="center", va="center", zorder=6)
-    _draw_square_brackets(ax, x, y_top, y_bot, half_w, color, pad_top=pad_top, pad_bot=pad_bot)
+    """Render a compact [top; bottom] badge to an RGBA array (independent of axes aspect)."""
+    from io import BytesIO
+
+    import matplotlib.image as mpimg
+
+    # Tall enough that fractions / minus never kiss the hooks.
+    fig = plt.figure(figsize=(0.72, 1.05), dpi=dpi)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    if align == "right":
+        # Digits share an x so 3 sits over 2; minus hangs into left pad.
+        tx, ha = 0.62, "right"
+    else:
+        tx, ha = 0.50, "center"
+    ax.text(tx, 0.68, top, ha=ha, va="center", fontsize=fontsize, color=color)
+    ax.text(tx, 0.32, bottom, ha=ha, va="center", fontsize=fontsize, color=color)
+    x0, x1, y0, y1, hook = 0.14, 0.86, 0.06, 0.94, 0.11
+    kw = dict(color=color, lw=1.35, solid_capstyle="round", solid_joinstyle="miter", clip_on=False)
+    ax.plot([x0 + hook, x0, x0, x0 + hook], [y1, y1, y0, y0], **kw)
+    ax.plot([x1 - hook, x1, x1, x1 - hook], [y1, y1, y0, y0], **kw)
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=dpi, transparent=True, pad_inches=0.03, bbox_inches="tight")
+    plt.close(fig)
+    buf.seek(0)
+    return mpimg.imread(buf)
+
+
+def col_vec_label(ax, x, y, a, b, fontsize=13, color="black", zoom=0.38):
+    """Place a compact integer column vector badge at data (x, y)."""
+    from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+
+    img = _col_vec_badge(
+        f"${int(a)}$", f"${int(b)}$", color=color, fontsize=fontsize, align="right"
+    )
+    ab = AnnotationBbox(
+        OffsetImage(img, zoom=zoom),
+        (x, y),
+        frameon=False,
+        box_alignment=(0.5, 0.5),
+        pad=0.0,
+    )
+    ab.set_zorder(6)
+    ax.add_artist(ab)
+
+
+def col_vec_math_label(ax, x, y, top, bottom, fontsize=13, color="#333333", zoom=0.42):
+    """Place a compact mathtext column vector badge at data (x, y)."""
+    from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+
+    img = _col_vec_badge(top, bottom, color=color, fontsize=fontsize, align="center")
+    ab = AnnotationBbox(
+        OffsetImage(img, zoom=zoom),
+        (x, y),
+        frameon=False,
+        box_alignment=(0.5, 0.5),
+        pad=0.0,
+    )
+    ab.set_zorder(6)
+    ax.add_artist(ab)
+
 
 # ----- 1. standard basis combo: 3 i - 2 j -----
 fig, ax = plt.subplots(figsize=(5.0, 4.6), dpi=160)
-style_axes(ax, xlim=(-1.2, 4.2), ylim=(-3.2, 2.2))
+style_axes(ax, xlim=(-1.2, 4.6), ylim=(-3.2, 2.2))
 i_hat = np.array([1.0, 0.0])
 j_hat = np.array([0.0, 1.0])
 scaled_i = 3 * i_hat
@@ -135,9 +159,9 @@ ax.text(1.15, 0.18, r"$\hat{\imath}$", color="#1f77b4", fontsize=12)
 ax.text(0.12, 1.15, r"$\hat{\jmath}$", color="#ff7f0e", fontsize=12)
 ax.text(1.55, 0.35, r"$3\hat{\imath}$", color="#1f77b4", fontsize=11)
 ax.text(3.15, -1.0, r"$-2\hat{\jmath}$", color="#ff7f0e", fontsize=11)
-ax.text(2.35, -2.55, r"$3\hat{\imath}-2\hat{\jmath}$", color="#2ca02c", fontsize=11)
-col_vec_label(ax, 3.55, -2.35, 3, -2, color="#2ca02c")
-ax.set_title(r"Standard basis:  $[3,-2] = 3\hat{\imath} + (-2)\hat{\jmath}$")
+ax.text(2.15, -2.55, r"$3\hat{\imath}-2\hat{\jmath}$", color="#2ca02c", fontsize=11)
+col_vec_label(ax, 3.95, -2.15, 3, -2, color="#2ca02c", fontsize=13, zoom=0.40)
+ax.set_title(r"Standard basis:  $[3,\,-2] = 3\hat{\imath} + (-2)\hat{\jmath}$")
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_std_basis_combo.png", bbox_inches="tight", facecolor="white")
 plt.close()
@@ -192,16 +216,12 @@ ax.text(
     bbox=bbox,
     zorder=6,
 )
-col_vec_label(ax, 4.85, -1.90, 3, -2, color="#2ca02c", fontsize=11)
+col_vec_label(ax, 4.80, -1.90, 3, -2, color="#2ca02c", fontsize=13, zoom=0.40)
 # 右上空白：新基坐标 ≠ 标准基数对（同一箭头；站上定稿语义）
 neq_y = 1.55
-col_vec_math_label(
-    ax, 2.35, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=12, half_h=0.55, half_w=0.44, pad_top=0.36, pad_bot=0.42
-)
-ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=15, ha="center", va="center", zorder=6)
-col_vec_math_label(
-    ax, 4.80, neq_y, r"$3$", r"$-2$", fontsize=12, half_h=0.32, half_w=0.55, pad_top=0.38, pad_bot=0.58
-)
+col_vec_math_label(ax, 2.40, neq_y, r"$\frac{1}{2}$", r"$\frac{5}{2}$", fontsize=13, zoom=0.48)
+ax.text(3.55, neq_y, r"$\neq$", color="#333333", fontsize=14, ha="center", va="center", zorder=6)
+col_vec_label(ax, 4.70, neq_y, 3, -2, color="#333333", fontsize=13, zoom=0.40)
 ax.set_title(r"Same tip $(3,-2)=\frac{1}{2}\vec{v}_1+\frac{5}{2}\vec{v}_2$", fontsize=13)
 fig.tight_layout()
 fig.savefig(OUT / "3b1b_ch02_alt_basis_combo.png", bbox_inches="tight", facecolor="white")
