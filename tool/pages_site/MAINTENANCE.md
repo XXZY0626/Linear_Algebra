@@ -76,6 +76,8 @@ nav:
 
 | 版本 | 日期 | 现象 / 需求 | 处理与结论 | 涉及路径 / commit |
 | --- | --- | --- | --- | --- |
+| 1.1.0（内容） | 2026-12-26 | Ch2 张成表看起来未居中；`<p>` 包 `<table>` 无效 | 改为 `display:flex; justify-content:center` 包 HTML 表；`width:max-content`；勿再用 p 包 table | Ch2 `Linear_Combinations_Span_Basis.md` §4 |
+| 1.1.0（内容） | 2026-12-26 | 换基图列向量/不等式标注迭代至可接受定稿 | tip 紧凑 int badge；分式框固定、字号与间距微调；`5/2 v₂` 避刻度 3；标准基图缩小 tip 向量 | `_gen_ch02_figures.py`、`3b1b_ch02_alt/std_basis_combo.png`；定稿约 `379257f` |
 | **1.1.0** | 2026-12-25 | 点标题 ¶ / Instant 跳转后整页公式变 `\(...\)` 原文；日常使用才暴露 | `navigation.instant` 换正文后未重跑 MathJax；`MATH_CONFIG_JS` 增加 `document$.subscribe` → `typesetClear` / `typesetPromise`；§4 增验收项 | `build_site.py`；`d2d087e` |
 | 1.1.0（内容约定） | 2026-12-25 | 行内二维列向量行高突兀；需统一站上定稿 | 行内一律 `matrix`+`\\[1pt]`、**不加** `\large`（整数/分式）；Pages 为准、blob 不作验收；Ch2 / Vectors 已对齐 | 3B1B 笔记与 README、`CHANGELOG.md`；`b491563`…`9df3fdd` |
 | 1.0.1 | 2026-12-25 | 展示式简单 2×1 `bmatrix` 行距过疏 | 改为 `$\left[\begin{matrix}a\\[1pt]b\end{matrix}\right]$`（单行 `$$`）；复杂矩阵仍四反斜杠 `bmatrix`；`adapt_md` 1.0.5 待观感确认后跟 | Ch2/Vectors 展示式；3B1B README |
