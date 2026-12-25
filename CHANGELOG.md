@@ -14,7 +14,8 @@
 
 - **行内**：`$\large\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（分式用 `\frac`，禁止斜线 `1/2`）。  
 - **展示 `$$` 简单 2×1**：`$\left[\begin{matrix}…\\[1pt]…\end{matrix}\right]$`（收紧默认 `bmatrix` 大行距；整式尽量单行以免 GH 吞行末 `\\`）。  
-- **复杂矩阵**仍可用四反斜杠分行 `bmatrix`。约定见 3B1B `README`；`adapt_md` 升 1.0.5 另笔（验收通过后）。
+- **复杂矩阵**仍可用四反斜杠分行 `bmatrix`。约定见 3B1B `README`；`adapt_md` 升 1.0.5 另笔（验收通过后）。  
+- **验收入口 = github.io**：含分式行内列向量以 Pages 为准；GFM blob 不作验收。勿为 blob 改斜线分数、升行内 `$$`，或把 `\atop` 当站上定稿（曾短暂试过，已改回 `matrix`+`\\[1pt]`）。
 
 ### github.io 上 `.ipynb` 链接 404
 

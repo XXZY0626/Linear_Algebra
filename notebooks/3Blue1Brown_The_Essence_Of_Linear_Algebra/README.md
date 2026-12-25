@@ -44,18 +44,19 @@
 
 **Ch2 文件名约定（2026-12-20）**：正名 **`Linear_Combinations_Span_Basis`**（`Basis` 单数）。对齐笔记概念「一组基 / basis」与 3B1B 官网标题 *… and basis vectors*；旧名 `…_Span_Bases`（复数 Bases）已废弃，勿再新建或外链。展示标题可用全称 *Linear combinations, span, and basis vectors*。
 
-**二维列向量（定稿）**
+**二维列向量（定稿）** — **以 GitHub Pages（github.io）为准**；GFM blob 不作验收。
 
 | 场景 | 写法 |
 | --- | --- |
-| 行内、分量含分式 | `$\large\left[\frac{1}{2}\atop \frac{5}{2}\right]$`（GFM blob 行内可渲染；`matrix`+行中 `\\[1pt]` 会原文泄漏） |
-| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（整数行内暂仍用 matrix；分式方案确认后再统一） |
+| 行内、分量含分式 | `$\large\left[\begin{matrix}\frac{1}{2}\\[1pt]\frac{5}{2}\end{matrix}\right]$`（站上定稿：`\large` + `matrix` + `\\[1pt]` + `\frac`） |
+| 行内、分量均为整数 | `$\large\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（同结构，无 `\frac`） |
 | 展示 `$$`、简单 2×1 | `$\left[\begin{matrix}3\\[1pt]-2\end{matrix}\right]$`（展示已够大，一般不加 `\large`；整式尽量同一物理行，让 `\\[1pt]` 留在公式内而非 MD 行末） |
 
+- **阅读入口**：正式验收打开 [Pages 站](https://xxzy0626.github.io/Linear_Algebra/)，不要用 blob 预览判断行内分式列向量是否合格。  
+- **blob 已知限制**：GFM 行内 MathJax 对「`matrix` + 行中 `\\[1pt]`」常原文泄漏或排得很扁；**无法**改 GitHub 引擎规则。不要为迁就 blob 改写成斜线分数、升 `$$`，或退回 `\atop` 当站上定稿。  
 - **禁止** `1/2`、`5/2` 斜线分数；分式一律 `\frac{…}{…}`。  
 - **禁止**为撑大而把**行内**列向量拆成单独一行 `$$…$$`（除非另有约定）。  
-- **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。  
-- 纯整数行内勿退回旧式无 `\large` 的 `\left[a\atop b\right]`；含分式行内用上表 `\large`+`\frac`+`\atop`（为 blob，非升 `$$`）。
+- **复杂矩阵**（≥3 行 / 多列 / `\textcolor` 等）：展示式仍可用 `\begin{bmatrix}` + 行末四反斜杠（GitHub 安全）；不要强行改成 `matrix`+`1pt`。
 
 旧稿 `LineaCombinations_Span_Basis.md`、各类「副本 / 备份 / 原件」仅本地草稿，不作为正式入口。
 
